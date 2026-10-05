@@ -335,7 +335,7 @@ const submitSalida = async () => {
           </div>
         </div>
 
-        <div class="mt-6 overflow-hidden rounded-lg border border-slate-200">
+        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
               <tr
@@ -433,7 +433,7 @@ const submitSalida = async () => {
         <div class="absolute inset-0 bg-black/50" @click="closeNewSalida"></div>
 
         <div
-          class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-lg"
+          class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-lg"
         >
           <div class="flex items-center justify-between">
             <h3 class="text-xl font-semibold text-green-700">Nueva salida</h3>
@@ -538,7 +538,7 @@ const submitSalida = async () => {
           <div class="mt-4">
             <p class="text-sm font-semibold text-slate-700 mb-2">Detalles</p>
 
-            <div class="overflow-hidden rounded-lg border border-slate-200">
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
               <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                   <tr class="text-left text-sm font-semibold text-slate-700">
@@ -615,7 +615,7 @@ const submitSalida = async () => {
         <div class="absolute inset-0 bg-black/50" @click="closeDetailModal"></div>
 
         <div
-          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
+          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
         >
           <div class="flex items-center justify-between">
             <h3 class="text-xl font-semibold text-green-700">
@@ -670,7 +670,7 @@ const submitSalida = async () => {
               <p class="text-slate-800">{{ selectedSalida.observaciones }}</p>
             </div>
 
-            <div class="rounded-lg border border-slate-200 overflow-hidden">
+            <div class="rounded-lg border border-slate-200 overflow-x-auto">
               <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                   <tr class="text-left text-sm font-semibold text-slate-700">

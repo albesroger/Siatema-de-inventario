@@ -182,7 +182,7 @@ const irAReporte = () => {
   
         </div>
 
-        <div class="mt-6 overflow-hidden rounded-lg border border-slate-200">
+        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
               <tr
@@ -273,7 +273,7 @@ const irAReporte = () => {
         <div class="absolute inset-0 bg-black/50" @click="closeDetailModal"></div>
 
         <div
-          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
+          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
         >
           <div class="flex items-center justify-between">
             <h3 class="text-xl font-semibold text-green-700">

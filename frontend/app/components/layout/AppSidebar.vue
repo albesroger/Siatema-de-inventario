@@ -32,15 +32,9 @@ const isActive = (to: string) => {
 </script>
 
 <template>
-  <aside
-    :class="[
-      'fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col bg-[#064028] text-white shadow-xl transition-transform duration-200 ease-in-out lg:static lg:w-auto lg:translate-x-0 lg:shadow-none',
-      open ? 'translate-x-0' : '-translate-x-full',
-    ]"
-    class="overflow-y-auto"
-  >
-    <div class="space-y-1 border-b border-white/10 px-4 py-5 sm:px-6">
-      <p class="text-md uppercase tracking-[0.25em] text-white">
+  <aside class="flex h-full flex-col overflow-y-auto bg-[#064028] text-white">
+    <div class="border-b border-white/10 px-6 py-5 space-y-1">
+      <p class="text-md uppercase tracking-[0.3em] text-white">
         {{ authStore.negocioNombre }}
       </p>
       <p class="mt-1 text-sm text-white/80">Panel administrativo</p>

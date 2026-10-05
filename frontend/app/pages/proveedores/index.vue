@@ -215,7 +215,7 @@ const proveedoresSinEntradas = computed(
           </div>
         </div>
 
-        <div class="mt-6 overflow-hidden rounded-lg border border-slate-200">
+        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
               <tr
