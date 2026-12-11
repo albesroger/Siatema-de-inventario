@@ -2,7 +2,7 @@
 // Proceso principal de Electron
 // ========================================================
 // Lanza el backend Express (Backend/dist/server.js) y abre la
-// ventana apuntando a http://localhost:<puerto>.
+// ventana apuntando a http://127.0.0.1:<puerto>.
 // La base de datos SQLite se copia a la carpeta de datos del
 // usuario la primera vez que se ejecuta la app instalada.
 const { app, BrowserWindow, dialog } = require("electron");
@@ -90,6 +90,25 @@ function asegurarSecreto() {
   process.env.JWT_EXPIRES_IN = "8h";
 }
 
+// ==================== ESPERA DEL SERVIDOR ===============
+const esperarServidor = async (puerto) => {
+  const url = `http://127.0.0.1:${puerto}/api/health`;
+
+  for (let intento = 1; intento <= 240; intento++) {
+    try {
+      const respuesta = await fetch(url);
+
+      if (respuesta.ok) return true;
+    } catch (_) {
+      // El servidor aún no está listo.
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  return false;
+};
+
 // ==================== VENTANA ==========================
 function crearVentana(puerto) {
   const win = new BrowserWindow({
@@ -106,7 +125,7 @@ function crearVentana(puerto) {
 
   win.removeMenu();
 
-  win.loadURL(`http://localhost:${puerto}`);
+  win.loadURL(`http://127.0.0.1:${puerto}`);
 
   win.on("closed", () => {
     if (process.platform !== "darwin") {
@@ -139,8 +158,9 @@ if (!lockUnico) {
 
     const puerto = await puertoLibre(BASE_PORT, MAX_PORT);
     process.env.PORT = String(puerto);
+    process.env.HOST = "127.0.0.1";
     process.env.NODE_ENV = "production";
-    process.env.CORS_ORIGIN = `http://localhost:${puerto}`;
+    process.env.CORS_ORIGIN = `http://127.0.0.1:${puerto}`;
 
     try {
       require(path.join(__dirname, "..", "Backend", "dist", "server.js"));
@@ -149,6 +169,17 @@ if (!lockUnico) {
       dialog.showErrorBox(
         "Error al iniciar el servidor",
         String((error && error.message) || error),
+      );
+      app.quit();
+      return;
+    }
+
+    const servidorListo = await esperarServidor(puerto);
+
+    if (!servidorListo) {
+      dialog.showErrorBox(
+        "Error al iniciar el servidor",
+        "El servidor no respondió a tiempo. Cierra la aplicación e inténtalo de nuevo.",
       );
       app.quit();
       return;

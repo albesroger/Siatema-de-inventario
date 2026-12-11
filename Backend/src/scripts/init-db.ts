@@ -1,13 +1,16 @@
 import "dotenv/config";
 import { execSync } from "child_process";
-import bcrypt from "bcryptjs";
+import { randomUUID } from "crypto";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client";
 
 /**
  * Inicializa la base de datos SQLite que se empaqueta con la app de
- * escritorio: crea el esquema (prisma db push), el negocio por defecto
- * y el usuario administrador.
+ * escritorio: crea el esquema, el negocio por defecto y el dispositivo
+ * inicial. No crea ningún usuario administrador: la aplicación pedirá
+ * configurarlo en el primer arranque, evitando contraseñas por defecto.
+ *
+ * Para desarrollo, usa `npm run prisma:seed` para crear un administrador.
  *
  * Uso (desde Backend/):
  *   DATABASE_URL="file:./db/inventario.db" npx tsx src/scripts/init-db.ts
@@ -27,39 +30,46 @@ const main = async () => {
   const adapter = new PrismaBetterSqlite3({ url: dbUrl });
   const prisma = new PrismaClient({ adapter });
 
-  const negocio = await prisma.negocio.findFirst();
+  let negocio = await prisma.negocio.findFirst();
 
   if (!negocio) {
-    const creado = await prisma.negocio.create({
+    negocio = await prisma.negocio.create({
       data: { nombre: "Mi Negocio", moneda: "CUP" },
     });
-    console.log("Negocio creado:", creado.nombre);
+    console.log("Negocio creado:", negocio.nombre);
   } else {
     console.log("Negocio existente:", negocio.nombre);
   }
 
-  const admin = await prisma.usuario.findFirst({
-    where: { username: "admin" },
+  const dispositivo = await prisma.dispositivo.findFirst({
+    where: { negocioId: negocio.id },
   });
 
-  if (!admin) {
-    const password = process.env.SEED_ADMIN_PASSWORD || "admin123";
-    const passwordHash = await bcrypt.hash(password, 12);
-    const negocioId = (await prisma.negocio.findFirst())!.id;
-
-    await prisma.usuario.create({
+  if (!dispositivo) {
+    await prisma.dispositivo.create({
       data: {
-        negocioId,
-        nombre: "Administrador",
-        username: "admin",
-        passwordHash,
-        rol: "ADMINISTRADOR",
+        negocioId: negocio.id,
+        nombre: "Caja principal",
+        identificador: `desktop-${randomUUID()}`,
+        tipo: "DESKTOP",
         estado: "ACTIVO",
       },
     });
-    console.log(`Usuario admin creado. Contraseña por defecto: ${password}`);
+    console.log("Dispositivo por defecto creado.");
   } else {
-    console.log("Usuario admin ya existe; no se modifica.");
+    console.log("Dispositivo existente:", dispositivo.nombre);
+  }
+
+  const administradores = await prisma.usuario.count({
+    where: { rol: "ADMINISTRADOR", estado: "ACTIVO" },
+  });
+
+  if (administradores > 0) {
+    console.log("Ya existe un administrador; no se crea ninguno nuevo.");
+  } else {
+    console.log(
+      "No se creó ningún administrador. La app solicitará configurarlo en el primer arranque.",
+    );
   }
 
   await prisma.$disconnect();

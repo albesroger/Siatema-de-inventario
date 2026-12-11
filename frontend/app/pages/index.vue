@@ -34,11 +34,14 @@ watch(periodo, () => {
   loadStats();
 });
 
-const money = new Intl.NumberFormat("es-ES", {
-  style: "currency",
-  currency: "CUP",
-  maximumFractionDigits: 2,
-});
+const money = computed(
+  () =>
+    new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: authStore.moneda,
+      maximumFractionDigits: 2,
+    }),
+);
 
 const metodoPagoLabels: Record<string, string> = {
   EFECTIVO: "Efectivo",

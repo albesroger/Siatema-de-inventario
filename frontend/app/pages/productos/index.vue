@@ -75,11 +75,14 @@ const {
 const productos = computed(() => productosData.value ?? []);
 const categorias = computed(() => categoriasData.value ?? []);
 
-const money = new Intl.NumberFormat("es-ES", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-});
+const money = computed(
+  () =>
+    new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: authStore.moneda,
+      maximumFractionDigits: 2,
+    }),
+);
 
 const numberValue = (value: string | number | null | undefined) => {
   if (value === null || value === undefined) {

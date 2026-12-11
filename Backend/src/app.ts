@@ -15,8 +15,11 @@ import authRoutes from "./routes/auth.routes.js";
 import usuarioRoutes from "./routes/usuario.routes.js";
 import cors from "cors";
 import helmet from "helmet";
+import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
 
 const app = express();
+
+app.disable("x-powered-by");
 
 // helmet por defecto inyecta Content-Security-Policy que bloquea los
 // scripts inline del build estático de Nuxt (importmap + estado inicial).
@@ -41,6 +44,10 @@ app.use(
 );
 
 app.use(express.json({ limit: "1mb" }));
+
+// Límite general para toda la API. El login tiene además su propio
+// límite más estricto en auth.routes.ts.
+app.use("/api", apiLimiter);
 
 app.use("/api/productos", productoRoutes);
 

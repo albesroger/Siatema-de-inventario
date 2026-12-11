@@ -10,8 +10,11 @@ frontend/node_modules/.cache/
 # Base de datos local
 Backend/dev.db
 Backend/db/inventario.db
+Backend/backups/
 *.sqlite
 *.sqlite3
+*.db-wal
+*.db-shm
 
 # Entorno
 .env

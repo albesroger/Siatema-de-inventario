@@ -19,11 +19,14 @@ const loading = ref(false);
 
 const nombreNegocio = ref<string>("");
 
-const money = new Intl.NumberFormat("es-ES", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-});
+const money = computed(
+  () =>
+    new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: authStore.moneda,
+      maximumFractionDigits: 2,
+    }),
+);
 
 const tiposReporte = [
   { value: "ventas", label: "Ventas" },

@@ -91,12 +91,19 @@ MODO DESARROLLO (Web)
    npm run dev
    (Aplicación en http://localhost:3001)
 
-CREDENCIALES POR DEFECTO
-------------------------
-Usuario: admin
-Contraseña: admin123 (o la definida en SEED_ADMIN_PASSWORD)
+PRIMER ARRANQUE
+---------------
+La aplicación ya no se distribuye con un usuario y contraseña por defecto.
+En la primera ejecución se muestra una pantalla de configuración inicial
+donde se crea el negocio y el administrador con la contraseña que elija
+el usuario (mínimo 10 caracteres).
 
-Cambia las credenciales por defecto antes de pasar a producción.
+Para desarrollo o pruebas se puede sembrar un administrador con
+`cd Backend && npx prisma db seed`. Si se define SEED_ADMIN_PASSWORD se
+usa esa contraseña; si no, se genera una aleatoria y se muestra una sola
+vez. El empaquetado de escritorio nunca crea usuarios por defecto.
+
+Cambiar la contraseña: menú superior -> "Mi perfil".
 
 MÓDULOS DEL SISTEMA
 -------------------
@@ -177,7 +184,7 @@ Para probar la app de escritorio sin generar el instalador:
    npm run electron:dev
 
 Esto compila todo y abre la ventana de la app Electron apuntando
-al backend integrado (http://localhost:3000).
+al backend integrado (http://127.0.0.1:3000).
 
 
 NOTAS TÉCNICAS
@@ -186,6 +193,12 @@ NOTAS TÉCNICAS
   y lo guarda en la carpeta de datos del usuario.
 - La BD SQLite se copia a la carpeta de datos del usuario en el
   primer arranque (userData/inventario.db).
+- El servidor escucha únicamente en 127.0.0.1 (no queda expuesto a la red).
+- Se crean copias de seguridad automáticas de la BD cada 6 horas y al
+  iniciar/cerrar la aplicación, conservando las 7 más recientes.
+  En escritorio se guardan en userData/backups; en desarrollo, en
+  Backend/backups.
+- SQLite se ejecuta en modo WAL para mejorar la concurrencia.
 - En macOS se ejecuta con: npm run electron:dev
 - El rebuild nativo (rebuild:native) solo es necesario al instalar
   o actualizar dependencias, no en cada build.
@@ -223,6 +236,6 @@ un aviso y no agrega nada.
 NOTAS
 -----
 - Los roles de usuario son: ADMINISTRADOR, VENDEDOR
-- Los montos se manejan en USD por defecto
+- Los montos se muestran en la moneda configurada del negocio (CUP por defecto)
 - El stock se maneja con decimales (3 decimales)
 - Los números de documento son autoincrementales por negocio

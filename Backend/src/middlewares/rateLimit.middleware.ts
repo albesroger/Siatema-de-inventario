@@ -13,6 +13,18 @@ export const loginLimiter = rateLimit({
   },
 });
 
+export const setupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message:
+      "Demasiados intentos de configuración inicial. Intenta de nuevo en 15 minutos.",
+  },
+});
+
 export const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 300,

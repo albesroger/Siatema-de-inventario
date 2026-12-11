@@ -15,11 +15,14 @@ import type {
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
 
-const money = new Intl.NumberFormat("es-ES", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-});
+const money = computed(
+  () =>
+    new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: authStore.moneda,
+      maximumFractionDigits: 2,
+    }),
+);
 
 const numberValue = (value: string | number | null | undefined) => {
   if (value === null || value === undefined) {
@@ -105,19 +108,10 @@ const anularVenta = async (venta: Venta) => {
   if (!confirmed) return;
 
   try {
-    // Obtener dispositivo activo del usuario
-    const dispositivos = await $api<ApiResponse<any[]>>("/dispositivos");
-    const dispositivo = dispositivos.data.find((d) => d.estado === "ACTIVO");
-
-    if (!dispositivo) {
-      alert("No hay un dispositivo activo disponible para anular la venta.");
-      return;
-    }
-
     await $api(`/ventas/${venta.id}/anular`, {
-      method: "POST",
+      method: "PATCH",
       body: {
-        dispositivoId: dispositivo.id,
+        motivo: `Anulación manual de la venta #${venta.numero.toString()}`,
       },
     });
 
@@ -542,7 +536,7 @@ const submitVenta = async () => {
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                  ${{ Number(venta.total).toFixed(2) }}
+                  {{ money.format(Number(venta.total)) }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600 font-medium">
@@ -723,7 +717,7 @@ const submitVenta = async () => {
                   <tr v-for="item in carrito" :key="item.id">
                     <td class="px-4 py-2 text-sm text-slate-800">{{ item.producto.nombre }}</td>
                     <td class="px-4 py-2 text-sm text-slate-600">
-                      ${{ Number(item.precioUnitario).toFixed(2) }}
+                      {{ money.format(Number(item.precioUnitario)) }}
                     </td>
                     <td class="px-4 py-2 text-sm text-slate-600">
                       <input
@@ -741,7 +735,7 @@ const submitVenta = async () => {
                       />
                     </td>
                     <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                      ${{ Number(item.subtotal).toFixed(2) }}
+                      {{ money.format(Number(item.subtotal)) }}
                     </td>
                     <td class="px-4 py-2 text-right">
                       <button
@@ -789,10 +783,10 @@ const submitVenta = async () => {
 
             <div class="flex flex-col items-end justify-end gap-1">
               <p class="text-sm text-slate-500">
-                Subtotal: ${{ subtotalCarrito.toFixed(2) }}
+                Subtotal: {{ money.format(subtotalCarrito) }}
               </p>
               <p class="text-xl font-bold text-green-700">
-                Total: ${{ totalCarrito.toFixed(2) }}
+                Total: {{ money.format(totalCarrito) }}
               </p>
             </div>
           </div>
@@ -902,13 +896,13 @@ const submitVenta = async () => {
                       {{ Number(detalle.cantidad).toFixed(3) }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      ${{ Number(detalle.precioUnitario).toFixed(2) }}
+                      {{ money.format(Number(detalle.precioUnitario)) }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      ${{ Number(detalle.descuento).toFixed(2) }}
+                      {{ money.format(Number(detalle.descuento)) }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600 font-medium">
-                      ${{ Number(detalle.subtotal).toFixed(2) }}
+                      {{ money.format(Number(detalle.subtotal)) }}
                     </td>
                   </tr>
                 </tbody>
@@ -919,25 +913,25 @@ const submitVenta = async () => {
               <div class="text-right">
                 <p class="text-sm text-slate-500">Subtotal</p>
                 <p class="text-lg font-semibold text-slate-800">
-                  ${{ Number(selectedVenta.subtotal).toFixed(2) }}
+                  {{ money.format(Number(selectedVenta.subtotal)) }}
                 </p>
               </div>
               <div class="text-right">
                 <p class="text-sm text-slate-500">Descuento</p>
                 <p class="text-lg font-semibold text-slate-800">
-                  ${{ Number(selectedVenta.descuento).toFixed(2) }}
+                  {{ money.format(Number(selectedVenta.descuento)) }}
                 </p>
               </div>
               <div class="text-right">
                 <p class="text-sm text-slate-500">Impuesto</p>
                 <p class="text-lg font-semibold text-slate-800">
-                  ${{ Number(selectedVenta.impuesto).toFixed(2) }}
+                  {{ money.format(Number(selectedVenta.impuesto)) }}
                 </p>
               </div>
               <div class="text-right">
                 <p class="text-sm font-medium text-slate-500">Total</p>
                 <p class="text-xl font-bold text-green-700">
-                  ${{ Number(selectedVenta.total).toFixed(2) }}
+                  {{ money.format(Number(selectedVenta.total)) }}
                 </p>
               </div>
             </div>

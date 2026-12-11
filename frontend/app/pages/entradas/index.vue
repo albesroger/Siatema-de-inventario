@@ -8,6 +8,15 @@ import type { ApiResponse, Entrada, Producto, Proveedor } from "~/types/producto
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
 
+const money = computed(
+  () =>
+    new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: authStore.moneda,
+      maximumFractionDigits: 2,
+    }),
+);
+
 const entradas = ref<Entrada[]>([]);
 const entradasPending = ref(true);
 const showDetailModal = ref(false);
@@ -429,7 +438,7 @@ const submitEntrada = async () => {
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                  ${{ Number(entrada.total).toFixed(2) }}
+                  {{ money.format(Number(entrada.total)) }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
@@ -674,10 +683,10 @@ const submitEntrada = async () => {
                       {{ Number(detalle.cantidad).toFixed(3) }}
                     </td>
                     <td class="px-4 py-2 text-sm text-slate-600">
-                      ${{ Number(detalle.costoUnitario).toFixed(2) }}
+                      {{ money.format(Number(detalle.costoUnitario)) }}
                     </td>
                     <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                      ${{ subtotalDetalleEntrada(detalle).toFixed(2) }}
+                      {{ money.format(subtotalDetalleEntrada(detalle)) }}
                     </td>
                     <td class="px-4 py-2 text-right">
                       <button
@@ -697,10 +706,10 @@ const submitEntrada = async () => {
           <div class="mt-4 flex justify-end">
             <div class="text-right">
               <p class="text-sm text-slate-500">
-                Subtotal: ${{ subtotalEntradas.toFixed(2) }}
+                Subtotal: {{ money.format(subtotalEntradas) }}
               </p>
               <p class="text-xl font-bold text-green-700">
-                Total: ${{ totalEntradasCalculado.toFixed(2) }}
+                Total: {{ money.format(totalEntradasCalculado) }}
               </p>
             </div>
           </div>
@@ -821,13 +830,13 @@ const submitEntrada = async () => {
                       {{ Number(detalle.cantidad).toFixed(3) }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      ${{ Number(detalle.costoUnitario).toFixed(2) }}
+                      {{ money.format(Number(detalle.costoUnitario)) }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      ${{ Number(detalle.descuento).toFixed(2) }}
+                      {{ money.format(Number(detalle.descuento)) }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600 font-medium">
-                      ${{ Number(detalle.subtotal).toFixed(2) }}
+                      {{ money.format(Number(detalle.subtotal)) }}
                     </td>
                   </tr>
                 </tbody>
@@ -838,19 +847,19 @@ const submitEntrada = async () => {
               <div class="text-right">
                 <p class="text-sm text-slate-500">Subtotal</p>
                 <p class="text-lg font-semibold text-slate-800">
-                  ${{ Number(selectedEntrada.subtotal).toFixed(2) }}
+                  {{ money.format(Number(selectedEntrada.subtotal)) }}
                 </p>
               </div>
               <div class="text-right">
                 <p class="text-sm text-slate-500">Descuento</p>
                 <p class="text-lg font-semibold text-slate-800">
-                  ${{ Number(selectedEntrada.descuento).toFixed(2) }}
+                  {{ money.format(Number(selectedEntrada.descuento)) }}
                 </p>
               </div>
               <div class="text-right">
                 <p class="text-sm font-medium text-slate-500">Total</p>
                 <p class="text-xl font-bold text-green-700">
-                  ${{ Number(selectedEntrada.total).toFixed(2) }}
+                  {{ money.format(Number(selectedEntrada.total)) }}
                 </p>
               </div>
             </div>

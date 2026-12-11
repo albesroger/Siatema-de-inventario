@@ -2,6 +2,7 @@ export interface Negocio {
   id: string;
   nombre: string;
   nombreComercial: string | null;
+  moneda: string;
 }
 
 export interface Usuario {

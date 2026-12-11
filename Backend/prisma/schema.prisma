@@ -19,7 +19,7 @@ model ajuste_inventario {
   observaciones String?
   estado        String   @default("COMPLETADA")
   createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @default(now()) @map("updated_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   dispositivo dispositivo        @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
   negocio     negocio            @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
@@ -40,7 +40,7 @@ model categoria {
   descripcion String?
   estado      String   @default("ACTIVO")
   createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @map("updated_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   negocio   negocio    @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
   productos producto[]
@@ -155,7 +155,7 @@ model entrada_inventario {
   observaciones   String?
   estado          String   @default("COMPLETADA")
   createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @default(now()) @map("updated_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
   detalles        detalle_entrada[]
   dispositivo     dispositivo       @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
   negocio         negocio           @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
@@ -204,7 +204,7 @@ model negocio {
   moneda                   String                     @default("CUP")
   estado                   String                     @default("ACTIVO")
   created_at               DateTime                   @default(now())
-  updated_at               DateTime                   @default(now())
+  updated_at               DateTime                   @updatedAt
   ajuste_inventario        ajuste_inventario[]
   categoria                categoria[]
   dispositivo              dispositivo[]
@@ -234,7 +234,7 @@ model operacion_sincronizacion {
   error_codigo      String?
   error_mensaje     String?
   created_at        DateTime @default(now())
-  updated_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
   dispositivo       dispositivo           @relation(fields: [dispositivo_id], references: [id], onUpdate: NoAction)
   negocio           negocio               @relation(fields: [negocio_id], references: [id], onUpdate: NoAction)
 
@@ -260,7 +260,7 @@ model producto {
   stockMaximo  Decimal? @map("stock_maximo")
   estado       String   @default("ACTIVO")
   createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @default(now()) @map("updated_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   detalleAjuste  detalle_ajuste[]
   detalleEntrada detalle_entrada[]
@@ -289,7 +289,7 @@ model proveedor {
   observaciones  String?
   estado         String   @default("ACTIVO")
   createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @default(now()) @map("updated_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   entradas entrada_inventario[]
   negocio  negocio              @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
@@ -308,7 +308,7 @@ model salida_inventario {
   observaciones String?
   estado        String   @default("COMPLETADA")
   createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @default(now()) @map("updated_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
   detalles      detalle_salida[]
   dispositivo   dispositivo      @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
   negocio       negocio          @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
@@ -330,7 +330,7 @@ model usuario {
   estado         String   @default("ACTIVO")
   ultimoAccesoAt DateTime? @map("ultimo_acceso_at")
   createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @default(now()) @map("updated_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
   ajustes        ajuste_inventario[]
   entradas       entrada_inventario[]
   movimientos    movimiento_inventario[]
@@ -356,7 +356,7 @@ model venta {
   metodoPago    String   @default("EFECTIVO") @map("metodo_pago")
   estado        String   @default("COMPLETADA")
   createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @default(now()) @map("updated_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
   detalleVenta  detalle_venta[]
   dispositivo   dispositivo      @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
   negocio       negocio          @relation(fields: [negocioId], references: [id], onUpdate: NoAction)

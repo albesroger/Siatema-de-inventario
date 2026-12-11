@@ -42,8 +42,15 @@ const emit = defineEmits<{ (e: "toggle-menu"): void }>();
           </p>
         </div>
 
+        <NuxtLink
+          to="/perfil"
+          class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 sm:px-4 sm:text-sm"
+        >
+          Mi perfil
+        </NuxtLink>
+
         <button
-          class="rounded-lg bg-green-900 px-3 py-2 text-xs font-medium text-white transition hover:bg-green-700 sm:px-4 sm:text-sm"
+          class="rounded-lg bg-green-900 px-3 py-2 text-xs font-medium text-slate-100 transition hover:bg-green-700 sm:px-4 sm:text-sm"
           @click="authStore.logout"
         >
           Cerrar sesión
