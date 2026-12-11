@@ -392,7 +392,7 @@ const submitVenta = async () => {
       </p>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
       <div
         class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
       >

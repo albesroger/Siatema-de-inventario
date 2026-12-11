@@ -252,7 +252,7 @@ const categoriaNombre = (categoriaId: string) => {
       </p>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-4">
+    <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
       <div
         class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
