@@ -74,16 +74,16 @@ const tipoBadgeClass: Record<string, string> = {
 
 const totalMovimientos = computed(() => movimientos.value.length);
 const movimientosEntrada = computed(
-  () => movimientos.value.filter((m) => m.tipo === "ENTRADA").length
+  () => movimientos.value.filter((m) => m.tipo === "ENTRADA").length,
 );
 const movimientosSalida = computed(
-  () => movimientos.value.filter((m) => m.tipo === "SALIDA").length
+  () => movimientos.value.filter((m) => m.tipo === "SALIDA").length,
 );
 const movimientosAjuste = computed(
   () =>
     movimientos.value.filter(
-      (m) => m.tipo === "AJUSTE_POSITIVO" || m.tipo === "AJUSTE_NEGATIVO"
-    ).length
+      (m) => m.tipo === "AJUSTE_POSITIVO" || m.tipo === "AJUSTE_NEGATIVO",
+    ).length,
 );
 
 const irAReporte = () => {
@@ -99,7 +99,9 @@ const irAReporte = () => {
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p
+        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
+      >
         Movimientos
       </p>
     </div>
@@ -136,16 +138,20 @@ const irAReporte = () => {
 
     <div class="space-y-4">
       <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 class="text-xl font-semibold text-green-800">Listado de movimientos</h2>
+        <div class="space-y-2 sm:flex-row sm:items-end sm:justify-between">
+          <div class="flex gap-5 aling-center">
+            <h2 class="text-xl font-semibold text-green-800">
+              Listado de movimientos
+            </h2>
             <p class="mt-1 text-sm text-slate-500">
               Consulta el historial completo de movimientos de inventario.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
+            <div
+              class="flex rounded-lg border border-slate-200 overflow-hidden"
+            >
               <button
                 v-for="tipo in [
                   'TODOS',
@@ -169,17 +175,14 @@ const irAReporte = () => {
                 {{ tipo === "TODOS" ? "Todos" : tipoLabels[tipo] || tipo }}
               </button>
             </div>
-          
+            <div class="text-sm text-slate-700 align-top">
+              {{
+                movimientosPending
+                  ? "Cargando movimientos..."
+                  : `${movimientosFiltrados.length} registros`
+              }}
+            </div>
           </div>
-
-          <div class="text-sm text-slate-500 align-top">
-            {{
-              movimientosPending
-                ? "Cargando movimientos..."
-                : `${movimientosFiltrados.length} registros`
-            }}
-          </div>
-  
         </div>
 
         <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
@@ -199,8 +202,13 @@ const irAReporte = () => {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!movimientosPending && movimientosFiltrados.length === 0">
-                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
+              <tr
+                v-if="!movimientosPending && movimientosFiltrados.length === 0"
+              >
+                <td
+                  colspan="8"
+                  class="px-4 py-10 text-center text-sm text-slate-500"
+                >
                   No hay movimientos registrados todavía.
                 </td>
               </tr>
@@ -211,14 +219,17 @@ const irAReporte = () => {
                 class="align-center"
               >
                 <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ new Date(movimiento.createdAt).toLocaleDateString("es-CU") }}
+                  {{
+                    new Date(movimiento.createdAt).toLocaleDateString("es-CU")
+                  }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600 font-medium">
                   <span
                     :class="[
                       'inline-flex rounded-full px-2 py-1 text-xs font-medium',
-                      tipoBadgeClass[movimiento.tipo] || 'bg-gray-100 text-gray-700',
+                      tipoBadgeClass[movimiento.tipo] ||
+                        'bg-gray-100 text-gray-700',
                     ]"
                   >
                     {{ tipoLabels[movimiento.tipo] || movimiento.tipo }}
@@ -227,7 +238,9 @@ const irAReporte = () => {
 
                 <td class="px-4 py-2 text-sm text-slate-600">
                   {{ movimiento.producto.nombre }}
-                  <span class="text-slate-500">({{ movimiento.producto.codigo }})</span>
+                  <span class="text-slate-500"
+                    >({{ movimiento.producto.codigo }})</span
+                  >
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
@@ -270,7 +283,10 @@ const irAReporte = () => {
         v-if="showDetailModal"
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeDetailModal"></div>
+        <div
+          class="absolute inset-0 bg-black/50"
+          @click="closeDetailModal"
+        ></div>
 
         <div
           class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
@@ -279,7 +295,11 @@ const irAReporte = () => {
             <h3 class="text-xl font-semibold text-green-700">
               Movimiento #{{ selectedMovimiento?.id.slice(0, 8) }}
             </h3>
-            <button type="button" class="text-slate-500" @click="closeDetailModal">
+            <button
+              type="button"
+              class="text-slate-500"
+              @click="closeDetailModal"
+            >
               ✕
             </button>
           </div>
@@ -289,7 +309,10 @@ const irAReporte = () => {
               <div>
                 <p class="text-sm font-medium text-slate-500">Tipo</p>
                 <p class="text-slate-800">
-                  {{ tipoLabels[selectedMovimiento.tipo] || selectedMovimiento.tipo }}
+                  {{
+                    tipoLabels[selectedMovimiento.tipo] ||
+                    selectedMovimiento.tipo
+                  }}
                 </p>
               </div>
               <div>
@@ -314,7 +337,9 @@ const irAReporte = () => {
                 </p>
               </div>
               <div>
-                <p class="text-sm font-medium text-slate-500">Stock posterior</p>
+                <p class="text-sm font-medium text-slate-500">
+                  Stock posterior
+                </p>
                 <p class="text-slate-800">
                   {{ Number(selectedMovimiento.stockPosterior).toFixed(3) }}
                 </p>
@@ -328,7 +353,9 @@ const irAReporte = () => {
               </div>
               <div>
                 <p class="text-sm font-medium text-slate-500">Usuario</p>
-                <p class="text-slate-800">{{ selectedMovimiento.usuario.nombre }}</p>
+                <p class="text-slate-800">
+                  {{ selectedMovimiento.usuario.nombre }}
+                </p>
               </div>
               <div>
                 <p class="text-sm font-medium text-slate-500">Dispositivo</p>
@@ -339,12 +366,19 @@ const irAReporte = () => {
               <div class="md:col-span-2">
                 <p class="text-sm font-medium text-slate-500">Fecha</p>
                 <p class="text-slate-800">
-                  {{ new Date(selectedMovimiento.createdAt).toLocaleString("es-CU") }}
+                  {{
+                    new Date(selectedMovimiento.createdAt).toLocaleString(
+                      "es-CU",
+                    )
+                  }}
                 </p>
               </div>
             </div>
 
-            <div v-if="selectedMovimiento.motivo" class="rounded-lg bg-slate-50 p-3">
+            <div
+              v-if="selectedMovimiento.motivo"
+              class="rounded-lg bg-slate-50 p-3"
+            >
               <p class="text-sm font-medium text-slate-500">Motivo</p>
               <p class="text-slate-800">{{ selectedMovimiento.motivo }}</p>
             </div>

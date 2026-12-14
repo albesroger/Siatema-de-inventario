@@ -174,14 +174,14 @@ const tipoMovimientoColors: Record<string, string> = {
         <h3 class="text-lg font-semibold text-green-800 mb-4">Productos</h3>
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <span class="text-sm text-slate-600">Total productos activos:</span>
+            <span class="text-sm text-slate-600">Activos:</span>
             <span class="text-lg font-bold text-slate-800">
               {{ statsPending ? "..." : stats?.productos.total || 0 }}
             </span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-sm text-slate-600"
-              >Productos con stock bajo:</span
+              >Stock bajo:</span
             >
             <span class="text-lg font-bold text-red-600">
               {{ statsPending ? "..." : stats?.productos.stockBajo || 0 }}
