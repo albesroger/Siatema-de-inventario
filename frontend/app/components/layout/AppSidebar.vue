@@ -18,6 +18,7 @@ const navigation = [
   { label: "Ajustes de inventario", to: "/ajustes-inventario" },
   { label: "Movimientos", to: "/movimientos" },
   { label: "Reportes", to: "/reportes" },
+  { label: "Mi perfil", to: "/perfil" },
 ];
 
 const route = useRoute();
