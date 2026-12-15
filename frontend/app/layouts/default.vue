@@ -31,9 +31,6 @@ provide("sidebar-toggle", toggleSidebar);
       <div class="flex min-h-screen flex-col lg:min-h-0">
         <AppTopbar @toggle-sidebar="toggleSidebar" />
 
-      <div class="flex min-h-screen flex-col lg:col-span-1">
-        <AppTopbar @toggle-menu="mobileMenuOpen = !mobileMenuOpen" />
-
         <main class="flex-1 px-3 py-5 sm:px-6 lg:px-8">
           <div class="w-full max-w-full">
             <slot />

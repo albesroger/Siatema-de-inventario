@@ -115,13 +115,7 @@ const tipoMovimientoColors: Record<string, string> = {
     </div>
 
     <!-- Tarjetas de estadísticas principales -->
-<<<<<<< HEAD
-    <div
-      class="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-col-6"
-    >
-=======
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
->>>>>>> 02af710 (responsive)
+    <div class="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
       <div
         class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
       >

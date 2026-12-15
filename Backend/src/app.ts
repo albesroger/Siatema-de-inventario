@@ -28,7 +28,7 @@ app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
 
 const allowedOrigins = (
-  process.env.CORS_ORIGIN || "http://localhost:3001"
+  process.env.CORS_ORIGIN || "http://localhost:3001,http://127.0.0.1:3001"
 )
   .split(",")
   .map((origin) => origin.trim())

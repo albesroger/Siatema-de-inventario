@@ -13,6 +13,7 @@ const crypto = require("crypto");
 
 const BASE_PORT = 3000;
 const MAX_PORT = 3010;
+let ventanaPrincipal;
 
 // ==================== PUERTO LIBRE =====================
 const puertoLibre = (puertoInicial, puertoMaximo) =>
@@ -125,15 +126,18 @@ function crearVentana(puerto) {
 
   win.removeMenu();
 
-  win.loadURL(`http://127.0.0.1:${puerto}`);
+  const url = `http://127.0.0.1:${puerto}`;
+  win.loadURL(url);
 
   win.on("closed", () => {
+    ventanaPrincipal = null;
     if (process.platform !== "darwin") {
       app.quit();
       process.exit(0);
     }
   });
 
+  ventanaPrincipal = win;
   return win;
 }
 
