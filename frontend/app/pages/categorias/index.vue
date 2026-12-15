@@ -125,19 +125,19 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
       </p>
     </div>
 
-    <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
+    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Categorías:</p>
-        <p class="text-xl font-bold text-slate-800">{{ categorias.length }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Categorías:</p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">{{ categorias.length }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Con productos:</p>
-        <p class="text-xl font-bold text-slate-800">
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Con productos:</p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
           {{
             categorias.filter((c) => c._count?.productos && c._count.productos > 0).length
           }}
@@ -145,10 +145,10 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Sin productos:</p>
-        <p class="text-xl font-bold text-slate-800">
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Sin productos:</p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
           {{
             categorias.filter((c) => !c._count?.productos || c._count.productos === 0)
               .length
@@ -157,7 +157,7 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
       </div>
     </div>
 
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
@@ -170,10 +170,10 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
         </button>
       </div>
 
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-green-800">Listado de categorías</h2>
+            <h2 class="text-lg font-semibold text-green-800">Listado de categorías</h2>
             <p class="mt-1 text-sm text-slate-500">
               Consulta, edita o elimina categorías.
             </p>
@@ -280,9 +280,9 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
           </div>
 
           <form class="mt-4" @submit.prevent="submitCategoria">
-            <div class="space-y-4">
+            <div class="space-y-3">
               <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Nombre *</label
                 >
                 <input
@@ -293,12 +293,12 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
               </div>
 
               <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Descripción</label
                 >
                 <textarea
                   v-model="form.descripcion"
-                  rows="3"
+                  rows="2"
                   class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 ></textarea>
               </div>

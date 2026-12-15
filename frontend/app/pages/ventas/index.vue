@@ -386,30 +386,30 @@ const submitVenta = async () => {
       </p>
     </div>
 
-    <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
+    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Total ventas:</p>
         <p class="text-xl font-bold text-slate-800">{{ totalVentas }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Completadas:</p>
         <p class="text-xl font-bold text-green-600">{{ ventasCompletadas }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Anuladas:</p>
         <p class="text-xl font-bold text-red-600">{{ ventasAnuladas }}</p>
       </div>
     </div>
 
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
@@ -422,10 +422,10 @@ const submitVenta = async () => {
       
       </div>
 
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-green-800">Historial de ventas</h2>
+            <h2 class="text-lg font-semibold text-green-800">Historial de ventas</h2>
             <p class="mt-1 text-sm text-slate-500">
               Consulta el detalle de cada venta realizada.
             </p>
@@ -597,7 +597,7 @@ const submitVenta = async () => {
 
           <div class="mt-4 grid gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Dispositivo *</label
               >
               <select
@@ -616,7 +616,7 @@ const submitVenta = async () => {
             </div>
 
             <div>
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Método de pago *</label
               >
               <select
@@ -755,7 +755,7 @@ const submitVenta = async () => {
           <div class="mt-4 grid gap-4 md:grid-cols-2">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Descuento</label
                 >
                 <input
@@ -768,7 +768,7 @@ const submitVenta = async () => {
               </div>
 
               <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Impuesto</label
                 >
                 <input
@@ -838,7 +838,7 @@ const submitVenta = async () => {
             </button>
           </div>
 
-          <div v-if="selectedVenta" class="mt-4 space-y-4">
+          <div v-if="selectedVenta" class="mt-4 space-y-3">
             <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <p class="text-sm font-medium text-slate-500">Usuario</p>

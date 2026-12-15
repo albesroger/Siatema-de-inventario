@@ -317,30 +317,30 @@ const submitEntrada = async () => {
       </p>
     </div>
 
-    <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
+    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Total entradas:</p>
-        <p class="text-xl font-bold text-slate-800">{{ totalEntradas }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Total entradas:</p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">{{ totalEntradas }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Completadas:</p>
-        <p class="text-xl font-bold text-green-600">{{ entradasCompletadas }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Completadas:</p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">{{ entradasCompletadas }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Anuladas:</p>
-        <p class="text-xl font-bold text-red-600">{{ entradasAnuladas }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Anuladas:</p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">{{ entradasAnuladas }}</p>
       </div>
     </div>
 
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
@@ -352,10 +352,10 @@ const submitEntrada = async () => {
         </button>
       </div>
 
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-green-800">Listado de entradas</h2>
+            <h2 class="text-lg font-semibold text-green-800">Listado de entradas</h2>
             <p class="mt-1 text-sm text-slate-500">
               Consulta el historial de entradas de inventario.
             </p>
@@ -507,7 +507,7 @@ const submitEntrada = async () => {
 
           <div class="mt-4 grid gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Dispositivo *</label
               >
               <select
@@ -526,7 +526,7 @@ const submitEntrada = async () => {
             </div>
 
             <div>
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Proveedor</label
               >
               <select
@@ -545,7 +545,7 @@ const submitEntrada = async () => {
             </div>
 
             <div>
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Número de documento</label
               >
               <input
@@ -556,7 +556,7 @@ const submitEntrada = async () => {
             </div>
 
             <div>
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Descuento general</label
               >
               <input
@@ -569,7 +569,7 @@ const submitEntrada = async () => {
             </div>
 
             <div class="md:col-span-2">
-              <label class="mb-2 block text-md font-medium text-slate-700"
+              <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Observaciones</label
               >
               <textarea
@@ -761,7 +761,7 @@ const submitEntrada = async () => {
             </button>
           </div>
 
-          <div v-if="selectedEntrada" class="mt-4 space-y-4">
+          <div v-if="selectedEntrada" class="mt-4 space-y-3">
             <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <p class="text-sm font-medium text-slate-500">Proveedor</p>

@@ -255,56 +255,70 @@ const categoriaNombre = (categoriaId: string) => {
       </p>
     </div>
 
-    <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Prod activos:</p>
-        <p class="text-xl font-bold text-slate-800">{{ totalProductos }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+          Productos activos:
+        </p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
+          {{ totalProductos }}
+        </p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Categorías:</p>
-        <p class="text-xl font-bold text-slate-800">{{ categorias.length }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+          Categorías:
+        </p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
+          {{ categorias.length }}
+        </p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Stock bajo:</p>
-        <p class="text-xl font-bold text-red-600">{{ stockBajo }}</p>
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+          Stock bajo:
+        </p>
+        <p class="shrink-0 text-base font-bold text-red-600 sm:text-lg">
+          {{ stockBajo }}
+        </p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="text-lg text-slate-700 font-medium">Prod inactivos:</p>
-        <p class="text-xl font-bold text-slate-800">
+        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+          Productos inactivos:
+        </p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
           {{ totalProductosInactivos }}
         </p>
       </div>
     </div>
 
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div
-        class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
+        class="flex items-center rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200"
       >
         <button
           v-if="authStore.isAdmin"
-          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+          class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
           @click="openNew"
         >
           Agregar producto
         </button>
       </div>
 
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-green-800">Listado de productos</h2>
-            <p class="mt-1 text-sm text-slate-500">
+            <h2 class="text-lg font-semibold text-green-800">Listado de productos</h2>
+            <p class="mt-0.5 text-sm text-slate-500">
               Consulta, edita o elimina productos activos.
             </p>
           </div>
@@ -349,7 +363,7 @@ const categoriaNombre = (categoriaId: string) => {
           </div>
         </div>
 
-        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
+        <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
               <tr
@@ -457,7 +471,7 @@ const categoriaNombre = (categoriaId: string) => {
           :aria-label="editingId ? 'Editar producto' : 'Nuevo producto'"
         >
           <div
-            class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6"
+            class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6"
           >
             <h3 class="text-lg font-semibold text-green-700 sm:text-xl">
               {{ editingId ? "Editar producto" : "Nuevo producto" }}
@@ -474,16 +488,16 @@ const categoriaNombre = (categoriaId: string) => {
 
           <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="submitProducto">
             <div
-              class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5"
+              class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4"
             >
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid gap-3 sm:grid-cols-2">
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Categoría *</label
                   >
                   <select
                     v-model="form.categoriaId"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   >
                     <option value="">Selecciona una categoría</option>
                     <option
@@ -497,12 +511,12 @@ const categoriaNombre = (categoriaId: string) => {
                 </div>
 
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Unidad de medida</label
                   >
                   <select
                     v-model="form.unidadMedida"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   >
                     <option v-for="unidad in unidadesMedida" :key="unidad" :value="unidad">
                       {{ unidad }}
@@ -511,55 +525,55 @@ const categoriaNombre = (categoriaId: string) => {
                 </div>
               </div>
 
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid gap-3 sm:grid-cols-2">
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Código *</label
                   >
                   <input
                     v-model="form.codigo"
                     type="text"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
 
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Código barras</label
                   >
                   <input
                     v-model="form.codigoBarras"
                     type="text"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
               </div>
 
               <div class="min-w-0">
-                <label class="mb-2 block text-sm font-medium text-slate-700"
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Nombre *</label
                 >
                 <input
                   v-model="form.nombre"
                   type="text"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                 />
               </div>
 
               <div class="min-w-0">
-                <label class="mb-2 block text-sm font-medium text-slate-700"
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Descripción</label
                 >
                 <textarea
                   v-model="form.descripcion"
-                  rows="3"
-                  class="w-full resize-y rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  rows="2"
+                  class="w-full resize-y rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                 ></textarea>
               </div>
 
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid gap-3 sm:grid-cols-2">
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Precio compra *</label
                   >
                   <input
@@ -567,12 +581,12 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.01"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
 
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Precio venta *</label
                   >
                   <input
@@ -580,14 +594,14 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.01"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid gap-3 sm:grid-cols-2">
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Stock mínimo</label
                   >
                   <input
@@ -595,12 +609,12 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.001"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
 
                 <div class="min-w-0">
-                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
                     >Stock máximo</label
                   >
                   <input
@@ -608,14 +622,14 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.001"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
               </div>
             </div>
 
             <div
-              class="shrink-0 space-y-3 border-t border-slate-200 bg-slate-50 px-4 py-4 sm:px-6"
+              class="shrink-0 space-y-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6"
             >
               <div
                 v-if="formMessage"
@@ -627,14 +641,14 @@ const categoriaNombre = (categoriaId: string) => {
               <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto sm:py-2"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto"
                   @click="closeModal"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  class="w-full rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto sm:py-2"
+                  class="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto"
                 >
                   {{ editingId ? "Actualizar" : "Guardar" }}
                 </button>

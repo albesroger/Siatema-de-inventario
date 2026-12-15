@@ -249,7 +249,7 @@ const totalCantidadVentas = computed(() => ventas.value.length);
           </table>
         </div>
 
-        <div class="mt-6 flex justify-end">
+        <div class="mt-4 flex justify-end">
           <div class="text-right">
             <p class="text-sm text-slate-500">Total de ventas</p>
             <p class="text-2xl font-bold text-green-700">
@@ -340,7 +340,7 @@ const totalCantidadVentas = computed(() => ventas.value.length);
           </table>
         </div>
 
-        <div class="mt-6 flex justify-end">
+        <div class="mt-4 flex justify-end">
           <div class="text-right">
             <p class="text-sm text-slate-500">Total de movimientos</p>
             <p class="text-2xl font-bold text-green-700">{{ movimientos.length }}</p>

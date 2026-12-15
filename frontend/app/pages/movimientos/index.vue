@@ -108,39 +108,39 @@ const irAReporte = () => {
 
     <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Total movimientos:</p>
         <p class="text-xl font-bold text-slate-800">{{ totalMovimientos }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Entradas:</p>
         <p class="text-xl font-bold text-green-600">{{ movimientosEntrada }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Salidas:</p>
         <p class="text-xl font-bold text-orange-600">{{ movimientosSalida }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Ajustes:</p>
         <p class="text-xl font-bold text-yellow-500">{{ movimientosAjuste }}</p>
       </div>
     </div>
 
-    <div class="space-y-4">
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <div class="space-y-3">
+      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
         <div class="space-y-2 sm:flex-row sm:items-end sm:justify-between">
           <div class="flex gap-5 aling-center">
-            <h2 class="text-xl font-semibold text-green-800">
+            <h2 class="text-lg font-semibold text-green-800">
               Listado de movimientos
             </h2>
             <p class="mt-1 text-sm text-slate-500">
@@ -304,7 +304,7 @@ const irAReporte = () => {
             </button>
           </div>
 
-          <div v-if="selectedMovimiento" class="mt-4 space-y-4">
+          <div v-if="selectedMovimiento" class="mt-4 space-y-3">
             <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <p class="text-sm font-medium text-slate-500">Tipo</p>

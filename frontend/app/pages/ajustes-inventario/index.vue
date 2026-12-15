@@ -223,30 +223,30 @@ const ajustesNegativos = computed(
       </p>
     </div>
 
-    <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
+    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Total ajustes:</p>
         <p class="text-xl font-bold text-slate-800">{{ totalAjustes }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Positivos:</p>
         <p class="text-xl font-bold text-emerald-600">{{ ajustesPositivos }}</p>
       </div>
 
       <div
-        class="flex gap-2 aling-center rounded-lg bg-white px-4 py-3 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
       >
         <p class="text-lg text-slate-700 font-medium">Negativos:</p>
         <p class="text-xl font-bold text-red-600">{{ ajustesNegativos }}</p>
       </div>
     </div>
 
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
@@ -259,10 +259,10 @@ const ajustesNegativos = computed(
         </button>
       </div>
 
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-green-800">Listado de ajustes</h2>
+            <h2 class="text-lg font-semibold text-green-800">Listado de ajustes</h2>
             <p class="mt-1 text-sm text-slate-500">
               Consulta el historial de ajustes de inventario.
             </p>
@@ -416,7 +416,7 @@ const ajustesNegativos = computed(
             </button>
           </div>
 
-          <div v-if="selectedAjuste" class="mt-4 space-y-4">
+          <div v-if="selectedAjuste" class="mt-4 space-y-3">
             <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <p class="text-sm font-medium text-slate-500">Tipo</p>
@@ -527,7 +527,7 @@ const ajustesNegativos = computed(
             </button>
           </div>
 
-          <div class="mt-4 space-y-4">
+          <div class="mt-4 space-y-3">
             <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <label class="block text-sm font-medium text-slate-700"
