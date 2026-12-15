@@ -120,7 +120,7 @@ const cambiarPassword = async () => {
               v-model="form.passwordActual"
               type="password"
               autocomplete="current-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
@@ -133,7 +133,7 @@ const cambiarPassword = async () => {
               v-model="form.passwordNueva"
               type="password"
               autocomplete="new-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
@@ -146,7 +146,7 @@ const cambiarPassword = async () => {
               v-model="form.confirmar"
               type="password"
               autocomplete="new-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
@@ -167,7 +167,7 @@ const cambiarPassword = async () => {
           <button
             type="submit"
             :disabled="guardando"
-            class="w-full rounded-lg bg-green-700 px-4 py-3 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+            class="w-full rounded-lg bg-green-700 px-4 py-2 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {{ guardando ? "Guardando..." : "Actualizar contraseña" }}
           </button>

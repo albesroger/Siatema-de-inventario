@@ -179,7 +179,7 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
             </p>
           </div>
 
-          <div class="text-lg text-slate-700 font-medium">
+          <div class="text-sm text-slate-700 font-medium">
             {{
               categoriasPending
                 ? "Cargando categorías..."
