@@ -444,101 +444,122 @@ const categoriaNombre = (categoriaId: string) => {
 
     <!-- Modal (teleport) -->
     <teleport to="body">
-      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center">
+      <div
+        v-if="showModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
+      >
         <div class="absolute inset-0 bg-black/50" @click="closeModal"></div>
 
-        <div class="relative w-full max-w-2xl rounded-lg bg-white p-4 sm:p-6 shadow-lg">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">
+        <div
+          class="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="editingId ? 'Editar producto' : 'Nuevo producto'"
+        >
+          <div
+            class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6"
+          >
+            <h3 class="text-lg font-semibold text-green-700 sm:text-xl">
               {{ editingId ? "Editar producto" : "Nuevo producto" }}
             </h3>
-            <button type="button" class="text-slate-500" @click="closeModal">✕</button>
+            <button
+              type="button"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Cerrar"
+              @click="closeModal"
+            >
+              ✕
+            </button>
           </div>
 
-          <form class="mt-4" @submit.prevent="submitProducto">
-            <div class="space-y-4">
-              <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
-                  >Categoría *</label
-                >
-                <select
-                  v-model="form.categoriaId"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="">Selecciona una categoría</option>
-                  <option
-                    v-for="categoria in categorias"
-                    :key="categoria.id"
-                    :value="categoria.id"
+          <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="submitProducto">
+            <div
+              class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                    >Categoría *</label
                   >
-                    {{ categoria.nombre }}
-                  </option>
-                </select>
+                  <select
+                    v-model="form.categoriaId"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  >
+                    <option value="">Selecciona una categoría</option>
+                    <option
+                      v-for="categoria in categorias"
+                      :key="categoria.id"
+                      :value="categoria.id"
+                    >
+                      {{ categoria.nombre }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
+                    >Unidad de medida</label
+                  >
+                  <select
+                    v-model="form.unidadMedida"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  >
+                    <option v-for="unidad in unidadesMedida" :key="unidad" :value="unidad">
+                      {{ unidad }}
+                    </option>
+                  </select>
+                </div>
               </div>
 
-              <div class="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label class="mb-2 block text-md font-medium text-slate-700"
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
                     >Código *</label
                   >
                   <input
                     v-model="form.codigo"
                     type="text"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
 
-                <div>
-                  <label class="mb-2 block text-md font-medium text-slate-700"
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
                     >Código barras</label
                   >
                   <input
                     v-model="form.codigoBarras"
                     type="text"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
+              <div class="min-w-0">
+                <label class="mb-2 block text-sm font-medium text-slate-700"
                   >Nombre *</label
                 >
                 <input
                   v-model="form.nombre"
                   type="text"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                 />
               </div>
 
-              <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
+              <div class="min-w-0">
+                <label class="mb-2 block text-sm font-medium text-slate-700"
                   >Descripción</label
                 >
                 <textarea
                   v-model="form.descripcion"
                   rows="3"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  class="w-full resize-y rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                 ></textarea>
               </div>
 
-              <div>
-                <label class="mb-2 block text-md font-medium text-slate-700"
-                  >Unidad de medida</label
-                >
-                <select
-                  v-model="form.unidadMedida"
-                  class="w-full text-sm rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option v-for="unidad in unidadesMedida" :key="unidad" :value="unidad">
-                    {{ unidad }}
-                  </option>
-                </select>
-              </div>
-
-              <div class="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label class="mb-2 block text-md font-medium text-slate-700"
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
                     >Precio compra *</label
                   >
                   <input
@@ -546,12 +567,12 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.01"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
 
-                <div>
-                  <label class="mb-2 block text-md font-medium text-slate-700"
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
                     >Precio venta *</label
                   >
                   <input
@@ -559,14 +580,14 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.01"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div class="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label class="mb-2 block text-md font-medium text-slate-700"
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
                     >Stock mínimo</label
                   >
                   <input
@@ -574,12 +595,12 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.001"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
 
-                <div>
-                  <label class="mb-2 block text-md font-medium text-slate-700"
+                <div class="min-w-0">
+                  <label class="mb-2 block text-sm font-medium text-slate-700"
                     >Stock máximo</label
                   >
                   <input
@@ -587,11 +608,15 @@ const categoriaNombre = (categoriaId: string) => {
                     type="number"
                     min="0"
                     step="0.001"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   />
                 </div>
               </div>
+            </div>
 
+            <div
+              class="shrink-0 space-y-3 border-t border-slate-200 bg-slate-50 px-4 py-4 sm:px-6"
+            >
               <div
                 v-if="formMessage"
                 class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
@@ -599,19 +624,19 @@ const categoriaNombre = (categoriaId: string) => {
                 {{ formMessage }}
               </div>
 
-              <div class="flex gap-2 pt-4">
-                <button
-                  type="submit"
-                  class="rounded-xl bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white"
-                >
-                  {{ editingId ? "Actualizar" : "Guardar" }}
-                </button>
+              <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
-                  class="rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-100"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto sm:py-2"
                   @click="closeModal"
                 >
                   Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="w-full rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto sm:py-2"
+                >
+                  {{ editingId ? "Actualizar" : "Guardar" }}
                 </button>
               </div>
             </div>
