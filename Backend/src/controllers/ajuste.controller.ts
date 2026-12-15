@@ -24,13 +24,13 @@ export class AjusteController {
       // 2. OBTENER DATOS DEL JWT
       // =========================================
 
-      const { negocioId, usuarioId } = req.user;
+      const { usuarioId } = req.user;
 
       // =========================================
       // 3. CREAR AJUSTE
       // =========================================
 
-      const ajuste = await ajusteService.crear(req.body, negocioId, usuarioId);
+      const ajuste = await ajusteService.crear(req.body, usuarioId);
 
       // =========================================
       // 4. RESPUESTA
@@ -64,9 +64,7 @@ export class AjusteController {
         });
       }
 
-      const { negocioId } = req.user;
-
-      const ajustes = await ajusteService.listar(negocioId);
+      const ajustes = await ajusteService.listar();
 
       return res.status(200).json({
         success: true,

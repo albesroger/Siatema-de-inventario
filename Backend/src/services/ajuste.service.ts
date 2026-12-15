@@ -6,69 +6,45 @@ import { transaccionSerializada } from "../utils/transaccion.js";
 
 export class AjusteService {
   async crear(
-    data: Omit<CrearAjusteDTO, "negocioId" | "usuarioId">,
-    negocioId: string,
+    data: CrearAjusteDTO,
     usuarioId: string,
   ) {
     return transaccionSerializada(async (tx) => {
       // =================================================
-      // 1. VALIDAR NEGOCIO
-      // =================================================
-
-      const negocio = await tx.negocio.findUnique({
-        where: {
-          id: negocioId,
-        },
-      });
-
-      if (!negocio) {
-        throw new Error("El negocio no existe");
-      }
-
-      // =================================================
-      // 2. VALIDAR USUARIO
+      // 1. VALIDAR USUARIO
       // =================================================
 
       const usuario = await tx.usuario.findFirst({
         where: {
           id: usuarioId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!usuario) {
-        throw new Error(
-          "El usuario no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El usuario no existe o está inactivo");
       }
 
       // =================================================
-      // 3. VALIDAR DISPOSITIVO
+      // 2. VALIDAR DISPOSITIVO
       // =================================================
 
       const dispositivo = await tx.dispositivo.findFirst({
         where: {
           id: data.dispositivoId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!dispositivo) {
-        throw new Error(
-          "El dispositivo no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El dispositivo no existe o está inactivo");
       }
 
       // =================================================
-      // 4. GENERAR NUMERO
+      // 3. GENERAR NUMERO
       // =================================================
 
       const ultimoAjuste = await tx.ajuste_inventario.findFirst({
-        where: {
-          negocioId,
-        },
         orderBy: {
           numero: "desc",
         },
@@ -77,7 +53,7 @@ export class AjusteService {
       const numero = ultimoAjuste ? ultimoAjuste.numero + BigInt(1) : BigInt(1);
 
       // =================================================
-      // 5. VALIDAR PRODUCTOS
+      // 4. VALIDAR PRODUCTOS
       // =================================================
 
       const productoIds = data.detalles.map((detalle) => detalle.productoId);
@@ -87,25 +63,20 @@ export class AjusteService {
           id: {
             in: productoIds,
           },
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (productos.length !== new Set(productoIds).size) {
-        throw new Error(
-          "Uno o más productos no existen, están inactivos o no pertenecen al negocio",
-        );
+        throw new Error("Uno o más productos no existen o están inactivos");
       }
 
       // =================================================
-      // 6. CREAR CABECERA
+      // 5. CREAR CABECERA
       // =================================================
 
       const ajuste = await tx.ajuste_inventario.create({
         data: {
-          negocioId,
-
           usuarioId,
 
           dispositivoId: data.dispositivoId,
@@ -123,7 +94,7 @@ export class AjusteService {
       });
 
       // =================================================
-      // 7. PROCESAR DETALLES
+      // 6. PROCESAR DETALLES
       // =================================================
 
       for (const detalle of data.detalles) {
@@ -221,8 +192,6 @@ export class AjusteService {
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
-
             productoId: producto.id,
 
             usuarioId,
@@ -247,7 +216,7 @@ export class AjusteService {
       }
 
       // =================================================
-      // 8. DEVOLVER AJUSTE
+      // 7. DEVOLVER AJUSTE
       // =================================================
 
       return tx.ajuste_inventario.findUnique({
@@ -289,9 +258,8 @@ export class AjusteService {
     });
   }
 
-  async listar(negocioId: string) {
+  async listar() {
     const ajustes = await prisma.ajuste_inventario.findMany({
-      where: { negocioId },
       include: {
         detalles: {
           include: {

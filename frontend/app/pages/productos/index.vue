@@ -59,7 +59,7 @@ const {
   pending: productosPending,
   refresh: refreshProductos,
 } = await useAsyncData(
-  `productos-${authStore.usuario?.negocioId ?? "guest"}`,
+  "productos",
   loadProductos
 );
 
@@ -68,7 +68,7 @@ const {
   pending: categoriasPending,
   refresh: refreshCategorias,
 } = await useAsyncData(
-  `categorias-${authStore.usuario?.negocioId ?? "guest"}`,
+  "categorias",
   loadCategorias
 );
 

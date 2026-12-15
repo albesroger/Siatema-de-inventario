@@ -16,13 +16,10 @@ export class DashboardController {
         });
       }
 
-      const { negocioId } = req.user;
       const periodo = (req.query.periodo as "dia" | "semana" | "mes") || "dia";
 
-      const estadisticas = await dashboardService.obtenerEstadisticas(
-        negocioId,
-        periodo,
-      );
+      const estadisticas =
+        await dashboardService.obtenerEstadisticas(periodo);
 
       return res.status(200).json({
         success: true,

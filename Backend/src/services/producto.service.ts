@@ -18,62 +18,42 @@ export class ProductoService {
   // CREAR PRODUCTO
   // ========================================================
 
-  async crear(data: CrearProductoDTO, negocioId: string) {
+  async crear(data: CrearProductoDTO) {
     // =========================================
-    // 1. VALIDAR NEGOCIO
-    // =========================================
-
-    const negocio = await prisma.negocio.findUnique({
-      where: {
-        id: negocioId,
-      },
-    });
-
-    if (!negocio) {
-      throw new Error("El negocio no existe");
-    }
-
-    // =========================================
-    // 2. VALIDAR CATEGORÍA
+    // 1. VALIDAR CATEGORÍA
     // =========================================
 
     const categoria = await prisma.categoria.findFirst({
       where: {
         id: data.categoriaId,
-        negocioId,
         estado: "ACTIVO",
       },
     });
 
     if (!categoria) {
-      throw new Error(
-        "La categoría no existe, está inactiva o no pertenece al negocio",
-      );
+      throw new Error("La categoría no existe o está inactiva");
     }
 
     // =========================================
-    // 3. VALIDAR CÓDIGO DUPLICADO
+    // 2. VALIDAR CÓDIGO DUPLICADO
     // =========================================
 
     const productoExistente = await prisma.producto.findFirst({
       where: {
-        negocioId,
         codigo: data.codigo,
       },
     });
 
     if (productoExistente) {
-      throw new Error("Ya existe un producto con ese código en este negocio");
+      throw new Error("Ya existe un producto con ese código");
     }
 
     // =========================================
-    // 4. CREAR PRODUCTO
+    // 3. CREAR PRODUCTO
     // =========================================
 
     return prisma.producto.create({
       data: {
-        negocioId,
-
         categoriaId: data.categoriaId,
 
         codigo: data.codigo,
@@ -103,13 +83,8 @@ export class ProductoService {
   // OBTENER TODOS
   // ========================================================
 
-  async obtenerTodos(negocioId: string) {
+  async obtenerTodos() {
     return prisma.producto.findMany({
-      where: {
-        negocioId,
-        //estado: "ACTIVO",
-      },
-
       include: {
         categoria: true,
       },
@@ -124,11 +99,10 @@ export class ProductoService {
   // OBTENER POR ID
   // ========================================================
 
-  async obtenerPorId(negocioId: string, id: string) {
+  async obtenerPorId(id: string) {
     return prisma.producto.findFirst({
       where: {
         id,
-        negocioId,
         estado: "ACTIVO",
       },
       include: {
@@ -141,11 +115,7 @@ export class ProductoService {
   // ACTUALIZAR
   // ========================================================
 
-  async actualizar(
-    negocioId: string,
-    id: string,
-    data: Partial<CrearProductoDTO>,
-  ) {
+  async actualizar(id: string, data: Partial<CrearProductoDTO>) {
     // =========================================
     // 1. BUSCAR PRODUCTO
     // =========================================
@@ -153,7 +123,6 @@ export class ProductoService {
     const producto = await prisma.producto.findFirst({
       where: {
         id,
-        negocioId,
       },
     });
 
@@ -169,15 +138,12 @@ export class ProductoService {
       const categoria = await prisma.categoria.findFirst({
         where: {
           id: data.categoriaId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!categoria) {
-        throw new Error(
-          "La categoría no existe, está inactiva o no pertenece al negocio",
-        );
+        throw new Error("La categoría no existe o está inactiva");
       }
     }
 
@@ -188,7 +154,6 @@ export class ProductoService {
     if (data.codigo && data.codigo !== producto.codigo) {
       const productoExistente = await prisma.producto.findFirst({
         where: {
-          negocioId,
           codigo: data.codigo,
           NOT: {
             id,
@@ -197,9 +162,7 @@ export class ProductoService {
       });
 
       if (productoExistente) {
-        throw new Error(
-          "Ya existe otro producto con ese código en este negocio",
-        );
+        throw new Error("Ya existe otro producto con ese código");
       }
     }
 
@@ -231,7 +194,7 @@ export class ProductoService {
   // ELIMINAR
   // ========================================================
 
-  async eliminar(negocioId: string, id: string) {
+  async eliminar(id: string) {
     // =========================================
     // 1. BUSCAR PRODUCTO
     // =========================================
@@ -239,7 +202,6 @@ export class ProductoService {
     const producto = await prisma.producto.findFirst({
       where: {
         id,
-        negocioId,
       },
     });
 

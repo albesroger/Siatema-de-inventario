@@ -31,7 +31,7 @@ const {
   pending: proveedoresPending,
   refresh: refreshProveedores,
 } = await useAsyncData(
-  `proveedores-${authStore.usuario?.negocioId ?? "guest"}`,
+  "proveedores",
   loadProveedores
 );
 

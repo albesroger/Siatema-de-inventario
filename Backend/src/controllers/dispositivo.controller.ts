@@ -17,8 +17,7 @@ export class DispositivoController {
 
       const dispositivo = await dispositivoService.crear(
         req.body,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(201).json({
         success: true,
@@ -43,8 +42,7 @@ export class DispositivoController {
       }
 
       const dispositivos = await dispositivoService.obtenerTodos(
-        req.user.negocioId,
-      );
+        );
 
       return res.json({
         success: true,
@@ -78,7 +76,6 @@ export class DispositivoController {
       }
 
       const dispositivo = await dispositivoService.obtenerPorId(
-        req.user.negocioId,
         id,
       );
 
@@ -121,7 +118,6 @@ export class DispositivoController {
       }
 
       const dispositivo = await dispositivoService.actualizar(
-        req.user.negocioId,
         id,
         req.body,
       );
@@ -158,7 +154,6 @@ export class DispositivoController {
       }
 
       const dispositivo = await dispositivoService.eliminar(
-        req.user.negocioId,
         id,
       );
 

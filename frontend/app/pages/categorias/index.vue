@@ -27,7 +27,7 @@ const {
   pending: categoriasPending,
   refresh: refreshCategorias,
 } = await useAsyncData(
-  `categorias-${authStore.usuario?.negocioId ?? "guest"}`,
+  "categorias",
   loadCategorias
 );
 

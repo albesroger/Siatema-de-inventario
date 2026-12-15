@@ -7,19 +7,29 @@ withDefaults(defineProps<{ open?: boolean }>(), {
 
 const emit = defineEmits<{ (e: "close"): void }>();
 
-const navigation = [
-  { label: "Dashboard", to: "/" },
-  { label: "Ventas", to: "/ventas" },
-  { label: "Productos", to: "/productos" },
-  { label: "Entradas", to: "/entradas" },
-  { label: "Salidas", to: "/salidas" },
-  { label: "Categorías", to: "/categorias" },
-  { label: "Proveedores", to: "/proveedores" },
-  { label: "Ajustes de inventario", to: "/ajustes-inventario" },
-  { label: "Movimientos", to: "/movimientos" },
-  { label: "Reportes", to: "/reportes" },
-  { label: "Mi perfil", to: "/perfil" },
-];
+const navigation = computed(() => {
+  const items = [
+    { label: "Dashboard", to: "/" },
+    { label: "Ventas", to: "/ventas" },
+    { label: "Caja", to: "/caja" },
+    { label: "Productos", to: "/productos" },
+    { label: "Entradas", to: "/entradas" },
+    { label: "Salidas", to: "/salidas" },
+    { label: "Categorías", to: "/categorias" },
+    { label: "Proveedores", to: "/proveedores" },
+    { label: "Ajustes de inventario", to: "/ajustes-inventario" },
+    { label: "Movimientos", to: "/movimientos" },
+    { label: "Reportes", to: "/reportes" },
+  ];
+
+  if (authStore.isAdmin) {
+    items.push({ label: "Usuarios", to: "/usuarios" });
+  }
+
+  items.push({ label: "Mi perfil", to: "/perfil" });
+
+  return items;
+});
 
 const route = useRoute();
 

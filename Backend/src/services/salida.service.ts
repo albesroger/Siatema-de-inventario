@@ -31,69 +31,45 @@ export class SalidaService {
   // ========================================================
 
   async crear(
-    data: Omit<CrearSalidaDTO, "negocioId" | "usuarioId">,
-    negocioId: string,
+    data: CrearSalidaDTO,
     usuarioId: string,
   ) {
     return transaccionSerializada(async (tx) => {
       // =========================================
-      // 1. VALIDAR NEGOCIO
-      // =========================================
-
-      const negocio = await tx.negocio.findUnique({
-        where: {
-          id: negocioId,
-        },
-      });
-
-      if (!negocio) {
-        throw new Error("El negocio no existe");
-      }
-
-      // =========================================
-      // 2. VALIDAR USUARIO
+      // 1. VALIDAR USUARIO
       // =========================================
 
       const usuario = await tx.usuario.findFirst({
         where: {
           id: usuarioId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!usuario) {
-        throw new Error(
-          "El usuario no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El usuario no existe o está inactivo");
       }
 
       // =========================================
-      // 3. VALIDAR DISPOSITIVO
+      // 2. VALIDAR DISPOSITIVO
       // =========================================
 
       const dispositivo = await tx.dispositivo.findFirst({
         where: {
           id: data.dispositivoId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!dispositivo) {
-        throw new Error(
-          "El dispositivo no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El dispositivo no existe o está inactivo");
       }
 
       // =========================================
-      // 4. GENERAR NÚMERO
+      // 3. GENERAR NÚMERO
       // =========================================
 
       const ultimaSalida = await tx.salida_inventario.findFirst({
-        where: {
-          negocioId,
-        },
         orderBy: {
           numero: "desc",
         },
@@ -102,7 +78,7 @@ export class SalidaService {
       const numero = ultimaSalida ? ultimaSalida.numero + BigInt(1) : BigInt(1);
 
       // =========================================
-      // 5. VALIDAR PRODUCTOS
+      // 4. VALIDAR PRODUCTOS
       // =========================================
 
       const productoIds = data.detalles.map((detalle) => detalle.productoId);
@@ -112,19 +88,16 @@ export class SalidaService {
           id: {
             in: productoIds,
           },
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (productos.length !== new Set(productoIds).size) {
-        throw new Error(
-          "Uno o más productos no existen o no pertenecen al negocio",
-        );
+        throw new Error("Uno o más productos no existen o están inactivos");
       }
 
       // =========================================
-      // 6. VALIDAR STOCK
+      // 5. VALIDAR STOCK
       // =========================================
 
       for (const detalle of data.detalles) {
@@ -144,13 +117,11 @@ export class SalidaService {
       }
 
       // =========================================
-      // 7. CREAR SALIDA
+      // 6. CREAR SALIDA
       // =========================================
 
       const salida = await tx.salida_inventario.create({
         data: {
-          negocioId,
-
           usuarioId,
 
           dispositivoId: data.dispositivoId,
@@ -166,7 +137,7 @@ export class SalidaService {
       });
 
       // =========================================
-      // 8. PROCESAR PRODUCTOS
+      // 7. PROCESAR PRODUCTOS
       // =========================================
 
       for (const detalle of data.detalles) {
@@ -187,7 +158,7 @@ export class SalidaService {
         const stockPosterior = stockAnterior.sub(cantidad);
 
         // =======================================
-        // 9. CREAR DETALLE
+        // 8. CREAR DETALLE
         // =======================================
 
         await tx.detalle_salida.create({
@@ -203,7 +174,7 @@ export class SalidaService {
         });
 
         // =======================================
-        // 10. ACTUALIZAR STOCK (atómico y condicional)
+        // 9. ACTUALIZAR STOCK (atómico y condicional)
         // =======================================
 
         const actualizado = await tx.producto.updateMany({
@@ -223,13 +194,11 @@ export class SalidaService {
         }
 
         // =======================================
-        // 11. REGISTRAR MOVIMIENTO
+        // 10. REGISTRAR MOVIMIENTO
         // =======================================
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
-
             productoId: producto.id,
 
             usuarioId,
@@ -254,7 +223,7 @@ export class SalidaService {
       }
 
       // =========================================
-      // 12. DEVOLVER SALIDA
+      // 11. DEVOLVER SALIDA
       // =========================================
 
       return tx.salida_inventario.findUnique({
@@ -278,12 +247,8 @@ export class SalidaService {
   // LISTAR
   // ========================================================
 
-  async listar(negocioId: string) {
+  async listar() {
     return prisma.salida_inventario.findMany({
-      where: {
-        negocioId,
-      },
-
       orderBy: {
         numero: "desc",
       },
@@ -324,11 +289,10 @@ export class SalidaService {
   // OBTENER POR ID
   // ========================================================
 
-  async obtenerPorId(negocioId: string, id: string) {
+  async obtenerPorId(id: string) {
     const salida = await prisma.salida_inventario.findFirst({
       where: {
         id,
-        negocioId,
       },
 
       include: {
@@ -375,12 +339,7 @@ export class SalidaService {
   // ANULAR
   // ========================================================
 
-  async anular(
-    negocioId: string,
-    salidaId: string,
-    usuarioId: string,
-    dispositivoId: string,
-  ) {
+  async anular(salidaId: string, usuarioId: string, dispositivoId: string) {
     return transaccionSerializada(async (tx) => {
       // =========================================
       // 1. BUSCAR SALIDA
@@ -389,7 +348,6 @@ export class SalidaService {
       const salida = await tx.salida_inventario.findFirst({
         where: {
           id: salidaId,
-          negocioId,
         },
 
         include: {
@@ -416,15 +374,12 @@ export class SalidaService {
       const usuario = await tx.usuario.findFirst({
         where: {
           id: usuarioId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!usuario) {
-        throw new Error(
-          "El usuario no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El usuario no existe o está inactivo");
       }
 
       // =========================================
@@ -434,15 +389,12 @@ export class SalidaService {
       const dispositivo = await tx.dispositivo.findFirst({
         where: {
           id: dispositivoId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!dispositivo) {
-        throw new Error(
-          "El dispositivo no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El dispositivo no existe o está inactivo");
       }
 
       // =========================================
@@ -486,8 +438,6 @@ export class SalidaService {
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
-
             productoId: producto.id,
 
             usuarioId,

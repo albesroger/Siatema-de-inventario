@@ -19,84 +19,60 @@ interface CrearEntradaDTO {
 }
 
 export class EntradaService {
-  async crear(data: CrearEntradaDTO, usuarioId: string, negocioId: string) {
+  async crear(data: CrearEntradaDTO, usuarioId: string) {
     return transaccionSerializada(async (tx) => {
       // =========================================
-      // 1. VALIDAR NEGOCIO
-      // =========================================
-
-      const negocio = await tx.negocio.findUnique({
-        where: {
-          id: negocioId,
-        },
-      });
-
-      if (!negocio) {
-        throw new Error("El negocio no existe");
-      }
-
-      // =========================================
-      // 2. VALIDAR USUARIO
+      // 1. VALIDAR USUARIO
       // =========================================
 
       const usuario = await tx.usuario.findFirst({
         where: {
           id: usuarioId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!usuario) {
-        throw new Error(
-          "El usuario no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El usuario no existe o está inactivo");
       }
 
       // =========================================
-      // 3. VALIDAR DISPOSITIVO
+      // 2. VALIDAR DISPOSITIVO
       // =========================================
 
       const dispositivo = await tx.dispositivo.findFirst({
         where: {
           id: data.dispositivoId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!dispositivo) {
-        throw new Error(
-          "El dispositivo no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El dispositivo no existe o está inactivo");
       }
 
       // =========================================
-      // 4. VALIDAR PROVEEDOR
+      // 3. VALIDAR PROVEEDOR
       // =========================================
 
       if (data.proveedorId) {
         const proveedor = await tx.proveedor.findFirst({
           where: {
             id: data.proveedorId,
-            negocioId,
             estado: "ACTIVO",
           },
         });
 
         if (!proveedor) {
-          throw new Error("El proveedor no existe o no pertenece al negocio");
+          throw new Error("El proveedor no existe o está inactivo");
         }
       }
 
       // =========================================
-      // 5. GENERAR NÚMERO DE ENTRADA
+      // 4. GENERAR NÚMERO DE ENTRADA
       // =========================================
 
       const ultimaEntrada = await tx.entrada_inventario.findFirst({
-        where: {
-          negocioId,
-        },
         orderBy: {
           numero: "desc",
         },
@@ -107,7 +83,7 @@ export class EntradaService {
         : BigInt(1);
 
       // =========================================
-      // 6. VALIDAR PRODUCTOS
+      // 5. VALIDAR PRODUCTOS
       // =========================================
 
       const productoIds = data.detalles.map((detalle) => detalle.productoId);
@@ -117,19 +93,16 @@ export class EntradaService {
           id: {
             in: productoIds,
           },
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (productos.length !== new Set(productoIds).size) {
-        throw new Error(
-          "Uno o más productos no existen o no pertenecen al negocio",
-        );
+        throw new Error("Uno o más productos no existen o están inactivos");
       }
 
       // =========================================
-      // 7. CALCULAR TOTALES
+      // 6. CALCULAR TOTALES
       // =========================================
 
       let subtotal = new Prisma.Decimal(0);
@@ -162,12 +135,11 @@ export class EntradaService {
       }
 
       // =========================================
-      // 8. CREAR ENTRADA
+      // 7. CREAR ENTRADA
       // =========================================
 
       const entrada = await tx.entrada_inventario.create({
         data: {
-          negocioId,
           proveedorId: data.proveedorId,
           usuarioId,
           dispositivoId: data.dispositivoId,
@@ -187,7 +159,7 @@ export class EntradaService {
       });
 
       // =========================================
-      // 9. PROCESAR CADA PRODUCTO
+      // 8. PROCESAR CADA PRODUCTO
       // =========================================
 
       for (const detalle of detallesCalculados) {
@@ -208,7 +180,7 @@ export class EntradaService {
         const stockPosterior = stockAnterior.add(cantidad);
 
         // =====================================
-        // 10. CREAR DETALLE
+        // 9. CREAR DETALLE
         // =====================================
 
         await tx.detalle_entrada.create({
@@ -227,7 +199,7 @@ export class EntradaService {
         });
 
         // =====================================
-        // 11. ACTUALIZAR STOCK (atómico)
+        // 10. ACTUALIZAR STOCK (atómico)
         // =====================================
 
         await tx.producto.update({
@@ -241,13 +213,11 @@ export class EntradaService {
         });
 
         // =====================================
-        // 12. REGISTRAR MOVIMIENTO
+        // 11. REGISTRAR MOVIMIENTO
         // =====================================
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
-
             productoId: detalle.productoId,
 
             usuarioId,
@@ -271,7 +241,7 @@ export class EntradaService {
       }
 
       // =========================================
-      // 13. DEVOLVER ENTRADA COMPLETA
+      // 12. DEVOLVER ENTRADA COMPLETA
       // =========================================
 
       return tx.entrada_inventario.findUnique({
@@ -291,11 +261,8 @@ export class EntradaService {
     });
   }
 
-  async listar(negocioId: string) {
+  async listar() {
     return prisma.entrada_inventario.findMany({
-      where: {
-        negocioId,
-      },
       orderBy: {
         numero: "desc",
       },
@@ -322,11 +289,10 @@ export class EntradaService {
     });
   }
 
-  async obtenerPorId(negocioId: string, id: string) {
+  async obtenerPorId(id: string) {
     const entrada = await prisma.entrada_inventario.findFirst({
       where: {
         id,
-        negocioId,
       },
       include: {
         proveedor: {
@@ -374,12 +340,7 @@ export class EntradaService {
     return entrada;
   }
 
-  async anular(
-    entradaId: string,
-    usuarioId: string,
-    negocioId: string,
-    dispositivoId: string,
-  ) {
+  async anular(entradaId: string, usuarioId: string, dispositivoId: string) {
     return transaccionSerializada(async (tx) => {
       // =========================================
       // 1. BUSCAR LA ENTRADA
@@ -388,7 +349,6 @@ export class EntradaService {
       const entrada = await tx.entrada_inventario.findFirst({
         where: {
           id: entradaId,
-          negocioId,
         },
         include: {
           detalles: true,
@@ -414,15 +374,12 @@ export class EntradaService {
       const usuario = await tx.usuario.findFirst({
         where: {
           id: usuarioId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!usuario) {
-        throw new Error(
-          "El usuario no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El usuario no existe o está inactivo");
       }
 
       // =========================================
@@ -432,15 +389,12 @@ export class EntradaService {
       const dispositivo = await tx.dispositivo.findFirst({
         where: {
           id: dispositivoId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!dispositivo) {
-        throw new Error(
-          "El dispositivo no existe, está inactivo o no pertenece al negocio",
-        );
+        throw new Error("El dispositivo no existe o está inactivo");
       }
 
       // =========================================
@@ -500,8 +454,6 @@ export class EntradaService {
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
-
             productoId: producto.id,
 
             usuarioId,

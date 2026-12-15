@@ -41,14 +41,11 @@ const main = async () => {
     console.log("Negocio existente:", negocio.nombre);
   }
 
-  const dispositivo = await prisma.dispositivo.findFirst({
-    where: { negocioId: negocio.id },
-  });
+  const dispositivo = await prisma.dispositivo.findFirst();
 
   if (!dispositivo) {
     await prisma.dispositivo.create({
       data: {
-        negocioId: negocio.id,
         nombre: "Caja principal",
         identificador: `desktop-${randomUUID()}`,
         tipo: "DESKTOP",

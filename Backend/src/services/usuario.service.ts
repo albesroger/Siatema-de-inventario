@@ -1,29 +1,25 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/database.js";
 
-export const crearUsuario = async (
-  data: {
-    nombre: string;
-    username: string;
-    password: string;
-    rol: "ADMINISTRADOR" | "VENDEDOR";
-    estado: "ACTIVO" | "INACTIVO";
-  },
-  negocioId: string,
-) => {
+export const crearUsuario = async (data: {
+  nombre: string;
+  username: string;
+  password: string;
+  rol: "ADMINISTRADOR" | "VENDEDOR";
+  estado: "ACTIVO" | "INACTIVO";
+}) => {
   // ========================================================
   // 1. VERIFICAR USERNAME
   // ========================================================
 
   const usuarioExistente = await prisma.usuario.findFirst({
     where: {
-      negocioId,
       username: data.username,
     },
   });
 
   if (usuarioExistente) {
-    throw new Error("El username ya existe en este negocio");
+    throw new Error("El username ya existe");
   }
 
   // ========================================================
@@ -38,7 +34,6 @@ export const crearUsuario = async (
 
   const usuario = await prisma.usuario.create({
     data: {
-      negocioId,
       nombre: data.nombre,
       username: data.username,
       passwordHash,
@@ -48,7 +43,6 @@ export const crearUsuario = async (
 
     select: {
       id: true,
-      negocioId: true,
       nombre: true,
       username: true,
       rol: true,
@@ -62,15 +56,10 @@ export const crearUsuario = async (
   return usuario;
 };
 
-export const listarUsuarios = async (negocioId: string) => {
+export const listarUsuarios = async () => {
   return prisma.usuario.findMany({
-    where: {
-      negocioId,
-    },
-
     select: {
       id: true,
-      negocioId: true,
       nombre: true,
       username: true,
       rol: true,
@@ -86,16 +75,14 @@ export const listarUsuarios = async (negocioId: string) => {
   });
 };
 
-export const obtenerUsuarioPorId = async (id: string, negocioId: string) => {
+export const obtenerUsuarioPorId = async (id: string) => {
   const usuario = await prisma.usuario.findFirst({
     where: {
       id,
-      negocioId,
     },
 
     select: {
       id: true,
-      negocioId: true,
       nombre: true,
       username: true,
       rol: true,
@@ -115,7 +102,6 @@ export const obtenerUsuarioPorId = async (id: string, negocioId: string) => {
 
 export const actualizarUsuario = async (
   id: string,
-  negocioId: string,
   data: {
     nombre?: string;
     username?: string;
@@ -127,7 +113,6 @@ export const actualizarUsuario = async (
   const usuario = await prisma.usuario.findFirst({
     where: {
       id,
-      negocioId,
     },
   });
 
@@ -135,10 +120,30 @@ export const actualizarUsuario = async (
     throw new Error("Usuario no encontrado");
   }
 
+  // No permitir que la instalación se quede sin administradores activos.
+  const dejaDeSerAdminActivo =
+    usuario.rol === "ADMINISTRADOR" &&
+    usuario.estado === "ACTIVO" &&
+    (data.rol === "VENDEDOR" || data.estado === "INACTIVO");
+
+  if (dejaDeSerAdminActivo) {
+    const administradoresActivos = await prisma.usuario.count({
+      where: {
+        rol: "ADMINISTRADOR",
+        estado: "ACTIVO",
+      },
+    });
+
+    if (administradoresActivos <= 1) {
+      throw new Error(
+        "Debe existir al menos un administrador activo en el sistema",
+      );
+    }
+  }
+
   if (data.username && data.username !== usuario.username) {
     const existente = await prisma.usuario.findFirst({
       where: {
-        negocioId,
         username: data.username,
         NOT: {
           id,
@@ -157,7 +162,10 @@ export const actualizarUsuario = async (
     passwordHash?: string;
     rol?: "ADMINISTRADOR" | "VENDEDOR";
     estado?: "ACTIVO" | "INACTIVO";
+    sesionVersion?: { increment: number };
   } = {};
+
+  let revocarSesiones = false;
 
   if (data.nombre !== undefined) {
     updateData.nombre = data.nombre;
@@ -169,14 +177,28 @@ export const actualizarUsuario = async (
 
   if (data.password !== undefined) {
     updateData.passwordHash = await bcrypt.hash(data.password, 12);
+    revocarSesiones = true;
   }
 
   if (data.rol !== undefined) {
     updateData.rol = data.rol;
+
+    if (data.rol !== usuario.rol) {
+      revocarSesiones = true;
+    }
   }
 
   if (data.estado !== undefined) {
     updateData.estado = data.estado;
+
+    if (data.estado !== usuario.estado) {
+      revocarSesiones = true;
+    }
+  }
+
+  // Revocar tokens emitidos antes del cambio de contraseña, rol o estado.
+  if (revocarSesiones) {
+    updateData.sesionVersion = { increment: 1 };
   }
 
   return prisma.usuario.update({
@@ -188,7 +210,6 @@ export const actualizarUsuario = async (
 
     select: {
       id: true,
-      negocioId: true,
       nombre: true,
       username: true,
       rol: true,

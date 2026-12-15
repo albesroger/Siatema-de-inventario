@@ -3,6 +3,8 @@ definePageMeta({
   middleware: "auth",
 });
 
+import type { LoginResponse, Negocio } from "~/types/auth";
+
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
 
@@ -43,13 +45,20 @@ const cambiarPassword = async () => {
   guardando.value = true;
 
   try {
-    await $api("/auth/password", {
-      method: "PUT",
-      body: {
-        passwordActual: form.passwordActual,
-        passwordNueva: form.passwordNueva,
-      },
-    });
+    const response = await $api<{ success: boolean; data: LoginResponse }>(
+      "/auth/password",
+      {
+        method: "PUT",
+        body: {
+          passwordActual: form.passwordActual,
+          passwordNueva: form.passwordNueva,
+        },
+      }
+    );
+
+    // La contraseña nueva revoca las demás sesiones; el backend devuelve
+    // un token nuevo para mantener la sesión actual.
+    authStore.establecerSesion(response.data);
 
     form.passwordActual = "";
     form.passwordNueva = "";
@@ -62,6 +71,103 @@ const cambiarPassword = async () => {
     guardando.value = false;
   }
 };
+
+// ========================================================
+// DATOS DEL NEGOCIO
+// ========================================================
+
+const negocioForm = reactive({
+  nombre: "",
+  nombreComercial: "",
+  direccion: "",
+  telefono: "",
+  moneda: "CUP",
+});
+
+const negocioGuardando = ref(false);
+const negocioMensaje = ref("");
+const negocioError = ref("");
+
+const cargarNegocio = async () => {
+  negocioError.value = "";
+
+  try {
+    const response = await $api<{ success: boolean; data: Negocio }>(
+      "/negocio"
+    );
+
+    negocioForm.nombre = response.data.nombre ?? "";
+    negocioForm.nombreComercial = response.data.nombreComercial ?? "";
+    negocioForm.direccion = response.data.direccion ?? "";
+    negocioForm.telefono = response.data.telefono ?? "";
+    negocioForm.moneda = response.data.moneda ?? "CUP";
+  } catch (error: any) {
+    negocioError.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudieron cargar los datos del negocio.";
+  }
+};
+
+const guardarNegocio = async () => {
+  negocioMensaje.value = "";
+  negocioError.value = "";
+
+  if (negocioForm.nombre.trim().length < 2) {
+    negocioError.value = "El nombre del negocio debe tener al menos 2 caracteres.";
+    return;
+  }
+
+  if (!/^[A-Za-z]{3}$/.test(negocioForm.moneda.trim())) {
+    negocioError.value = "La moneda debe ser un código de 3 letras (por ejemplo CUP).";
+    return;
+  }
+
+  negocioGuardando.value = true;
+
+  try {
+    const response = await $api<{ success: boolean; data: Negocio }>(
+      "/negocio",
+      {
+        method: "PUT",
+        body: {
+          nombre: negocioForm.nombre.trim(),
+          nombreComercial: negocioForm.nombreComercial.trim() || null,
+          direccion: negocioForm.direccion.trim() || null,
+          telefono: negocioForm.telefono.trim() || null,
+          moneda: negocioForm.moneda.trim().toUpperCase(),
+        },
+      }
+    );
+
+    negocioForm.moneda = response.data.moneda;
+
+    if (authStore.usuario) {
+      authStore.usuario = {
+        ...authStore.usuario,
+        negocio: {
+          ...authStore.usuario.negocio,
+          nombre: response.data.nombre,
+          nombreComercial: response.data.nombreComercial,
+          direccion: response.data.direccion,
+          telefono: response.data.telefono,
+          moneda: response.data.moneda,
+        },
+      };
+    }
+
+    negocioMensaje.value = "Datos del negocio actualizados correctamente.";
+  } catch (error: any) {
+    negocioError.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudieron guardar los datos del negocio.";
+  } finally {
+    negocioGuardando.value = false;
+  }
+};
+
+onMounted(cargarNegocio);
 </script>
 
 <template>
@@ -173,6 +279,103 @@ const cambiarPassword = async () => {
           </button>
         </form>
       </div>
+    </div>
+
+    <div
+      v-if="authStore.isAdmin"
+      class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200"
+    >
+      <h3 class="text-lg font-semibold text-green-800 mb-1">Datos del negocio</h3>
+      <p class="mb-4 text-sm text-slate-500">
+        Esta información aparece en la aplicación y en los reportes impresos.
+      </p>
+
+      <form class="space-y-4" @submit.prevent="guardarNegocio">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="negocioNombre" class="block text-sm font-medium text-slate-700 mb-1">
+              Nombre del negocio
+            </label>
+            <input
+              id="negocioNombre"
+              v-model="negocioForm.nombre"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label for="negocioNombreComercial" class="block text-sm font-medium text-slate-700 mb-1">
+              Nombre comercial (opcional)
+            </label>
+            <input
+              id="negocioNombreComercial"
+              v-model="negocioForm.nombreComercial"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label for="negocioDireccion" class="block text-sm font-medium text-slate-700 mb-1">
+              Dirección (opcional)
+            </label>
+            <input
+              id="negocioDireccion"
+              v-model="negocioForm.direccion"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label for="negocioTelefono" class="block text-sm font-medium text-slate-700 mb-1">
+              Teléfono (opcional)
+            </label>
+            <input
+              id="negocioTelefono"
+              v-model="negocioForm.telefono"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label for="negocioMoneda" class="block text-sm font-medium text-slate-700 mb-1">
+              Moneda (código de 3 letras)
+            </label>
+            <input
+              id="negocioMoneda"
+              v-model="negocioForm.moneda"
+              type="text"
+              maxlength="3"
+              class="w-full rounded-lg border border-slate-300 px-4 py-1 uppercase outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+        </div>
+
+        <div
+          v-if="negocioError"
+          class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+        >
+          {{ negocioError }}
+        </div>
+
+        <div
+          v-if="negocioMensaje"
+          class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
+        >
+          {{ negocioMensaje }}
+        </div>
+
+        <button
+          type="submit"
+          :disabled="negocioGuardando"
+          class="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {{ negocioGuardando ? "Guardando..." : "Guardar datos del negocio" }}
+        </button>
+      </form>
     </div>
   </section>
 </template>

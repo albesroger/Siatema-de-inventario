@@ -16,9 +16,7 @@ export class MovimientoController {
         });
       }
 
-      const { negocioId } = req.user;
-
-      const movimientos = await movimientoService.listar(negocioId);
+      const movimientos = await movimientoService.listar();
 
       return res.status(200).json({
         success: true,

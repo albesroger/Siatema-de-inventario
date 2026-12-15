@@ -1,6 +1,11 @@
 import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client";
+import { migrarBaseDeDatosSiEsNecesario } from "../utils/migracion-db.js";
+
+// Las instalaciones existentes pueden tener el esquema multi-negocio.
+// Debe migrarse antes de que Prisma ejecute cualquier consulta.
+migrarBaseDeDatosSiEsNecesario();
 
 const adapter = new PrismaBetterSqlite3({
   url: process.env.DATABASE_URL!,

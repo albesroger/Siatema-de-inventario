@@ -23,29 +23,9 @@ export class ProveedorService {
   // CREAR PROVEEDOR
   // ========================================================
 
-  async crear(data: CrearProveedorDTO, negocioId: string) {
-    // =========================================
-    // 1. VALIDAR NEGOCIO
-    // =========================================
-
-    const negocio = await prisma.negocio.findUnique({
-      where: {
-        id: negocioId,
-      },
-    });
-
-    if (!negocio) {
-      throw new Error("El negocio no existe");
-    }
-
-    // =========================================
-    // 2. CREAR PROVEEDOR
-    // =========================================
-
+  async crear(data: CrearProveedorDTO) {
     return prisma.proveedor.create({
       data: {
-        negocioId,
-
         nombre: data.nombre,
 
         telefono: data.telefono,
@@ -65,10 +45,9 @@ export class ProveedorService {
   // OBTENER TODOS
   // ========================================================
 
-  async obtenerTodos(negocioId: string) {
+  async obtenerTodos() {
     return prisma.proveedor.findMany({
       where: {
-        negocioId,
         estado: "ACTIVO",
       },
 
@@ -90,11 +69,10 @@ export class ProveedorService {
   // OBTENER POR ID
   // ========================================================
 
-  async obtenerPorId(negocioId: string, id: string) {
+  async obtenerPorId(id: string) {
     return prisma.proveedor.findFirst({
       where: {
         id,
-        negocioId,
       },
 
       include: {
@@ -111,11 +89,7 @@ export class ProveedorService {
   // ACTUALIZAR
   // ========================================================
 
-  async actualizar(
-    negocioId: string,
-    id: string,
-    data: ActualizarProveedorDTO,
-  ) {
+  async actualizar(id: string, data: ActualizarProveedorDTO) {
     // =========================================
     // 1. BUSCAR PROVEEDOR
     // =========================================
@@ -123,7 +97,6 @@ export class ProveedorService {
     const proveedor = await prisma.proveedor.findFirst({
       where: {
         id,
-        negocioId,
       },
     });
 
@@ -160,7 +133,7 @@ export class ProveedorService {
   // ELIMINAR
   // ========================================================
 
-  async eliminar(negocioId: string, id: string) {
+  async eliminar(id: string) {
     // =========================================
     // 1. BUSCAR PROVEEDOR
     // =========================================
@@ -168,7 +141,6 @@ export class ProveedorService {
     const proveedor = await prisma.proveedor.findFirst({
       where: {
         id,
-        negocioId,
       },
     });
 

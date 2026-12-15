@@ -15,18 +15,9 @@ interface ActualizarDispositivoDTO {
 }
 
 export class DispositivoService {
-  async crear(data: CrearDispositivoDTO, negocioId: string) {
-    const negocio = await prisma.negocio.findUnique({
-      where: { id: negocioId },
-    });
-
-    if (!negocio) {
-      throw new Error("El negocio no existe");
-    }
-
+  async crear(data: CrearDispositivoDTO) {
     return prisma.dispositivo.create({
       data: {
-        negocioId,
         nombre: data.nombre,
         identificador: data.identificador,
         tipo: data.tipo,
@@ -35,26 +26,21 @@ export class DispositivoService {
     });
   }
 
-  async obtenerTodos(negocioId: string) {
+  async obtenerTodos() {
     return prisma.dispositivo.findMany({
-      where: { negocioId },
       orderBy: { nombre: "asc" },
     });
   }
 
-  async obtenerPorId(negocioId: string, id: string) {
+  async obtenerPorId(id: string) {
     return prisma.dispositivo.findFirst({
-      where: { id, negocioId },
+      where: { id },
     });
   }
 
-  async actualizar(
-    negocioId: string,
-    id: string,
-    data: ActualizarDispositivoDTO,
-  ) {
+  async actualizar(id: string, data: ActualizarDispositivoDTO) {
     const dispositivo = await prisma.dispositivo.findFirst({
-      where: { id, negocioId },
+      where: { id },
     });
 
     if (!dispositivo) {
@@ -72,9 +58,9 @@ export class DispositivoService {
     });
   }
 
-  async eliminar(negocioId: string, id: string) {
+  async eliminar(id: string) {
     const dispositivo = await prisma.dispositivo.findFirst({
-      where: { id, negocioId },
+      where: { id },
     });
 
     if (!dispositivo) {

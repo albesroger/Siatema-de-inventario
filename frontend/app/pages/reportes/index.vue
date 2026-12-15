@@ -41,13 +41,11 @@ const periodos = [
 
 const cargarNegocio = async () => {
   try {
-    // Ajusta este endpoint al que uses realmente para el perfil del negocio/tenant
-    const response = authStore.negocioNombre
-      ? { data: { nombre: authStore.negocioNombre } }
-      : await $api<ApiResponse<{ nombre: string }>>("/negocio/perfil");
-    nombreNegocio.value = response.data.nombre;
+    const response = await $api<ApiResponse<{ nombre: string }>>("/negocio");
+    nombreNegocio.value = response.data.nombre || authStore.negocioNombre;
   } catch (error) {
     console.error("Error al cargar datos del negocio:", error);
+    nombreNegocio.value = authStore.negocioNombre;
   }
 };
 

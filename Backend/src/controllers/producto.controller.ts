@@ -23,8 +23,7 @@ export class ProductoController {
 
       const producto = await productoService.crear(
         req.body,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(201).json({
         success: true,
@@ -54,7 +53,7 @@ export class ProductoController {
         });
       }
 
-      const productos = await productoService.obtenerTodos(req.user.negocioId);
+      const productos = await productoService.obtenerTodos();
 
       return res.status(200).json({
         success: true,
@@ -94,7 +93,6 @@ export class ProductoController {
       }
 
       const producto = await productoService.obtenerPorId(
-        req.user.negocioId,
         id,
       );
 
@@ -143,7 +141,6 @@ export class ProductoController {
       }
 
       const producto = await productoService.actualizar(
-        req.user.negocioId,
         id,
         req.body,
       );
@@ -185,7 +182,7 @@ export class ProductoController {
         });
       }
 
-      const producto = await productoService.eliminar(req.user.negocioId, id);
+      const producto = await productoService.eliminar(id);
 
       return res.status(200).json({
         success: true,

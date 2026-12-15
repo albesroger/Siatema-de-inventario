@@ -22,8 +22,7 @@ export class ProveedorController {
 
       const proveedor = await proveedorService.crear(
         req.body,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(201).json({
         success: true,
@@ -52,8 +51,7 @@ export class ProveedorController {
       }
 
       const proveedores = await proveedorService.obtenerTodos(
-        req.user.negocioId,
-      );
+        );
 
       return res.json({
         success: true,
@@ -91,7 +89,6 @@ export class ProveedorController {
       }
 
       const proveedor = await proveedorService.obtenerPorId(
-        req.user.negocioId,
         id,
       );
 
@@ -138,7 +135,6 @@ export class ProveedorController {
       }
 
       const proveedor = await proveedorService.actualizar(
-        req.user.negocioId,
         id,
         req.body,
       );
@@ -178,7 +174,7 @@ export class ProveedorController {
         });
       }
 
-      const proveedor = await proveedorService.eliminar(req.user.negocioId, id);
+      const proveedor = await proveedorService.eliminar(id);
 
       return res.json({
         success: true,

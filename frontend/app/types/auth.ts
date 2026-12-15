@@ -2,6 +2,8 @@ export interface Negocio {
   id: string;
   nombre: string;
   nombreComercial: string | null;
+  direccion?: string | null;
+  telefono?: string | null;
   moneda: string;
 }
 
@@ -10,7 +12,6 @@ export interface Usuario {
   nombre: string;
   username: string;
   rol: string;
-  negocioId: string;
   negocio: Negocio;
 }
 

@@ -22,8 +22,7 @@ export class CategoriaController {
 
       const categoria = await categoriaService.crear(
         req.body,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(201).json({
         success: true,
@@ -52,8 +51,7 @@ export class CategoriaController {
       }
 
       const categorias = await categoriaService.obtenerTodos(
-        req.user.negocioId,
-      );
+        );
 
       return res.json({
         success: true,
@@ -91,7 +89,6 @@ export class CategoriaController {
       }
 
       const categoria = await categoriaService.obtenerPorId(
-        req.user.negocioId,
         id,
       );
 
@@ -138,7 +135,6 @@ export class CategoriaController {
       }
 
       const categoria = await categoriaService.actualizar(
-        req.user.negocioId,
         id,
         req.body,
       );
@@ -178,7 +174,7 @@ export class CategoriaController {
         });
       }
 
-      const categoria = await categoriaService.eliminar(req.user.negocioId, id);
+      const categoria = await categoriaService.eliminar(id);
 
       return res.json({
         success: true,

@@ -19,8 +19,7 @@ export class EntradaController {
       const entrada = await entradaService.crear(
         req.body,
         req.user.usuarioId,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(201).json({
         success: true,
@@ -48,7 +47,7 @@ export class EntradaController {
         });
       }
 
-      const entradas = await entradaService.listar(req.user.negocioId);
+      const entradas = await entradaService.listar();
 
       return res.json({
         success: true,
@@ -85,7 +84,7 @@ export class EntradaController {
         });
       }
 
-      const entrada = await entradaService.obtenerPorId(req.user.negocioId, id);
+      const entrada = await entradaService.obtenerPorId(id);
 
       return res.json({
         success: true,
@@ -133,7 +132,6 @@ export class EntradaController {
       const entrada = await entradaService.anular(
         id,
         req.user.usuarioId,
-        req.user.negocioId,
         dispositivoId,
       );
 

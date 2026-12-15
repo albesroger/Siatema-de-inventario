@@ -2,10 +2,7 @@ import { prisma } from "../config/database.js";
 import { Prisma } from "../generated/prisma/client.js";
 
 export class DashboardService {
-  async obtenerEstadisticas(
-    negocioId: string,
-    periodo: "dia" | "semana" | "mes" = "dia",
-  ) {
+  async obtenerEstadisticas(periodo: "dia" | "semana" | "mes" = "dia") {
     const ahora = new Date();
 
     let fechaInicio: Date;
@@ -48,7 +45,6 @@ export class DashboardService {
 
     const ventas = await prisma.venta.findMany({
       where: {
-        negocioId,
         estado: "COMPLETADA",
         createdAt: {
           gte: fechaInicio,
@@ -141,7 +137,6 @@ export class DashboardService {
 
     const entradas = await prisma.entrada_inventario.findMany({
       where: {
-        negocioId,
         estado: "COMPLETADA",
         createdAt: {
           gte: fechaInicio,
@@ -163,7 +158,6 @@ export class DashboardService {
 
     const salidas = await prisma.salida_inventario.findMany({
       where: {
-        negocioId,
         estado: "COMPLETADA",
         createdAt: {
           gte: fechaInicio,
@@ -180,7 +174,6 @@ export class DashboardService {
 
     const ajustes = await prisma.ajuste_inventario.findMany({
       where: {
-        negocioId,
         estado: "COMPLETADA",
         createdAt: {
           gte: fechaInicio,
@@ -197,14 +190,12 @@ export class DashboardService {
 
     const totalProductos = await prisma.producto.count({
       where: {
-        negocioId,
         estado: "ACTIVO",
       },
     });
 
     const productosStockBajo = await prisma.producto.count({
       where: {
-        negocioId,
         estado: "ACTIVO",
         stockActual: {
           lte: prisma.producto.fields.stockMinimo,
@@ -218,7 +209,6 @@ export class DashboardService {
 
     const movimientos = await prisma.movimiento_inventario.findMany({
       where: {
-        negocioId,
         createdAt: {
           gte: fechaInicio,
           lt: fechaFin,
@@ -257,7 +247,6 @@ export class DashboardService {
 
       const ventasDelDia = await prisma.venta.findMany({
         where: {
-          negocioId,
           estado: "COMPLETADA",
           createdAt: {
             gte: dia,

@@ -17,8 +17,7 @@ export class VentaController {
       const venta = await ventaService.crearVenta(
         req.body,
         req.user.usuarioId,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(201).json({
         success: true,
@@ -45,7 +44,7 @@ export class VentaController {
         });
       }
 
-      const ventas = await ventaService.listarVentas(req.user.negocioId);
+      const ventas = await ventaService.listarVentas();
 
       return res.status(200).json({
         success: true,
@@ -82,8 +81,7 @@ export class VentaController {
 
       const venta = await ventaService.obtenerVentaPorId(
         id,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(200).json({
         success: true,
@@ -122,8 +120,7 @@ export class VentaController {
         id,
         req.body,
         req.user.usuarioId,
-        req.user.negocioId,
-      );
+        );
 
       return res.status(200).json({
         success: true,

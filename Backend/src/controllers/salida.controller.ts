@@ -22,7 +22,6 @@ export class SalidaController {
 
       const salida = await salidaService.crear(
         req.body,
-        req.user.negocioId,
         req.user.usuarioId,
       );
 
@@ -56,7 +55,7 @@ export class SalidaController {
         });
       }
 
-      const salidas = await salidaService.listar(req.user.negocioId);
+      const salidas = await salidaService.listar();
 
       return res.json({
         success: true,
@@ -98,7 +97,6 @@ export class SalidaController {
       }
 
       const salida = await salidaService.obtenerPorId(
-        req.user.negocioId,
         id,
       );
 
@@ -142,10 +140,7 @@ export class SalidaController {
       }
 
       /*
-       * negocioId y usuarioId YA NO vienen del body.
-       *
-       * negocioId -> JWT
-       * usuarioId -> JWT
+       * usuarioId ya no viene del body: se toma del JWT.
        *
        * Solo necesitamos dispositivoId del body.
        */
@@ -160,7 +155,6 @@ export class SalidaController {
       }
 
       const salida = await salidaService.anular(
-        req.user.negocioId,
         id,
         req.user.usuarioId,
         dispositivoId,

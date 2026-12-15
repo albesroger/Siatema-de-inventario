@@ -17,7 +17,6 @@ const main = async () => {
 
   const usuarioExistente = await prisma.usuario.findFirst({
     where: {
-      negocioId: negocio.id,
       username: "admin",
     },
   });
@@ -47,7 +46,6 @@ const main = async () => {
 
   const usuario = await prisma.usuario.create({
     data: {
-      negocioId: negocio.id,
       nombre: "Administrador",
       username: "admin",
       passwordHash,

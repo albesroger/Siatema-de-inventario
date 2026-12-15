@@ -15,44 +15,28 @@ export class CategoriaService {
   // CREAR CATEGORÍA
   // ========================================================
 
-  async crear(data: CrearCategoriaDTO, negocioId: string) {
+  async crear(data: CrearCategoriaDTO) {
     // =========================================
-    // 1. VALIDAR NEGOCIO
-    // =========================================
-
-    const negocio = await prisma.negocio.findUnique({
-      where: {
-        id: negocioId,
-      },
-    });
-
-    if (!negocio) {
-      throw new Error("El negocio no existe");
-    }
-
-    // =========================================
-    // 2. VALIDAR NOMBRE DUPLICADO
+    // 1. VALIDAR NOMBRE DUPLICADO
     // =========================================
 
     const categoriaExistente = await prisma.categoria.findFirst({
       where: {
-        negocioId,
         nombre: data.nombre,
         estado: "ACTIVO",
       },
     });
 
     if (categoriaExistente) {
-      throw new Error("Ya existe una categoría con ese nombre en este negocio");
+      throw new Error("Ya existe una categoría con ese nombre");
     }
 
     // =========================================
-    // 3. CREAR CATEGORÍA
+    // 2. CREAR CATEGORÍA
     // =========================================
 
     return prisma.categoria.create({
       data: {
-        negocioId,
         nombre: data.nombre,
         descripcion: data.descripcion,
         estado: "ACTIVO",
@@ -64,10 +48,9 @@ export class CategoriaService {
   // OBTENER TODAS
   // ========================================================
 
-  async obtenerTodos(negocioId: string) {
+  async obtenerTodos() {
     return prisma.categoria.findMany({
       where: {
-        negocioId,
         estado: "ACTIVO",
       },
 
@@ -89,11 +72,10 @@ export class CategoriaService {
   // OBTENER POR ID
   // ========================================================
 
-  async obtenerPorId(negocioId: string, id: string) {
+  async obtenerPorId(id: string) {
     return prisma.categoria.findFirst({
       where: {
         id,
-        negocioId,
         estado: "ACTIVO",
       },
 
@@ -111,11 +93,7 @@ export class CategoriaService {
   // ACTUALIZAR
   // ========================================================
 
-  async actualizar(
-    negocioId: string,
-    id: string,
-    data: ActualizarCategoriaDTO,
-  ) {
+  async actualizar(id: string, data: ActualizarCategoriaDTO) {
     // =========================================
     // 1. BUSCAR CATEGORÍA ACTIVA
     // =========================================
@@ -123,7 +101,6 @@ export class CategoriaService {
     const categoria = await prisma.categoria.findFirst({
       where: {
         id,
-        negocioId,
         estado: "ACTIVO",
       },
     });
@@ -139,7 +116,6 @@ export class CategoriaService {
     if (data.nombre && data.nombre !== categoria.nombre) {
       const categoriaExistente = await prisma.categoria.findFirst({
         where: {
-          negocioId,
           nombre: data.nombre,
           estado: "ACTIVO",
           NOT: {
@@ -149,9 +125,7 @@ export class CategoriaService {
       });
 
       if (categoriaExistente) {
-        throw new Error(
-          "Ya existe una categoría con ese nombre en este negocio",
-        );
+        throw new Error("Ya existe una categoría con ese nombre");
       }
     }
 
@@ -175,7 +149,7 @@ export class CategoriaService {
   // ELIMINAR
   // ========================================================
 
-  async eliminar(negocioId: string, id: string) {
+  async eliminar(id: string) {
     // =========================================
     // 1. BUSCAR CATEGORÍA ACTIVA
     // =========================================
@@ -183,7 +157,6 @@ export class CategoriaService {
     const categoria = await prisma.categoria.findFirst({
       where: {
         id,
-        negocioId,
         estado: "ACTIVO",
       },
     });

@@ -1,9 +1,8 @@
 import { prisma } from "../config/database.js";
 
 export class MovimientoService {
-  async listar(negocioId: string) {
+  async listar() {
     const movimientos = await prisma.movimiento_inventario.findMany({
-      where: { negocioId },
       include: {
         producto: {
           select: {

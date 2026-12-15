@@ -10,10 +10,9 @@ datasource db {
 
 model ajuste_inventario {
   id            String   @id @default(uuid())
-  negocioId     String   @map("negocio_id")
   usuarioId     String   @map("usuario_id")
   dispositivoId String   @map("dispositivo_id")
-  numero        BigInt
+  numero        BigInt   @unique
   tipo          String
   motivo        String
   observaciones String?
@@ -21,32 +20,25 @@ model ajuste_inventario {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  dispositivo dispositivo        @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
-  negocio     negocio            @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
-  usuario     usuario            @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
+  dispositivo dispositivo @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
+  usuario     usuario     @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
 
   detalles detalle_ajuste[]
 
-  @@unique([negocioId, numero])
   @@index([createdAt])
-  @@index([negocioId])
   @@map("ajuste_inventario")
 }
 
 model categoria {
   id          String   @id @default(uuid())
-  negocioId   String   @map("negocio_id")
-  nombre      String
+  nombre      String   @unique
   descripcion String?
   estado      String   @default("ACTIVO")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  negocio   negocio    @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
   productos producto[]
 
-  @@unique([negocioId, nombre])
-  @@index([negocioId])
   @@map("categoria")
 }
 
@@ -69,14 +61,14 @@ model detalle_ajuste {
 }
 
 model detalle_entrada {
-  id            String   @id @default(uuid())
-  entradaId     String   @map("entrada_id")
-  productoId    String   @map("producto_id")
+  id            String             @id @default(uuid())
+  entradaId     String             @map("entrada_id")
+  productoId    String             @map("producto_id")
   cantidad      Decimal
-  costoUnitario Decimal  @map("costo_unitario")
-  descuento     Decimal  @default(0)
+  costoUnitario Decimal            @map("costo_unitario")
+  descuento     Decimal            @default(0)
   subtotal      Decimal
-  createdAt     DateTime @default(now()) @map("created_at")
+  createdAt     DateTime           @default(now()) @map("created_at")
   entrada       entrada_inventario @relation(fields: [entradaId], references: [id], onUpdate: NoAction)
   producto      producto           @relation(fields: [productoId], references: [id], onUpdate: NoAction)
 
@@ -86,12 +78,12 @@ model detalle_entrada {
 }
 
 model detalle_salida {
-  id            String   @id @default(uuid())
-  salidaId      String   @map("salida_id")
-  productoId    String   @map("producto_id")
+  id            String            @id @default(uuid())
+  salidaId      String            @map("salida_id")
+  productoId    String            @map("producto_id")
   cantidad      Decimal
   observaciones String?
-  createdAt     DateTime @default(now()) @map("created_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
   producto      producto          @relation(fields: [productoId], references: [id], onUpdate: NoAction)
   salida        salida_inventario @relation(fields: [salidaId], references: [id], onUpdate: NoAction)
 
@@ -101,13 +93,13 @@ model detalle_salida {
 }
 
 model detalle_venta {
-  id         String   @id @default(uuid())
-  ventaId    String   @map("venta_id")
-  productoId String   @map("producto_id")
+  id         String @id @default(uuid())
+  ventaId    String @map("venta_id")
+  productoId String @map("producto_id")
 
   cantidad       Decimal
-  precioUnitario Decimal  @map("precio_unitario")
-  descuento      Decimal  @default(0)
+  precioUnitario Decimal @map("precio_unitario")
+  descuento      Decimal @default(0)
   subtotal       Decimal
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -120,135 +112,110 @@ model detalle_venta {
 }
 
 model dispositivo {
-  id                     String     @id @default(uuid())
-  negocioId              String     @map("negocio_id")
-  nombre                 String
-  identificador          String     @unique(map: "uq_dispositivo_identificador")
-  tipo                   String
-  estado                 String     @default("ACTIVO")
-  ultimaSincronizacionAt DateTime?  @map("ultima_sincronizacion_at")
-  createdAt              DateTime   @default(now()) @map("created_at")
-  updatedAt              DateTime   @default(now()) @map("updated_at")
-  ajustes                ajuste_inventario[]
-  negocio                negocio                    @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
-  entradas               entrada_inventario[]
-  movimientos            movimiento_inventario[]
+  id                        String                     @id @default(uuid())
+  nombre                    String
+  identificador             String                     @unique(map: "uq_dispositivo_identificador")
+  tipo                      String
+  estado                    String                     @default("ACTIVO")
+  ultimaSincronizacionAt    DateTime?                  @map("ultima_sincronizacion_at")
+  createdAt                 DateTime                   @default(now()) @map("created_at")
+  updatedAt                 DateTime                   @updatedAt @map("updated_at")
+  ajustes                   ajuste_inventario[]
+  entradas                  entrada_inventario[]
+  movimientos               movimiento_inventario[]
   operacionesSincronizacion operacion_sincronizacion[]
-  salidas                salida_inventario[]
-  ventas                 venta[]
+  salidas                   salida_inventario[]
+  ventas                    venta[]
 
-  @@index([negocioId])
   @@map("dispositivo")
 }
 
 model entrada_inventario {
-  id              String   @id @default(uuid())
-  negocioId       String   @map("negocio_id")
-  proveedorId     String?  @map("proveedor_id")
-  usuarioId       String   @map("usuario_id")
-  dispositivoId   String   @map("dispositivo_id")
-  numero          BigInt
-  numeroDocumento String?  @map("numero_documento")
-  subtotal        Decimal  @default(0)
-  descuento       Decimal  @default(0)
-  total           Decimal  @default(0)
+  id              String            @id @default(uuid())
+  proveedorId     String?           @map("proveedor_id")
+  usuarioId       String            @map("usuario_id")
+  dispositivoId   String            @map("dispositivo_id")
+  numero          BigInt            @unique
+  numeroDocumento String?           @map("numero_documento")
+  subtotal        Decimal           @default(0)
+  descuento       Decimal           @default(0)
+  total           Decimal           @default(0)
   observaciones   String?
-  estado          String   @default("COMPLETADA")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  estado          String            @default("COMPLETADA")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
   detalles        detalle_entrada[]
   dispositivo     dispositivo       @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
-  negocio         negocio           @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
   proveedor       proveedor?        @relation(fields: [proveedorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   usuario         usuario           @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
 
-  @@unique([negocioId, numero])
   @@index([createdAt])
-  @@index([negocioId])
   @@index([proveedorId])
   @@map("entrada_inventario")
 }
 
 model movimiento_inventario {
-  id             String   @id @default(uuid())
-  negocioId      String   @map("negocio_id")
-  productoId     String   @map("producto_id")
-  usuarioId      String   @map("usuario_id")
-  dispositivoId  String   @map("dispositivo_id")
+  id             String      @id @default(uuid())
+  productoId     String      @map("producto_id")
+  usuarioId      String      @map("usuario_id")
+  dispositivoId  String      @map("dispositivo_id")
   tipo           String
   cantidad       Decimal
-  stockAnterior  Decimal  @map("stock_anterior")
-  stockPosterior Decimal  @map("stock_posterior")
-  referenciaTipo String   @map("referencia_tipo")
-  referenciaId   String   @map("referencia_id")
+  stockAnterior  Decimal     @map("stock_anterior")
+  stockPosterior Decimal     @map("stock_posterior")
+  referenciaTipo String      @map("referencia_tipo")
+  referenciaId   String      @map("referencia_id")
   motivo         String?
-  createdAt      DateTime @default(now()) @map("created_at")
-  dispositivo    dispositivo                @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
-  negocio        negocio                    @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
-  producto       producto                   @relation(fields: [productoId], references: [id], onUpdate: NoAction)
-  usuario        usuario                    @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
+  createdAt      DateTime    @default(now()) @map("created_at")
+  dispositivo    dispositivo @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
+  producto       producto    @relation(fields: [productoId], references: [id], onUpdate: NoAction)
+  usuario        usuario     @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
 
   @@index([createdAt])
-  @@index([negocioId])
   @@index([productoId])
   @@index([referenciaTipo, referenciaId])
   @@map("movimiento_inventario")
 }
 
 model negocio {
-  id                       String                     @id @default(uuid())
-  nombre                   String
-  nombre_comercial         String?
-  direccion                String?
-  telefono                 String?
-  moneda                   String                     @default("CUP")
-  estado                   String                     @default("ACTIVO")
-  created_at               DateTime                   @default(now())
-  updated_at               DateTime                   @updatedAt
-  ajuste_inventario        ajuste_inventario[]
-  categoria                categoria[]
-  dispositivo              dispositivo[]
-  entrada_inventario       entrada_inventario[]
-  movimiento_inventario    movimiento_inventario[]
-  operacion_sincronizacion operacion_sincronizacion[]
-  producto                 producto[]
-  proveedor                proveedor[]
-  salida_inventario        salida_inventario[]
-  usuario                  usuario[]
-  venta                    venta[]
+  id               String   @id @default(uuid())
+  nombre           String
+  nombre_comercial String?
+  direccion        String?
+  telefono         String?
+  moneda           String   @default("CUP")
+  estado           String   @default("ACTIVO")
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
 }
 
 model operacion_sincronizacion {
-  id                String   @id @default(uuid())
-  negocio_id        String
+  id                String      @id @default(uuid())
   dispositivo_id    String
   secuencia_local   BigInt
   tipo              String
   referencia_id     String
-  estado            String   @default("PENDIENTE")
+  estado            String      @default("PENDIENTE")
   payload           String
-  version           Int      @default(1)
-  intentos          Int      @default(0)
+  version           Int         @default(1)
+  intentos          Int         @default(0)
   ultimo_intento_at DateTime?
   sincronizado_at   DateTime?
   error_codigo      String?
   error_mensaje     String?
-  created_at        DateTime @default(now())
-  updated_at        DateTime @updatedAt
-  dispositivo       dispositivo           @relation(fields: [dispositivo_id], references: [id], onUpdate: NoAction)
-  negocio           negocio               @relation(fields: [negocio_id], references: [id], onUpdate: NoAction)
+  created_at        DateTime    @default(now())
+  updated_at        DateTime    @updatedAt
+  dispositivo       dispositivo @relation(fields: [dispositivo_id], references: [id], onUpdate: NoAction)
 
   @@unique([dispositivo_id, secuencia_local])
   @@index([dispositivo_id, estado])
-  @@index([negocio_id, estado])
   @@index([referencia_id])
 }
 
 model producto {
   id           String   @id @default(uuid())
-  negocioId    String   @map("negocio_id")
   categoriaId  String   @map("categoria_id")
-  codigo       String
+  codigo       String   @unique
   codigoBarras String?  @map("codigo_barras")
   nombre       String
   descripcion  String?
@@ -269,18 +236,14 @@ model producto {
   movimientos    movimiento_inventario[]
 
   categoria categoria @relation(fields: [categoriaId], references: [id], onUpdate: NoAction)
-  negocio   negocio   @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
 
-  @@unique([negocioId, codigo])
   @@index([categoriaId])
   @@index([codigoBarras])
-  @@index([negocioId])
   @@map("producto")
 }
 
 model proveedor {
   id             String   @id @default(uuid())
-  negocioId      String   @map("negocio_id")
   nombre         String
   telefono       String?
   direccion      String?
@@ -292,79 +255,103 @@ model proveedor {
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   entradas entrada_inventario[]
-  negocio  negocio              @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
 
-  @@index([negocioId])
   @@map("proveedor")
 }
 
 model salida_inventario {
-  id            String   @id @default(uuid())
-  negocioId     String   @map("negocio_id")
-  usuarioId     String   @map("usuario_id")
-  dispositivoId String   @map("dispositivo_id")
-  numero        BigInt
+  id            String           @id @default(uuid())
+  usuarioId     String           @map("usuario_id")
+  dispositivoId String           @map("dispositivo_id")
+  numero        BigInt           @unique
   motivo        String
   observaciones String?
-  estado        String   @default("COMPLETADA")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  estado        String           @default("COMPLETADA")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
   detalles      detalle_salida[]
   dispositivo   dispositivo      @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
-  negocio       negocio          @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
   usuario       usuario          @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
 
-  @@unique([negocioId, numero])
   @@index([createdAt])
-  @@index([negocioId])
   @@map("salida_inventario")
 }
 
 model usuario {
-  id             String   @id @default(uuid())
-  negocioId      String   @map("negocio_id")
-  nombre         String
-  username       String
-  passwordHash   String   @map("password_hash")
-  rol            String   @default("ADMINISTRADOR")
-  estado         String   @default("ACTIVO")
-  ultimoAccesoAt DateTime? @map("ultimo_acceso_at")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-  ajustes        ajuste_inventario[]
-  entradas       entrada_inventario[]
-  movimientos    movimiento_inventario[]
-  salidas        salida_inventario[]
-  negocio        negocio                 @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
-  ventas         venta[]
+  id              String                  @id @default(uuid())
+  nombre          String
+  username        String                  @unique
+  passwordHash    String                  @map("password_hash")
+  rol             String                  @default("ADMINISTRADOR")
+  estado          String                  @default("ACTIVO")
+  sesionVersion   Int                     @default(0) @map("sesion_version")
+  ultimoAccesoAt  DateTime?               @map("ultimo_acceso_at")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+  ajustes         ajuste_inventario[]
+  entradas        entrada_inventario[]
+  movimientos     movimiento_inventario[]
+  salidas         salida_inventario[]
+  ventas          venta[]
+  cierresApertura cierre_caja[]           @relation("CierreApertura")
+  cierresCierre   cierre_caja[]           @relation("CierreCierre")
 
-  @@unique([negocioId, username])
-  @@index([negocioId])
   @@map("usuario")
 }
 
 model venta {
-  id            String   @id @default(uuid())
-  negocioId     String   @map("negocio_id")
-  usuarioId     String   @map("usuario_id")
-  dispositivoId String   @map("dispositivo_id")
-  numero        BigInt
-  subtotal      Decimal  @default(0)
-  descuento     Decimal  @default(0)
-  impuesto      Decimal  @default(0)
-  total         Decimal  @default(0)
-  metodoPago    String   @default("EFECTIVO") @map("metodo_pago")
-  estado        String   @default("COMPLETADA")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  id            String          @id @default(uuid())
+  usuarioId     String          @map("usuario_id")
+  dispositivoId String          @map("dispositivo_id")
+  numero        BigInt          @unique
+  subtotal      Decimal         @default(0)
+  descuento     Decimal         @default(0)
+  impuesto      Decimal         @default(0)
+  total         Decimal         @default(0)
+  metodoPago    String          @default("EFECTIVO") @map("metodo_pago")
+  estado        String          @default("COMPLETADA")
+  cierreId      String?         @map("cierre_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
   detalleVenta  detalle_venta[]
-  dispositivo   dispositivo      @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
-  negocio       negocio          @relation(fields: [negocioId], references: [id], onUpdate: NoAction)
-  usuario       usuario          @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
+  cierre        cierre_caja?    @relation(fields: [cierreId], references: [id], onUpdate: NoAction)
+  dispositivo   dispositivo     @relation(fields: [dispositivoId], references: [id], onUpdate: NoAction)
+  usuario       usuario         @relation(fields: [usuarioId], references: [id], onUpdate: NoAction)
 
-  @@unique([negocioId, numero])
   @@index([createdAt])
-  @@index([negocioId])
   @@index([usuarioId])
+  @@index([cierreId])
   @@map("venta")
+}
+
+model cierre_caja {
+  id                  String    @id @default(uuid())
+  dia                 String    @unique
+  estado              String    @default("ABIERTA")
+  fondoInicial        Decimal   @default(0) @map("fondo_inicial")
+  totalEfectivo       Decimal   @default(0) @map("total_efectivo")
+  totalOtros          Decimal   @default(0) @map("total_otros")
+  totalVentas         Decimal   @default(0) @map("total_ventas")
+  cantidadVentas      Int       @default(0) @map("cantidad_ventas")
+  cantidadAnuladas    Int       @default(0) @map("cantidad_anuladas")
+  totalAnulado        Decimal   @default(0) @map("total_anulado")
+  efectivoContado     Decimal?  @map("efectivo_contado")
+  efectivoEsperado    Decimal?  @map("efectivo_esperado")
+  diferencia          Decimal?
+  observaciones       String?
+  observacionesCierre String?   @map("observaciones_cierre")
+  abiertaAt           DateTime  @default(now()) @map("abierta_at")
+  cerradaAt           DateTime? @map("cerrada_at")
+  usuarioAperturaId   String    @map("usuario_apertura_id")
+  usuarioCierreId     String?   @map("usuario_cierre_id")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  usuarioApertura usuario  @relation("CierreApertura", fields: [usuarioAperturaId], references: [id], onUpdate: NoAction)
+  usuarioCierre   usuario? @relation("CierreCierre", fields: [usuarioCierreId], references: [id], onUpdate: NoAction)
+  ventas          venta[]
+
+  @@index([estado])
+  @@index([abiertaAt])
+  @@map("cierre_caja")
 }

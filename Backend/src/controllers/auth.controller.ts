@@ -117,10 +117,7 @@ export const me = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const usuario = await authService.me(
-      req.user.usuarioId,
-      req.user.negocioId,
-    );
+    const usuario = await authService.me(req.user.usuarioId);
 
     if (!usuario) {
       return res.status(404).json({
@@ -150,15 +147,17 @@ export const cambiarPassword = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    await authService.cambiarPassword(
+    const resultado = await authService.cambiarPassword(
       req.user.usuarioId,
-      req.user.negocioId,
       req.body,
     );
+
+    res.cookie(AUTH_COOKIE_NAME, resultado.token, cookieOptions(req));
 
     return res.status(200).json({
       success: true,
       message: "Contraseña actualizada correctamente",
+      data: resultado,
     });
   } catch (error) {
     return res.status(400).json({

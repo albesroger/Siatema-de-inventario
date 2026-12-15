@@ -15,7 +15,6 @@ export interface ProductoCategoria {
 
 export interface Proveedor {
   id: string;
-  negocioId: string;
   nombre: string;
   telefono: string | null;
   direccion: string | null;
@@ -32,7 +31,6 @@ export interface Proveedor {
 
 export interface Producto {
   id: string;
-  negocioId: string;
   categoriaId: string;
   codigo: string;
   codigoBarras: string | null;
@@ -73,7 +71,6 @@ export interface VentaDetalleProducto {
 
 export interface Venta {
   id: string;
-  negocioId: string;
   usuarioId: string;
   dispositivoId: string;
   numero: string | number | bigint;
@@ -125,7 +122,6 @@ export type MetodoPago = "EFECTIVO" | "TRANSFERENCIA" | "TARJETA" | "OTRO";
 
 export interface Dispositivo {
   id: string;
-  negocioId: string;
   nombre: string;
   identificador: string;
   tipo: "DESKTOP" | "LAPTOP" | "TABLET";
@@ -153,7 +149,6 @@ export interface DetalleEntrada {
 
 export interface Entrada {
   id: string;
-  negocioId: string;
   proveedorId: string | null;
   usuarioId: string;
   dispositivoId: string;
@@ -201,7 +196,6 @@ export interface DetalleSalida {
 
 export interface Salida {
   id: string;
-  negocioId: string;
   usuarioId: string;
   dispositivoId: string;
   numero: string | number | bigint;
@@ -281,7 +275,6 @@ export interface DashboardStats {
 
 export interface Movimiento {
   id: string;
-  negocioId: string;
   productoId: string;
   usuarioId: string;
   dispositivoId: string;
@@ -335,7 +328,6 @@ export interface DetalleAjuste {
 
 export interface Ajuste {
   id: string;
-  negocioId: string;
   usuarioId: string;
   dispositivoId: string;
   numero: string | number | bigint;

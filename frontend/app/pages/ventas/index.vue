@@ -15,6 +15,23 @@ import type {
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
 
+// Sin una caja abierta el backend rechaza las ventas.
+const cajaAbierta = ref<boolean | null>(null);
+const cajaCerrada = computed(() => cajaAbierta.value === false);
+
+const cargarEstadoCaja = async () => {
+  try {
+    const response = await $api<ApiResponse<{ estado: string }>>(
+      "/cierre-caja/actual",
+    );
+    cajaAbierta.value = response.data.estado === "ABIERTA";
+  } catch {
+    // Si falla la consulta no bloqueamos la interfaz: el backend seguirá
+    // validando el estado real al registrar la venta.
+    cajaAbierta.value = null;
+  }
+};
+
 const money = computed(
   () =>
     new Intl.NumberFormat("es-ES", {
@@ -62,6 +79,7 @@ const loadVentas = async () => {
 
 onMounted(() => {
   loadVentas();
+  cargarEstadoCaja();
 });
 
 const ventasFiltradas = computed(() => {
@@ -223,6 +241,13 @@ const loadDispositivos = async () => {
 };
 
 const openNewVenta = async () => {
+  if (cajaCerrada.value) {
+    window.alert(
+      "La caja está cerrada. Abre la caja antes de registrar ventas.",
+    );
+    return;
+  }
+
   formMessage.value = "";
   carrito.value = [];
   descuentoGeneral.value = 0;
@@ -409,12 +434,24 @@ const submitVenta = async () => {
       </div>
     </div>
 
+    <div
+      v-if="cajaCerrada"
+      class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800"
+    >
+      La caja está cerrada, así que no se pueden registrar ventas.
+      <NuxtLink to="/caja" class="font-semibold underline">
+        Abrir la caja
+      </NuxtLink>
+      .
+    </div>
+
     <div class="space-y-3">
       <div
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
         <button
-          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          :disabled="cajaCerrada"
           @click="openNewVenta"
         >
           Nueva venta

@@ -13,6 +13,8 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 import ventaRoutes from "./routes/venta.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import usuarioRoutes from "./routes/usuario.routes.js";
+import negocioRoutes from "./routes/negocio.routes.js";
+import cierreCajaRoutes from "./routes/cierreCaja.routes.js";
 import cors from "cors";
 import helmet from "helmet";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
@@ -72,6 +74,10 @@ app.use("/api/ventas", ventaRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use("/api/usuarios", usuarioRoutes);
+
+app.use("/api/negocio", negocioRoutes);
+
+app.use("/api/cierre-caja", cierreCajaRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.json({

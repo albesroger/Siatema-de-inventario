@@ -16,8 +16,8 @@ export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "30m";
 
 export interface JwtPayload {
   usuarioId: string;
-  negocioId: string;
   rol: string;
+  sesionVersion: number;
 }
 
 export const generarToken = (payload: JwtPayload): string => {

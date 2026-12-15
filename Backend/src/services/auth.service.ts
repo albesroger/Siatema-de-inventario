@@ -9,40 +9,69 @@ import {
   SetupInput,
 } from "../schemas/auth.schema.js";
 import { transaccionSerializada } from "../utils/transaccion.js";
+import { obtenerNegocio } from "./negocio.service.js";
 
-const usuarioPublico = (usuario: {
+type NegocioPublico = {
   id: string;
   nombre: string;
-  username: string;
-  rol: string;
-  negocioId: string;
+  nombreComercial: string | null;
+  moneda: string;
+};
+
+const negocioPublico = (negocio: {
+  id: string;
+  nombre: string;
+  nombre_comercial: string | null;
+  moneda: string;
+}): NegocioPublico => ({
+  id: negocio.id,
+  nombre: negocio.nombre,
+  nombreComercial: negocio.nombre_comercial,
+  moneda: negocio.moneda,
+});
+
+const usuarioPublico = (
+  usuario: {
+    id: string;
+    nombre: string;
+    username: string;
+    rol: string;
+  },
   negocio: {
     id: string;
     nombre: string;
     nombre_comercial: string | null;
     moneda: string;
-  };
-}) => ({
+  },
+) => ({
   id: usuario.id,
   nombre: usuario.nombre,
   username: usuario.username,
   rol: usuario.rol,
-  negocioId: usuario.negocioId,
-  negocio: {
-    id: usuario.negocio.id,
-    nombre: usuario.negocio.nombre,
-    nombreComercial: usuario.negocio.nombre_comercial,
-    moneda: usuario.negocio.moneda,
-  },
+  negocio: negocioPublico(negocio),
 });
 
-const respuestaSesion = (usuario: Parameters<typeof usuarioPublico>[0]) => ({
+const respuestaSesion = (
+  usuario: {
+    id: string;
+    nombre: string;
+    username: string;
+    rol: string;
+    sesionVersion: number;
+  },
+  negocio: {
+    id: string;
+    nombre: string;
+    nombre_comercial: string | null;
+    moneda: string;
+  },
+) => ({
   token: generarToken({
     usuarioId: usuario.id,
-    negocioId: usuario.negocioId,
     rol: usuario.rol,
+    sesionVersion: usuario.sesionVersion,
   }),
-  usuario: usuarioPublico(usuario),
+  usuario: usuarioPublico(usuario, negocio),
 });
 
 export const requiereConfiguracion = async (): Promise<boolean> => {
@@ -57,36 +86,15 @@ export const requiereConfiguracion = async (): Promise<boolean> => {
 };
 
 const encontrarUsuarioParaLogin = (username: string) =>
-  prisma.usuario.findFirst({
+  prisma.usuario.findUnique({
     where: { username },
-    include: {
-      negocio: {
-        select: {
-          id: true,
-          nombre: true,
-          nombre_comercial: true,
-          moneda: true,
-        },
-      },
-    },
   });
 
-export const me = async (usuarioId: string, negocioId: string) => {
+export const me = async (usuarioId: string) => {
   const usuario = await prisma.usuario.findFirst({
     where: {
       id: usuarioId,
-      negocioId,
       estado: "ACTIVO",
-    },
-    include: {
-      negocio: {
-        select: {
-          id: true,
-          nombre: true,
-          nombre_comercial: true,
-          moneda: true,
-        },
-      },
     },
   });
 
@@ -94,7 +102,9 @@ export const me = async (usuarioId: string, negocioId: string) => {
     return null;
   }
 
-  return usuarioPublico(usuario);
+  const negocio = await obtenerNegocio();
+
+  return usuarioPublico(usuario, negocio);
 };
 
 export const login = async (data: LoginInput) => {
@@ -146,7 +156,9 @@ export const login = async (data: LoginInput) => {
   // 5. RESPUESTA
   // ========================================================
 
-  return respuestaSesion(usuario);
+  const negocio = await obtenerNegocio();
+
+  return respuestaSesion(usuario, negocio);
 };
 
 /**
@@ -189,11 +201,8 @@ export const setup = async (data: SetupInput) => {
       });
     }
 
-    const existe = await tx.usuario.findFirst({
-      where: {
-        negocioId: negocio.id,
-        username: data.username,
-      },
+    const existe = await tx.usuario.findUnique({
+      where: { username: data.username },
       select: { id: true },
     });
 
@@ -202,14 +211,12 @@ export const setup = async (data: SetupInput) => {
     }
 
     const dispositivo = await tx.dispositivo.findFirst({
-      where: { negocioId: negocio.id },
       select: { id: true },
     });
 
     if (!dispositivo) {
       await tx.dispositivo.create({
         data: {
-          negocioId: negocio.id,
           nombre: "Caja principal",
           identificador: `desktop-${randomUUID()}`,
           tipo: "DESKTOP",
@@ -220,40 +227,27 @@ export const setup = async (data: SetupInput) => {
 
     const usuario = await tx.usuario.create({
       data: {
-        negocioId: negocio.id,
         nombre: data.nombre,
         username: data.username,
         passwordHash,
         rol: "ADMINISTRADOR",
         estado: "ACTIVO",
       },
-      include: {
-        negocio: {
-          select: {
-            id: true,
-            nombre: true,
-            nombre_comercial: true,
-            moneda: true,
-          },
-        },
-      },
     });
 
-    return usuario;
+    return { usuario, negocio };
   });
 
-  return respuestaSesion(resultado);
+  return respuestaSesion(resultado.usuario, resultado.negocio);
 };
 
 export const cambiarPassword = async (
   usuarioId: string,
-  negocioId: string,
   data: CambiarPasswordInput,
-): Promise<void> => {
+) => {
   const usuario = await prisma.usuario.findFirst({
     where: {
       id: usuarioId,
-      negocioId,
       estado: "ACTIVO",
     },
   });
@@ -273,8 +267,17 @@ export const cambiarPassword = async (
 
   const passwordHash = await bcrypt.hash(data.passwordNueva, 12);
 
-  await prisma.usuario.update({
+  // Cambiar la contraseña invalida cualquier otra sesión abierta. La sesión
+  // actual recibe un token nuevo para no tener que volver a iniciar sesión.
+  const actualizado = await prisma.usuario.update({
     where: { id: usuario.id },
-    data: { passwordHash },
+    data: {
+      passwordHash,
+      sesionVersion: { increment: 1 },
+    },
   });
+
+  const negocio = await obtenerNegocio();
+
+  return respuestaSesion(actualizado, negocio);
 };

@@ -3,12 +3,12 @@ import { prisma } from "../config/database.js";
 
 import { CrearVentaInput, AnularVentaInput } from "../schemas/venta.schema.js";
 import { transaccionSerializada } from "../utils/transaccion.js";
+import { diaLocal } from "./cierreCaja.service.js";
 
 export class VentaService {
   async crearVenta(
-    data: Omit<CrearVentaInput, "usuarioId" | "negocioId">,
+    data: CrearVentaInput,
     usuarioId: string,
-    negocioId: string,
   ) {
     return transaccionSerializada(async (tx) => {
       // ========================================================
@@ -18,15 +18,12 @@ export class VentaService {
       const usuario = await tx.usuario.findFirst({
         where: {
           id: usuarioId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!usuario) {
-        throw new Error(
-          "El usuario no existe, no pertenece al negocio o está inactivo",
-        );
+        throw new Error("El usuario no existe o está inactivo");
       }
 
       // ========================================================
@@ -36,19 +33,40 @@ export class VentaService {
       const dispositivo = await tx.dispositivo.findFirst({
         where: {
           id: data.dispositivoId,
-          negocioId,
           estado: "ACTIVO",
         },
       });
 
       if (!dispositivo) {
+        throw new Error("El dispositivo no existe o está inactivo");
+      }
+
+      // ========================================================
+      // 3. VALIDAR CAJA ABIERTA
+      // ========================================================
+      // Sin una sesión de caja abierta no se pueden registrar ventas: el
+      // cierre diario necesita saber a qué sesión pertenece cada venta.
+
+      const cierre = await tx.cierre_caja.findFirst({
+        where: { estado: "ABIERTA" },
+        select: { id: true, dia: true },
+      });
+
+      if (!cierre) {
         throw new Error(
-          "El dispositivo no existe, no pertenece al negocio o está inactivo",
+          "No hay una caja abierta. Abre la caja antes de registrar ventas.",
+        );
+      }
+
+      // Un cierre de un día anterior no debe recibir ventas de hoy.
+      if (cierre.dia !== diaLocal()) {
+        throw new Error(
+          `El cierre de caja del ${cierre.dia} sigue abierto. Ciérralo antes de registrar ventas de hoy.`,
         );
       }
 
       // ========================================================
-      // 3. VALIDAR PRODUCTOS REPETIDOS
+      // 4. VALIDAR PRODUCTOS REPETIDOS
       // ========================================================
 
       const productosIds = data.detalles.map((detalle) => detalle.productoId);
@@ -70,7 +88,6 @@ export class VentaService {
           id: {
             in: productosIds,
           },
-          negocioId,
           estado: "ACTIVO",
         },
       });
@@ -80,9 +97,7 @@ export class VentaService {
       // ========================================================
 
       if (productos.length !== productosIds.length) {
-        throw new Error(
-          "Uno o más productos no existen, no pertenecen al negocio o están inactivos",
-        );
+        throw new Error("Uno o más productos no existen o están inactivos");
       }
 
       // ========================================================
@@ -169,9 +184,6 @@ export class VentaService {
       // ========================================================
 
       const ultimaVenta = await tx.venta.findFirst({
-        where: {
-          negocioId,
-        },
         orderBy: {
           numero: "desc",
         },
@@ -188,7 +200,6 @@ export class VentaService {
 
       const venta = await tx.venta.create({
         data: {
-          negocioId,
           usuarioId,
           dispositivoId: data.dispositivoId,
 
@@ -202,6 +213,8 @@ export class VentaService {
           metodoPago: data.metodoPago,
 
           estado: "COMPLETADA",
+
+          cierreId: cierre.id,
         },
       });
 
@@ -261,7 +274,6 @@ export class VentaService {
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
             productoId: producto.id,
             usuarioId,
             dispositivoId: data.dispositivoId,
@@ -300,11 +312,10 @@ export class VentaService {
     });
   }
 
-  async obtenerVentaPorId(id: string, negocioId: string) {
+  async obtenerVentaPorId(id: string) {
     const venta = await prisma.venta.findFirst({
       where: {
         id,
-        negocioId,
       },
       include: {
         detalleVenta: {
@@ -343,11 +354,8 @@ export class VentaService {
     return venta;
   }
 
-  async listarVentas(negocioId: string) {
+  async listarVentas() {
     const ventas = await prisma.venta.findMany({
-      where: {
-        negocioId,
-      },
       include: {
         detalleVenta: {
           include: {
@@ -371,9 +379,8 @@ export class VentaService {
 
   async anularVenta(
     ventaId: string,
-    data: Omit<AnularVentaInput, "negocioId" | "usuarioId">,
+    data: AnularVentaInput,
     usuarioId: string,
-    negocioId: string,
   ) {
     return transaccionSerializada(async (tx: Prisma.TransactionClient) => {
       // ========================================================
@@ -383,7 +390,6 @@ export class VentaService {
       const venta = await tx.venta.findFirst({
         where: {
           id: ventaId,
-          negocioId,
         },
         include: {
           detalleVenta: true,
@@ -391,7 +397,7 @@ export class VentaService {
       });
 
       if (!venta) {
-        throw new Error("La venta no existe o no pertenece al negocio");
+        throw new Error("La venta no existe");
       }
 
       // ========================================================
@@ -403,7 +409,26 @@ export class VentaService {
       }
 
       // ========================================================
-      // 3. DEVOLVER STOCK
+      // 3. VALIDAR QUE LA CAJA SIGA ABIERTA
+      // ========================================================
+      // Las ventas de un cierre ya cerrado forman parte de un arqueo
+      // firmado y no pueden modificarse.
+
+      if (venta.cierreId) {
+        const cierre = await tx.cierre_caja.findUnique({
+          where: { id: venta.cierreId },
+          select: { estado: true },
+        });
+
+        if (cierre?.estado === "CERRADA") {
+          throw new Error(
+            "No se puede anular una venta de una caja ya cerrada",
+          );
+        }
+      }
+
+      // ========================================================
+      // 4. DEVOLVER STOCK
       // ========================================================
 
       for (const detalle of venta.detalleVenta) {
@@ -436,7 +461,6 @@ export class VentaService {
 
         await tx.movimiento_inventario.create({
           data: {
-            negocioId,
             productoId: producto.id,
             usuarioId,
             dispositivoId: venta.dispositivoId,
