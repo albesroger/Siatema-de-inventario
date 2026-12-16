@@ -26,7 +26,6 @@ const navigation = computed(() => {
     items.push({ label: "Usuarios", to: "/usuarios" });
   }
 
-
   return items;
 });
 
@@ -50,7 +49,7 @@ const isActive = (to: string) => {
       <p class="mt-1 text-sm text-white/80">Panel administrativo</p>
     </div>
 
-    <nav class="flex-1 space-y-2 px-3 py-3">
+    <nav class="flex-1 space-y-1 px-3 py-3">
       <NuxtLink
         v-for="item in navigation"
         :key="item.to"

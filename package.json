@@ -13,6 +13,7 @@
     "build:app": "node -e \"const fs=require('fs');for(const f of ['Backend/db/inventario.db','Backend/db/inventario.db-wal','Backend/db/inventario.db-shm'])fs.rmSync(f,{force:true})\" && npm run build:frontend && npm run build:backend && npm run init:db",
     "rebuild:native": "electron-rebuild -f -m ./Backend",
     "electron:dev": "npm run rebuild:native && electron .",
+    "test:api": "npx tsx scripts/tests/runTests.ts",
     "dist": "npm run build:app && electron-builder",
     "dist:win": "npm run build:app && electron-builder --win"
   },
