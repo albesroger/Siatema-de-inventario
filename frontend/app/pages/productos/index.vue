@@ -76,9 +76,10 @@ let temporizadorBajoStock: ReturnType<typeof setTimeout> | null = null;
 
 const loadProductosBajoStock = async () => {
   try {
-    const response = await $api<{ success: boolean; data: ProductoBajoStock[] }>(
-      "/productos/bajo-stock",
-    );
+    const response = await $api<{
+      success: boolean;
+      data: ProductoBajoStock[];
+    }>("/productos/bajo-stock");
     productosBajoStock.value = response.data.data;
   } catch (error: any) {
     console.error("Error al cargar productos bajo stock:", error);
@@ -125,19 +126,13 @@ const {
   data: productosData,
   pending: productosPending,
   refresh: refreshProductos,
-} = await useAsyncData(
-  "productos",
-  loadProductos
-);
+} = await useAsyncData("productos", loadProductos);
 
 const {
   data: categoriasData,
   pending: categoriasPending,
   refresh: refreshCategorias,
-} = await useAsyncData(
-  "categorias",
-  loadCategorias
-);
+} = await useAsyncData("categorias", loadCategorias);
 
 const productos = computed(() => productosData.value ?? []);
 const categorias = computed(() => categoriasData.value ?? []);
@@ -259,7 +254,9 @@ const submitProducto = async () => {
     closeModal();
   } catch (error: any) {
     formMessage.value =
-      error?.data?.message || error?.message || "No se pudo guardar el producto";
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo guardar el producto";
   }
 };
 
@@ -280,21 +277,24 @@ const eliminarProducto = async (producto: Producto) => {
     await refreshProductos();
   } catch (error: any) {
     formMessage.value =
-      error?.data?.message || error?.message || "No se pudo eliminar el producto";
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo eliminar el producto";
   }
 };
 
 const totalProductos = computed(() => productosVistas.value.length);
 
 const totalProductosInactivos = computed(
-  () => productosVistas.value.filter((p) => p.estado === "INACTIVO").length
+  () => productosVistas.value.filter((p) => p.estado === "INACTIVO").length,
 );
 
 const stockBajo = computed(
   () =>
     productosVistas.value.filter(
-      (producto) => Number(producto.stockActual) <= Number(producto.stockMinimo)
-    ).length
+      (producto) =>
+        Number(producto.stockActual) <= Number(producto.stockMinimo),
+    ).length,
 );
 
 const productosVistas = computed(() => {
@@ -329,8 +329,8 @@ watch(busqueda, () => {
 
 const categoriaNombre = (categoriaId: string) => {
   return (
-    categorias.value.find((categoria) => categoria.id === categoriaId)?.nombre ||
-    "Sin categoría"
+    categorias.value.find((categoria) => categoria.id === categoriaId)
+      ?.nombre || "Sin categoría"
   );
 };
 
@@ -351,7 +351,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 font-medium">
         Productos
       </p>
     </div>
@@ -360,7 +360,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
           Productos activos:
         </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
@@ -371,7 +373,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
           Categorías:
         </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
@@ -382,7 +386,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
           Stock bajo:
         </p>
         <p class="shrink-0 text-base font-bold text-red-600 sm:text-lg">
@@ -393,7 +399,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
           Productos inactivos:
         </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
@@ -404,8 +412,14 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
 
     <div class="space-y-3">
       <div
-        class="flex items-center rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center gap-5 rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200"
       >
+        <button
+          class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
+          @click="openNew"
+        >
+          Agregar producto
+        </button>
         <div class="flex-1 max-w-sm">
           <input
             v-model="busqueda"
@@ -414,25 +428,25 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
           />
         </div>
-        <button
-          class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
-          @click="openNew"
-        >
-          Agregar producto
-        </button>
       </div>
 
       <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div
+          class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
+        >
           <div>
-            <h2 class="text-lg font-semibold text-green-800">Listado de productos</h2>
+            <h2 class="text-lg font-semibold text-green-800">
+              Listado de productos
+            </h2>
             <p class="mt-0.5 text-sm text-slate-500">
               Consulta, edita o elimina productos activos.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
+            <div
+              class="flex rounded-lg border border-slate-200 overflow-hidden"
+            >
               <button
                 type="button"
                 :class="[
@@ -475,7 +489,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                   if (modoBajoStock.value) filtroCategoria.value = 'TODAS';
                 "
               >
-                {{ modoBajoStock ? 'Ver todos' : 'Bajo stock' }}
+                {{ modoBajoStock ? "Ver todos" : "Bajo stock" }}
               </button>
             </div>
           </div>
@@ -507,7 +521,10 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
               <tr v-if="!productosPending && productosVistas.length === 0">
-                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
+                <td
+                  colspan="8"
+                  class="px-4 py-10 text-center text-sm text-slate-500"
+                >
                   No hay productos registrados todavía.
                 </td>
               </tr>
@@ -518,17 +535,24 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 class="align-top"
               >
                 <td class="px-4 py-2">
-                  <p class="font-semibold text-slate-800">{{ producto.nombre }}</p>
+                  <p class="font-semibold text-slate-800">
+                    {{ producto.nombre }}
+                  </p>
                 </td>
 
                 <td class="px-4 py-2">
-                  <p class="text-sm text-slate-600 font-medium">{{ producto.codigo }}</p>
-                  <p class="text-xs text-slate-400">{{ producto.unidadMedida }}</p>
+                  <p class="text-sm text-slate-600 font-medium">
+                    {{ producto.codigo }}
+                  </p>
+                  <p class="text-xs text-slate-400">
+                    {{ producto.unidadMedida }}
+                  </p>
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-700 font-medium">
                   {{
-                    producto.categoria?.nombre || categoriaNombre(producto.categoriaId)
+                    producto.categoria?.nombre ||
+                    categoriaNombre(producto.categoriaId)
                   }}
                 </td>
 
@@ -550,7 +574,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
-                  <p>Compra: {{ money.format(Number(producto.precioCompra)) }}</p>
+                  <p>
+                    Compra: {{ money.format(Number(producto.precioCompra)) }}
+                  </p>
                   <p>Venta: {{ money.format(Number(producto.precioVenta)) }}</p>
                 </td>
 
@@ -579,12 +605,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                   >
                     Reponer
                   </button>
-                  <span
-                    v-else
-                    class="text-xs text-slate-400"
-                  >
-                    —
-                  </span>
+                  <span v-else class="text-xs text-slate-400"> — </span>
                 </td>
 
                 <td class="px-4 py-2">
@@ -643,7 +664,10 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
             </button>
           </div>
 
-          <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="submitProducto">
+          <form
+            class="flex min-h-0 flex-1 flex-col"
+            @submit.prevent="submitProducto"
+          >
             <div
               class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4"
             >
@@ -675,7 +699,11 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                     v-model="form.unidadMedida"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                   >
-                    <option v-for="unidad in unidadesMedida" :key="unidad" :value="unidad">
+                    <option
+                      v-for="unidad in unidadesMedida"
+                      :key="unidad"
+                      :value="unidad"
+                    >
                       {{ unidad }}
                     </option>
                   </select>
@@ -795,7 +823,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 {{ formMessage }}
               </div>
 
-              <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <div
+                class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+              >
                 <button
                   type="button"
                   class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto"
@@ -824,21 +854,21 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
       <div class="text-sm text-slate-600">
         Mostrando
         <span class="font-semibold text-slate-900">
-          {{
-            (paginaActual.value - 1) * limitePagina.value + 1
-          }}
+          {{ (paginaActual.value - 1) * limitePagina.value + 1 }}
         </span>
         a
         <span class="font-semibold text-slate-900">
           {{
             Math.min(
               paginaActual.value * limitePagina.value,
-              totalRegistros.value
+              totalRegistros.value,
             )
           }}
         </span>
         de
-        <span class="font-semibold text-slate-900">{{ totalRegistros.value }}</span>
+        <span class="font-semibold text-slate-900">{{
+          totalRegistros.value
+        }}</span>
         registros
       </div>
 

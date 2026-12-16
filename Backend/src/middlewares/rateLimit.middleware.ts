@@ -27,9 +27,10 @@ export const setupLimiter = rateLimit({
 
 export const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 300,
+  limit: 1000,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  skipSuccessfulRequests: true,
   message: {
     success: false,
     message: "Demasiadas solicitudes. Intenta más tarde.",

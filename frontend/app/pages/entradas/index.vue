@@ -440,8 +440,14 @@ const submitEntrada = async () => {
 
     <div class="space-y-3">
       <div
-        class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
+        class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex items-start gap-4"
       >
+        <button
+          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+          @click="openNewEntrada"
+        >
+          Nueva entrada
+        </button>
         <div class="flex-1 max-w-sm">
           <input
             v-model="busqueda"
@@ -450,12 +456,6 @@ const submitEntrada = async () => {
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
           />
         </div>
-        <button
-          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
-          @click="openNewEntrada"
-        >
-          Nueva entrada
-        </button>
       </div>
 
       <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
