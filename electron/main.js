@@ -6,6 +6,7 @@
 // La base de datos SQLite se copia a la carpeta de datos del
 // usuario la primera vez que se ejecuta la app instalada.
 const { app, BrowserWindow, dialog } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const net = require("net");
 const path = require("path");
 const fs = require("fs");
@@ -89,6 +90,60 @@ function asegurarSecreto() {
 
   process.env.JWT_SECRET = config.jwtSecret;
   process.env.JWT_EXPIRES_IN = "8h";
+}
+
+// ==================== AUTO-ACTUALIZACIÓN (GitHub Releases) ===============
+function configurarAutoUpdater() {
+  if (process.env.NODE_ENV !== "production") return;
+
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+
+  autoUpdater.on("checking-for-update", () => {
+    console.log("Buscando actualizaciones...");
+  });
+
+  autoUpdater.on("update-available", (info) => {
+    console.log("Actualización disponible:", info.version);
+  });
+
+  autoUpdater.on("update-not-available", (info) => {
+    console.log("No hay actualizaciones disponibles:", info.version);
+  });
+
+  autoUpdater.on("error", (err) => {
+    console.error("Error en auto-updater:", err);
+  });
+
+  autoUpdater.on("download-progress", (progress) => {
+    console.log(`Descargando actualización: ${progress.percent.toFixed(2)}%`);
+  });
+
+  autoUpdater.on("update-downloaded", (info) => {
+    dialog
+      .showMessageBox({
+        type: "info",
+        title: "Actualización lista",
+        message: `Se descargó la versión ${info.version}. ¿Quieres instalarla ahora?`,
+        buttons: ["Instalar y salir", "Después"],
+      })
+      .then(({ response }) => {
+        if (response === 0) {
+          autoUpdater.quitAndInstall();
+        }
+      });
+  });
+}
+
+function verificarActualizaciones() {
+  if (process.env.NODE_ENV !== "production") return;
+
+  autoUpdater
+    .checkForUpdates()
+    .catch((err) => {
+      console.error("Error al verificar actualizaciones:", err);
+    });
 }
 
 // ==================== ESPERA DEL SERVIDOR ===============
@@ -190,6 +245,11 @@ if (!lockUnico) {
     }
 
     crearVentana(puerto);
+
+    // Verificar actualizaciones después de que la ventana esté lista.
+    setTimeout(() => {
+      verificarActualizaciones();
+    }, 5000);
 
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) {
