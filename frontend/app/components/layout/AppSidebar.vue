@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { navigateTo } from "#app";
+
 const authStore = useAuthStore();
 
 withDefaults(defineProps<{ open?: boolean }>(), {
@@ -31,6 +33,11 @@ const navigation = computed(() => {
 
 const route = useRoute();
 
+const navegar = (to: string) => {
+  emit("close");
+  navigateTo(to);
+};
+
 const isActive = (to: string) => {
   if (to === "/") {
     return route.path === "/";
@@ -60,7 +67,7 @@ const isActive = (to: string) => {
             ? 'bg-[#064078] text-white'
             : 'text-slate-300 hover:bg-white/10 hover:text-white'
         "
-        @click="emit('close')"
+        @click="navegar(item.to)"
       >
         {{ item.label }}
       </NuxtLink>
