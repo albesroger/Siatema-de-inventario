@@ -17,7 +17,6 @@ const controller = new CategoriaController();
 router.post(
   "/",
   authenticate,
-  authorize("ADMINISTRADOR"),
   validate(crearCategoriaSchema),
   controller.crear.bind(controller),
 );

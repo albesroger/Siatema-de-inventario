@@ -53,12 +53,14 @@ const cargarDatos = async () => {
   loading.value = true;
   try {
     if (tipoReporte.value === "ventas") {
-      const response = await $api<ApiResponse<any[]>>(`/ventas?periodo=${periodo.value}`);
+      const response = await $api<ApiResponse<any[]>>(
+        `/ventas?periodo=${periodo.value}`,
+      );
       ventas.value = response.data;
       movimientos.value = [];
     } else {
       const response = await $api<ApiResponse<any[]>>(
-        `/movimientos?periodo=${periodo.value}`
+        `/movimientos?periodo=${periodo.value}`,
       );
       movimientos.value = response.data;
       ventas.value = [];
@@ -110,7 +112,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center justify-between"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p
+        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
+      >
         Reportes
       </p>
       <button
@@ -122,7 +126,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
     </div>
 
     <!-- Filtros -->
-    <div class="rounded-lg bg-white p-4 py-2 shadow-sm ring-1 ring-slate-200 no-print">
+    <div
+      class="rounded-lg bg-white p-4 py-2 shadow-sm ring-1 ring-slate-200 no-print"
+    >
       <div class="flex flex-wrap items-center gap-6">
         <div class="flex items-center gap-2">
           <span class="text-sm font-medium text-slate-700">Tipo:</span>
@@ -171,12 +177,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
       v-if="tipoReporte === 'ventas'"
       class="rounded-lg bg-white p-2 py-2 shadow-sm ring-1 ring-slate-200"
     >
-      <div class="flex justify-around items-center text-center mb-2">
-        <div>
-          <h1 v-if="nombreNegocio" class="text-lg font-bold text-slate-800">
-            {{ nombreNegocio }}
-          </h1>
-          <h2 class="text-2xl font-bold text-green-800">Reporte de Ventas</h2>
+      <div class="flex justify-between px-3 items-center text-center mb-2">
+        <div class="flex">
+          <h2 class="text-xl font-bold text-green-800">Reporte de Ventas</h2>
         </div>
 
         <div>
@@ -186,8 +189,8 @@ const totalCantidadVentas = computed(() => ventas.value.length);
               periodo === "dia"
                 ? "Hoy"
                 : periodo === "semana"
-                ? "Esta semana"
-                : "Este mes"
+                  ? "Esta semana"
+                  : "Este mes"
             }}
           </p>
           <p class="text-sm text-slate-500">
@@ -228,7 +231,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
                 <td class="px-4 py-3 text-sm text-slate-600">
                   {{ new Date(venta.createdAt).toLocaleDateString("es-CU") }}
                 </td>
-                <td class="px-4 py-3 text-sm text-slate-600">{{ venta.metodoPago }}</td>
+                <td class="px-4 py-3 text-sm text-slate-600">
+                  {{ venta.metodoPago }}
+                </td>
                 <td class="px-4 py-3 text-sm text-slate-600 text-right">
                   {{ money.format(Number(venta.subtotal)) }}
                 </td>
@@ -238,10 +243,14 @@ const totalCantidadVentas = computed(() => ventas.value.length);
                 <td class="px-4 py-3 text-sm text-slate-600 text-right">
                   {{ money.format(Number(venta.impuesto)) }}
                 </td>
-                <td class="px-4 py-3 text-sm text-slate-800 font-semibold text-right">
+                <td
+                  class="px-4 py-3 text-sm text-slate-800 font-semibold text-right"
+                >
                   {{ money.format(Number(venta.total)) }}
                 </td>
-                <td class="px-4 py-3 text-sm text-slate-600">{{ venta.estado }}</td>
+                <td class="px-4 py-3 text-sm text-slate-600">
+                  {{ venta.estado }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -253,7 +262,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
             <p class="text-2xl font-bold text-green-700">
               {{ money.format(totalVentas) }}
             </p>
-            <p class="text-sm text-slate-500">{{ totalCantidadVentas }} transacciones</p>
+            <p class="text-sm text-slate-500">
+              {{ totalCantidadVentas }} transacciones
+            </p>
           </div>
         </div>
       </div>
@@ -269,7 +280,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
           <h1 v-if="nombreNegocio" class="text-lg font-bold text-slate-800">
             {{ nombreNegocio }}
           </h1>
-          <h2 class="text-2xl font-bold text-green-800">Reporte de Movimientos</h2>
+          <h2 class="text-2xl font-bold text-green-800">
+            Reporte de Movimientos
+          </h2>
         </div>
 
         <div>
@@ -279,8 +292,8 @@ const totalCantidadVentas = computed(() => ventas.value.length);
               periodo === "dia"
                 ? "Hoy"
                 : periodo === "semana"
-                ? "Esta semana"
-                : "Este mes"
+                  ? "Esta semana"
+                  : "Este mes"
             }}
           </p>
           <p class="text-sm text-slate-500">
@@ -341,7 +354,9 @@ const totalCantidadVentas = computed(() => ventas.value.length);
         <div class="mt-4 flex justify-end">
           <div class="text-right">
             <p class="text-sm text-slate-500">Total de movimientos</p>
-            <p class="text-2xl font-bold text-green-700">{{ movimientos.length }}</p>
+            <p class="text-2xl font-bold text-green-700">
+              {{ movimientos.length }}
+            </p>
           </div>
         </div>
       </div>

@@ -26,10 +26,7 @@ const {
   data: categoriasData,
   pending: categoriasPending,
   refresh: refreshCategorias,
-} = await useAsyncData(
-  "categorias",
-  loadCategorias
-);
+} = await useAsyncData("categorias", loadCategorias);
 
 const categorias = computed(() => categoriasData.value ?? []);
 
@@ -97,12 +94,16 @@ const submitCategoria = async () => {
     closeModal();
   } catch (error: any) {
     formMessage.value =
-      error?.data?.message || error?.message || "No se pudo guardar la categoría";
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo guardar la categoría";
   }
 };
 
 const eliminarCategoria = async (categoria: CategoriaResumen) => {
-  const confirmed = window.confirm(`¿Eliminar la categoría ${categoria.nombre}?`);
+  const confirmed = window.confirm(
+    `¿Eliminar la categoría ${categoria.nombre}?`,
+  );
   if (!confirmed) return;
 
   try {
@@ -110,7 +111,9 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
     await refreshCategorias();
   } catch (error: any) {
     formMessage.value =
-      error?.data?.message || error?.message || "No se pudo eliminar la categoría";
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo eliminar la categoría";
   }
 };
 </script>
@@ -120,7 +123,9 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p
+        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
+      >
         Categorías
       </p>
     </div>
@@ -129,17 +134,29 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Categorías:</p>
-        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">{{ categorias.length }}</p>
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
+          Categorías:
+        </p>
+        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
+          {{ categorias.length }}
+        </p>
       </div>
 
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Con productos:</p>
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
+          Con productos:
+        </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
           {{
-            categorias.filter((c) => c._count?.productos && c._count.productos > 0).length
+            categorias.filter(
+              (c) => c._count?.productos && c._count.productos > 0,
+            ).length
           }}
         </p>
       </div>
@@ -147,11 +164,16 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
       <div
         class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
       >
-        <p class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base">Sin productos:</p>
+        <p
+          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+        >
+          Sin productos:
+        </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
           {{
-            categorias.filter((c) => !c._count?.productos || c._count.productos === 0)
-              .length
+            categorias.filter(
+              (c) => !c._count?.productos || c._count.productos === 0,
+            ).length
           }}
         </p>
       </div>
@@ -162,7 +184,6 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
         <button
-          v-if="authStore.isAdmin"
           class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
           @click="openNew"
         >
@@ -170,10 +191,16 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
         </button>
       </div>
 
-      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div
+        class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5"
+      >
+        <div
+          class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
+        >
           <div>
-            <h2 class="text-lg font-semibold text-green-800">Listado de categorías</h2>
+            <h2 class="text-lg font-semibold text-green-800">
+              Listado de categorías
+            </h2>
             <p class="mt-1 text-sm text-slate-500">
               Consulta, edita o elimina categorías.
             </p>
@@ -217,7 +244,9 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
                 class="align-center"
               >
                 <td class="px-4 py-2">
-                  <p class="font-medium text-slate-800">{{ categoria.nombre }}</p>
+                  <p class="font-medium text-slate-800">
+                    {{ categoria.nombre }}
+                  </p>
                 </td>
 
                 <td class="px-4 py-2 text-md text-slate-600">
@@ -242,21 +271,24 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
                 </td>
 
                 <td class="px-4 py-2">
-                  <div v-if="authStore.isAdmin" class="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
-                      @click="openEdit(categoria)"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
-                      @click="eliminarCategoria(categoria)"
-                    >
-                      Eliminar
-                    </button>
+                  <div class="flex flex-wrap gap-2">
+                    <template v-if="authStore.isAdmin">
+                      <button
+                        type="button"
+                        class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+                        @click="openEdit(categoria)"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                        @click="eliminarCategoria(categoria)"
+                      >
+                        Eliminar
+                      </button>
+                    </template>
+                    <span v-else class="text-sm text-slate-400">—</span>
                   </div>
                 </td>
               </tr>
@@ -268,15 +300,22 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
 
     <!-- Modal -->
     <teleport to="body">
-      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center">
+      <div
+        v-if="showModal"
+        class="fixed inset-0 z-50 flex items-center justify-center"
+      >
         <div class="absolute inset-0 bg-black/50" @click="closeModal"></div>
 
-        <div class="relative w-full max-w-2xl rounded-2xl bg-white p-4 sm:p-6 shadow-lg">
+        <div
+          class="relative w-full max-w-2xl rounded-2xl bg-white p-4 sm:p-6 shadow-lg"
+        >
           <div class="flex items-center justify-between">
             <h3 class="text-xl font-semibold text-green-700">
               {{ editingId ? "Editar categoría" : "Nueva categoría" }}
             </h3>
-            <button type="button" class="text-slate-500" @click="closeModal">✕</button>
+            <button type="button" class="text-slate-500" @click="closeModal">
+              ✕
+            </button>
           </div>
 
           <form class="mt-4" @submit.prevent="submitCategoria">

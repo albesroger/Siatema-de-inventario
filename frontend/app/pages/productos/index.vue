@@ -306,7 +306,7 @@ const categoriaNombre = (categoriaId: string) => {
         class="flex items-center rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200"
       >
         <button
-          v-if="authStore.isAdmin"
+          
           class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
           @click="openNew"
         >

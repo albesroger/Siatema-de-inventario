@@ -16,7 +16,6 @@ const controller = new ProductoController();
 router.post(
   "/",
   authenticate,
-  authorize("ADMINISTRADOR"),
   validate(crearProductoSchema),
   controller.crear.bind(controller),
 );
