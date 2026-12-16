@@ -67,8 +67,6 @@ const loadEntradas = async () => {
     entradas.value = response.data.data;
     totalRegistros.value = response.data.total;
     totalPaginas.value = response.data.totalPages;
-    paginaActual.value = response.data.page;
-    limitePagina.value = response.data.limit;
   } catch (error: any) {
     console.error("Error al cargar entradas:", error);
   } finally {
@@ -98,7 +96,6 @@ onMounted(async () => {
 watch(
   [busqueda, paginaActual, limitePagina],
   () => {
-    paginaActual.value = 1;
     loadEntradas();
   },
   { deep: false },
@@ -108,7 +105,6 @@ watch(
 watch(busqueda, () => {
   if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(() => {
-    paginaActual.value = 1;
     loadEntradas();
   }, 300);
 });

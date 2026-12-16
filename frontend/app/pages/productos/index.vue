@@ -111,8 +111,6 @@ const loadProductos = async () => {
 
   totalRegistros.value = response.data.total;
   totalPaginas.value = response.data.totalPages;
-  paginaActual.value = response.data.page;
-  limitePagina.value = response.data.limit;
 
   return response.data.data;
 };
@@ -308,7 +306,6 @@ const filtroCategoria = ref<string>("TODAS");
 watch(
   [busqueda, paginaActual, limitePagina, filtroCategoria],
   () => {
-    paginaActual.value = 1;
     if (modoBajoStock.value) {
       loadProductosBajoStock();
     } else {
@@ -322,7 +319,6 @@ watch(
 watch(busqueda, () => {
   if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(() => {
-    paginaActual.value = 1;
     refreshProductos();
   }, 300);
 });

@@ -45,11 +45,9 @@ const loadSalidas = async () => {
       query: params,
     });
 
-    salidas.value = response.data;
-    totalRegistros.value = response.total;
-    paginaActual.value = response.page;
-    limitePagina.value = response.limit;
-    totalPaginas.value = response.totalPages;
+    salidas.value = response.data.data;
+    totalRegistros.value = response.data.total;
+    totalPaginas.value = response.data.totalPages;
   } catch (error: any) {
     console.error("Error al cargar salidas:", error);
   } finally {
@@ -65,7 +63,6 @@ onMounted(() => {
 watch(
   [busqueda, paginaActual, limitePagina],
   () => {
-    paginaActual.value = 1;
     loadSalidas();
   },
   { deep: false },
@@ -75,7 +72,6 @@ watch(
 watch(busqueda, () => {
   if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(() => {
-    paginaActual.value = 1;
     loadSalidas();
   }, 300);
 });
