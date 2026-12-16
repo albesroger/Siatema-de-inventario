@@ -3,10 +3,25 @@ definePageMeta({
   middleware: "auth",
 });
 
-import type { ApiResponse, Movimiento } from "~/types/producto";
+import type {
+  Movimiento,
+  PaginatedResponse,
+} from "~/types/producto";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+
+// ========================================================
+// BÚSQUEDA Y PAGINACIÓN
+// ========================================================
+
+const busqueda = ref("");
+const paginaActual = ref(1);
+const limitePagina = ref(20);
+const totalPaginas = ref(0);
+const totalRegistros = ref(0);
+
+let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
 
 const movimientos = ref<Movimiento[]>([]);
 const movimientosPending = ref(true);
@@ -15,9 +30,7 @@ const selectedMovimiento = ref<Movimiento | null>(null);
 
 const filtroTipo = ref<
   | "TODOS"
-  | "INVENTARIO_INICIAL"
   | "ENTRADA"
-  | "VENTA"
   | "SALIDA"
   | "AJUSTE_POSITIVO"
   | "AJUSTE_NEGATIVO"
@@ -26,8 +39,28 @@ const filtroTipo = ref<
 const loadMovimientos = async () => {
   movimientosPending.value = true;
   try {
-    const response = await $api<ApiResponse<Movimiento[]>>("/movimientos");
-    movimientos.value = response.data;
+    const params: Record<string, string | number | boolean> = {
+      q: busqueda.value,
+      page: paginaActual.value,
+      limit: limitePagina.value,
+    };
+
+    if (filtroTipo.value !== "TODOS") {
+      params.tipo = filtroTipo.value;
+    }
+
+    const response = await $api<PaginatedResponse<Movimiento>>(
+      "/movimientos",
+      {
+        query: params,
+      },
+    );
+
+    movimientos.value = response.data.data;
+    totalRegistros.value = response.data.total;
+    totalPaginas.value = response.data.totalPages;
+    paginaActual.value = response.data.page;
+    limitePagina.value = response.data.limit;
   } catch (error: any) {
     console.error("Error al cargar movimientos:", error);
   } finally {
@@ -35,13 +68,35 @@ const loadMovimientos = async () => {
   }
 };
 
+// Recarga al cambiar filtros o página.
+watch(
+  [busqueda, paginaActual, limitePagina, filtroTipo],
+  () => {
+    paginaActual.value = 1;
+    loadMovimientos();
+  },
+  { deep: false },
+);
+
+// Debounce para la búsqueda.
+watch(busqueda, () => {
+  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    paginaActual.value = 1;
+    loadMovimientos();
+  }, 300);
+});
+
 onMounted(() => {
   loadMovimientos();
 });
 
-const movimientosFiltrados = computed(() => {
-  if (filtroTipo.value === "TODOS") return movimientos.value;
-  return movimientos.value.filter((m) => m.tipo === filtroTipo.value);
+const totalPagesArray = computed(() => {
+  const paginas: number[] = [];
+  for (let i = 1; i <= totalPaginas.value; i++) {
+    paginas.push(i);
+  }
+  return paginas;
 });
 
 const verDetalle = (movimiento: Movimiento) => {
@@ -72,7 +127,7 @@ const tipoBadgeClass: Record<string, string> = {
   AJUSTE_NEGATIVO: "bg-yellow-100 text-orange-700 w-28 justify-center",
 };
 
-const totalMovimientos = computed(() => movimientos.value.length);
+const totalMovimientos = computed(() => totalRegistros.value);
 const movimientosEntrada = computed(
   () => movimientos.value.filter((m) => m.tipo === "ENTRADA").length,
 );
@@ -149,15 +204,20 @@ const irAReporte = () => {
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <div
-              class="flex rounded-lg border border-slate-200 overflow-hidden"
-            >
+            <div class="w-full sm:w-auto">
+              <input
+                v-model="busqueda"
+                type="text"
+                placeholder="Buscar producto, usuario o referencia..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+              />
+            </div>
+
+            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
               <button
                 v-for="tipo in [
                   'TODOS',
-                  'INVENTARIO_INICIAL',
                   'ENTRADA',
-                  'VENTA',
                   'SALIDA',
                   'AJUSTE_POSITIVO',
                   'AJUSTE_NEGATIVO',
@@ -170,7 +230,7 @@ const irAReporte = () => {
                     ? 'bg-green-600 text-white'
                     : 'bg-white text-slate-600 hover:bg-slate-50',
                 ]"
-                @click="filtroTipo = tipo as any"
+                @click="filtroTipo = tipo"
               >
                 {{ tipo === "TODOS" ? "Todos" : tipoLabels[tipo] || tipo }}
               </button>
@@ -179,7 +239,7 @@ const irAReporte = () => {
               {{
                 movimientosPending
                   ? "Cargando movimientos..."
-                  : `${movimientosFiltrados.length} registros`
+                  : `${movimientos.length} registros`
               }}
             </div>
           </div>
@@ -203,7 +263,7 @@ const irAReporte = () => {
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
               <tr
-                v-if="!movimientosPending && movimientosFiltrados.length === 0"
+                v-if="!movimientosPending && movimientos.length === 0"
               >
                 <td
                   colspan="8"
@@ -214,7 +274,7 @@ const irAReporte = () => {
               </tr>
 
               <tr
-                v-for="movimiento in movimientosFiltrados"
+                v-for="movimiento in movimientos"
                 :key="movimiento.id"
                 class="align-center"
               >
@@ -274,6 +334,65 @@ const irAReporte = () => {
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- Paginación -->
+    <div
+      v-if="totalRegistros > 0"
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-200"
+    >
+      <div class="text-sm text-slate-600">
+        Mostrando
+        <span class="font-semibold text-slate-900">
+          {{
+            (paginaActual.value - 1) * limitePagina.value + 1
+          }}
+        </span>
+        a
+        <span class="font-semibold text-slate-900">
+          {{
+            Math.min(
+              paginaActual.value * limitePagina.value,
+              totalRegistros.value
+            )
+          }}
+        </span>
+        de
+        <span class="font-semibold text-slate-900">{{ totalRegistros.value }}</span>
+        registros
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button
+          :disabled="paginaActual.value === 1"
+          @click="paginaActual.value--"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Anterior
+        </button>
+
+        <button
+          v-for="p in totalPagesArray"
+          :key="p"
+          @click="paginaActual.value = p"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition',
+            paginaActual.value === p
+              ? 'bg-green-600 text-white'
+              : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
+          ]"
+        >
+          {{ p }}
+        </button>
+
+        <button
+          :disabled="paginaActual.value === totalPaginas.value"
+          @click="paginaActual.value++"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Siguiente
+        </button>
       </div>
     </div>
 

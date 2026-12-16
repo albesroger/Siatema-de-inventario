@@ -6,6 +6,7 @@ definePageMeta({
 import type {
   ApiResponse,
   CategoriaResumen,
+  PaginatedResponse,
   Producto,
   UnidadMedida,
 } from "~/types/producto";
@@ -44,9 +45,47 @@ const editingId = ref<string | null>(null);
 const formMessage = ref("");
 const showModal = ref(false);
 
+// ========================================================
+// BÚSQUEDA Y PAGINACIÓN
+// ========================================================
+
+const busqueda = ref("");
+const paginaActual = ref(1);
+const limitePagina = ref(20);
+const totalPaginas = ref(0);
+const totalRegistros = ref(0);
+
+const totalPagesArray = computed(() => {
+  const paginas = [];
+  for (let i = 1; i <= totalPaginas.value; i++) {
+    paginas.push(i);
+  }
+  return paginas;
+});
+
+let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
+
 const loadProductos = async () => {
-  const response = await $api<ApiResponse<Producto[]>>("/productos");
-  return response.data;
+  const params: Record<string, string | number | boolean> = {
+    q: busqueda.value,
+    page: paginaActual.value,
+    limit: limitePagina.value,
+  };
+
+  if (filtroCategoria.value !== "TODAS") {
+    params.categoriaId = filtroCategoria.value;
+  }
+
+  const response = await $api<PaginatedResponse<Producto>>("/productos", {
+    query: params,
+  });
+
+  totalRegistros.value = response.data.total;
+  totalPaginas.value = response.data.totalPages;
+  paginaActual.value = response.data.page;
+  limitePagina.value = response.data.limit;
+
+  return response.data.data;
 };
 
 const loadCategorias = async () => {
@@ -232,9 +271,23 @@ const stockBajo = computed(
 
 const filtroCategoria = ref<string>("TODAS");
 
-const productosFiltrados = computed(() => {
-  if (filtroCategoria.value === "TODAS") return productos.value;
-  return productos.value.filter((p) => p.categoriaId === filtroCategoria.value);
+// Se recarga la lista al cambiar búsqueda, página, límite o categoría.
+watch(
+  [busqueda, paginaActual, limitePagina, filtroCategoria],
+  () => {
+    paginaActual.value = 1;
+    refreshProductos();
+  },
+  { deep: false },
+);
+
+// Debounce para la búsqueda: no recargar en cada tecla.
+watch(busqueda, () => {
+  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    paginaActual.value = 1;
+    refreshProductos();
+  }, 300);
 });
 
 const categoriaNombre = (categoriaId: string) => {
@@ -305,8 +358,15 @@ const categoriaNombre = (categoriaId: string) => {
       <div
         class="flex items-center rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200"
       >
+        <div class="flex-1 max-w-sm">
+          <input
+            v-model="busqueda"
+            type="text"
+            placeholder="Buscar por nombre, código o código de barras..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+          />
+        </div>
         <button
-          
           class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
           @click="openNew"
         >
@@ -358,7 +418,7 @@ const categoriaNombre = (categoriaId: string) => {
             {{
               productosPending
                 ? "Cargando productos..."
-                : `${productosFiltrados.length} registros`
+                : `${productos.length} registros`
             }}
           </div>
         </div>
@@ -379,14 +439,14 @@ const categoriaNombre = (categoriaId: string) => {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!productosPending && productosFiltrados.length === 0">
+              <tr v-if="!productosPending && productos.length === 0">
                 <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">
                   No hay productos registrados todavía.
                 </td>
               </tr>
 
               <tr
-                v-for="producto in productosFiltrados"
+                v-for="producto in productos"
                 :key="producto.id"
                 class="align-top"
               >
@@ -658,5 +718,64 @@ const categoriaNombre = (categoriaId: string) => {
         </div>
       </div>
     </teleport>
+
+    <!-- Paginación -->
+    <div
+      v-if="totalRegistros > 0"
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-200"
+    >
+      <div class="text-sm text-slate-600">
+        Mostrando
+        <span class="font-semibold text-slate-900">
+          {{
+            (paginaActual.value - 1) * limitePagina.value + 1
+          }}
+        </span>
+        a
+        <span class="font-semibold text-slate-900">
+          {{
+            Math.min(
+              paginaActual.value * limitePagina.value,
+              totalRegistros.value
+            )
+          }}
+        </span>
+        de
+        <span class="font-semibold text-slate-900">{{ totalRegistros.value }}</span>
+        registros
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button
+          :disabled="paginaActual.value === 1"
+          @click="paginaActual.value--"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Anterior
+        </button>
+
+        <button
+          v-for="p in totalPagesArray"
+          :key="p"
+          @click="paginaActual.value = p"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition',
+            paginaActual.value === p
+              ? 'bg-green-600 text-white'
+              : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
+          ]"
+        >
+          {{ p }}
+        </button>
+
+        <button
+          :disabled="paginaActual.value === totalPaginas.value"
+          @click="paginaActual.value++"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
   </section>
 </template>

@@ -1,3 +1,4 @@
+import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../config/database.js";
 
 interface CrearProductoDTO {
@@ -11,6 +12,14 @@ interface CrearProductoDTO {
   precioVenta: number;
   stockMinimo?: number;
   stockMaximo?: number;
+}
+
+export interface ProductoPaginatedResult {
+  data: Awaited<ReturnType<typeof prisma.producto.findMany>>;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export class ProductoService {
@@ -80,19 +89,66 @@ export class ProductoService {
   }
 
   // ========================================================
-  // OBTENER TODOS
+  // OBTENER TODOS (con paginación y búsqueda)
   // ========================================================
 
-  async obtenerTodos() {
-    return prisma.producto.findMany({
-      include: {
-        categoria: true,
-      },
+  async obtenerTodos(
+    filtros: {
+      q?: string;
+      categoriaId?: string;
+      estado?: "ACTIVO" | "INACTIVO";
+      page?: number;
+      limit?: number;
+      sortBy?: string;
+      sortDir?: "asc" | "desc";
+    } = {},
+  ): Promise<ProductoPaginatedResult> {
+    const {
+      q,
+      categoriaId,
+      estado,
+      page = 1,
+      limit = 20,
+      sortBy = "nombre",
+      sortDir = "asc",
+    } = filtros;
 
-      orderBy: {
-        nombre: "asc",
-      },
-    });
+    const where: Record<string, unknown> = {};
+
+    if (q) {
+      where.OR = [
+        { nombre: { contains: q, mode: "insensitive" } },
+        { codigo: { contains: q, mode: "insensitive" } },
+        { codigoBarras: { contains: q, mode: "insensitive" } },
+      ];
+    }
+
+    if (categoriaId) {
+      where.categoriaId = categoriaId;
+    }
+
+    if (estado) {
+      where.estado = estado;
+    }
+
+    const [data, total] = await prisma.$transaction([
+      prisma.producto.findMany({
+        where,
+        include: {
+          categoria: true,
+        },
+        orderBy: {
+          [sortBy]: sortDir,
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.producto.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return { data, total, page, limit, totalPages };
   }
 
   // ========================================================

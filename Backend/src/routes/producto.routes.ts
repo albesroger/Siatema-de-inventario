@@ -4,7 +4,10 @@ import {
   crearProductoSchema,
   actualizarProductoSchema,
 } from "../schemas/producto.schema.js";
-import { validate, validarParamId } from "../middlewares/validate.js";
+import {
+  buscarProductosSchema,
+} from "../schemas/paginacion.schema.js";
+import { validate, validarParamId, validateQuery } from "../middlewares/validate.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { authorize } from "../middlewares/role.middleware.js";
 
@@ -20,7 +23,12 @@ router.post(
   controller.crear.bind(controller),
 );
 
-router.get("/", authenticate, controller.obtenerTodos.bind(controller));
+router.get(
+  "/",
+  authenticate,
+  validateQuery(buscarProductosSchema),
+  controller.obtenerTodos.bind(controller),
+);
 
 router.get("/:id", authenticate, controller.obtenerPorId.bind(controller));
 

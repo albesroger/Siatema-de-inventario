@@ -41,7 +41,7 @@ export class ProductoController {
   }
 
   // ========================================================
-  // LISTAR PRODUCTOS
+  // LISTAR PRODUCTOS (con paginación y búsqueda)
   // ========================================================
 
   async obtenerTodos(req: AuthRequest, res: Response) {
@@ -53,11 +53,35 @@ export class ProductoController {
         });
       }
 
-      const productos = await productoService.obtenerTodos();
+      const {
+        q,
+        categoriaId,
+        estado,
+        page,
+        limit,
+        sortBy,
+        sortDir,
+      } = (req as any).validatedQuery as Record<string, string | undefined>;
+
+      const resultado = await productoService.obtenerTodos({
+        q,
+        categoriaId,
+        estado: estado === "ACTIVO" || estado === "INACTIVO" ? estado : undefined,
+        page: page ? Number(page) : undefined,
+        limit: limit ? Number(limit) : undefined,
+        sortBy: sortBy as string | undefined,
+        sortDir: (sortDir === "asc" || sortDir === "desc"
+          ? sortDir
+          : undefined) as "asc" | "desc" | undefined,
+      });
 
       return res.status(200).json({
         success: true,
-        data: serializeBigInt(productos),
+        data: serializeBigInt(resultado.data),
+        total: resultado.total,
+        page: resultado.page,
+        limit: resultado.limit,
+        totalPages: resultado.totalPages,
       });
     } catch (error) {
       console.error("Error al obtener productos:", error);

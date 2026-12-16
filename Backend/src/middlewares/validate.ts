@@ -41,3 +41,28 @@ export const validarParamId = (param = "id") => {
     next();
   };
 };
+
+/**
+ * Valida los query params con un schema de Zod y los almacena en
+ * `req.validatedQuery` (Express 5 no permite reasignar `req.query`).
+ */
+export const validateQuery = (schema: ZodSchema) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.query);
+
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Parámetros de consulta inválidos",
+        errors: result.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    }
+
+    (req as any).validatedQuery = result.data;
+
+    next();
+  };
+};

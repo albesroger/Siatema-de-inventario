@@ -3,7 +3,13 @@ definePageMeta({
   middleware: "auth",
 });
 
-import type { ApiResponse, Entrada, Producto, Proveedor } from "~/types/producto";
+import type {
+  ApiResponse,
+  Entrada,
+  PaginatedResponse,
+  Producto,
+  Proveedor,
+} from "~/types/producto";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -24,11 +30,44 @@ const selectedEntrada = ref<Entrada | null>(null);
 
 const filtroEstado = ref<"TODAS" | "COMPLETADA" | "ANULADA">("TODAS");
 
+// ========================================================
+// BÚSQUEDA Y PAGINACIÓN
+// ========================================================
+
+const busqueda = ref("");
+const paginaActual = ref(1);
+const limitePagina = ref(20);
+const totalPaginas = ref(0);
+const totalRegistros = ref(0);
+
+const totalPagesArray = computed(() => {
+  const paginas: number[] = [];
+  for (let i = 1; i <= totalPaginas.value; i++) {
+    paginas.push(i);
+  }
+  return paginas;
+});
+
+let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
+
 const loadEntradas = async () => {
   entradasPending.value = true;
   try {
-    const response = await $api<ApiResponse<Entrada[]>>("/entradas");
-    entradas.value = response.data;
+    const params: Record<string, string | number | boolean> = {
+      q: busqueda.value,
+      page: paginaActual.value,
+      limit: limitePagina.value,
+    };
+
+    const response = await $api<PaginatedResponse<Entrada>>("/entradas", {
+      query: params,
+    });
+
+    entradas.value = response.data.data;
+    totalRegistros.value = response.data.total;
+    totalPaginas.value = response.data.totalPages;
+    paginaActual.value = response.data.page;
+    limitePagina.value = response.data.limit;
   } catch (error: any) {
     console.error("Error al cargar entradas:", error);
   } finally {
@@ -40,7 +79,26 @@ onMounted(() => {
   loadEntradas();
 });
 
-const entradasFiltradas = computed(() => {
+// Recarga al cambiar búsqueda o página.
+watch(
+  [busqueda, paginaActual, limitePagina],
+  () => {
+    paginaActual.value = 1;
+    loadEntradas();
+  },
+  { deep: false },
+);
+
+// Debounce para la búsqueda.
+watch(busqueda, () => {
+  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    paginaActual.value = 1;
+    loadEntradas();
+  }, 300);
+});
+
+const entradasVistas = computed(() => {
   if (filtroEstado.value === "TODAS") return entradas.value;
   return entradas.value.filter((e) => e.estado === filtroEstado.value);
 });
@@ -96,7 +154,7 @@ const motivoLabels: Record<string, string> = {
   OTRO: "Otro",
 };
 
-const totalEntradas = computed(() => entradas.value.length);
+const totalEntradas = computed(() => totalRegistros.value);
 const entradasCompletadas = computed(
   () => entradas.value.filter((e) => e.estado === "COMPLETADA").length
 );
@@ -344,6 +402,14 @@ const submitEntrada = async () => {
       <div
         class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
       >
+        <div class="flex-1 max-w-sm">
+          <input
+            v-model="busqueda"
+            type="text"
+            placeholder="Buscar proveedor, documento o producto..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+          />
+        </div>
         <button
           class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
           @click="openNewEntrada"
@@ -390,7 +456,7 @@ const submitEntrada = async () => {
             {{
               entradasPending
                 ? "Cargando entradas..."
-                : `${entradasFiltradas.length} registros`
+                : `${entradas.length} registros`
             }}
           </div>
         </div>
@@ -412,14 +478,14 @@ const submitEntrada = async () => {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!entradasPending && entradasFiltradas.length === 0">
+              <tr v-if="!entradasPending && entradas.length === 0">
                 <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
                   No hay entradas registradas todavía.
                 </td>
               </tr>
 
               <tr
-                v-for="entrada in entradasFiltradas"
+                v-for="entrada in entradas"
                 :key="entrada.id"
                 class="align-center"
               >
@@ -880,5 +946,64 @@ const submitEntrada = async () => {
         </div>
       </div>
     </teleport>
+
+    <!-- Paginación -->
+    <div
+      v-if="totalRegistros > 0"
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-200"
+    >
+      <div class="text-sm text-slate-600">
+        Mostrando
+        <span class="font-semibold text-slate-900">
+          {{
+            (paginaActual.value - 1) * limitePagina.value + 1
+          }}
+        </span>
+        a
+        <span class="font-semibold text-slate-900">
+          {{
+            Math.min(
+              paginaActual.value * limitePagina.value,
+              totalRegistros.value
+            )
+          }}
+        </span>
+        de
+        <span class="font-semibold text-slate-900">{{ totalRegistros.value }}</span>
+        registros
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button
+          :disabled="paginaActual.value === 1"
+          @click="paginaActual.value--"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Anterior
+        </button>
+
+        <button
+          v-for="p in totalPagesArray"
+          :key="p"
+          @click="paginaActual.value = p"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition',
+            paginaActual.value === p
+              ? 'bg-green-600 text-white'
+              : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
+          ]"
+        >
+          {{ p }}
+        </button>
+
+        <button
+          :disabled="paginaActual.value === totalPaginas.value"
+          @click="paginaActual.value++"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
   </section>
 </template>

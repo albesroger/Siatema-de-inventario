@@ -3,6 +3,7 @@ import { Response } from "express";
 
 import { AuthRequest } from "../middlewares/auth.middleware.js";
 import { EntradaService } from "../services/entrada.service.js";
+import { serializeBigInt } from "../utils/bigint.js";
 
 const entradaService = new EntradaService();
 
@@ -23,11 +24,7 @@ export class EntradaController {
 
       return res.status(201).json({
         success: true,
-        data: JSON.parse(
-          JSON.stringify(entrada, (_key, value) =>
-            typeof value === "bigint" ? value.toString() : value,
-          ),
-        ),
+        data: serializeBigInt(entrada),
       });
     } catch (error) {
       return res.status(400).json({
@@ -47,15 +44,35 @@ export class EntradaController {
         });
       }
 
-      const entradas = await entradaService.listar();
+      const {
+        q,
+        fechaInicio,
+        fechaFin,
+        page,
+        limit,
+        sortBy,
+        sortDir,
+      } = (req as any).validatedQuery as Record<string, string | undefined>;
+
+      const resultado = await entradaService.listar({
+        q,
+        fechaInicio,
+        fechaFin,
+        page: page ? Number(page) : undefined,
+        limit: limit ? Number(limit) : undefined,
+        sortBy: sortBy as string | undefined,
+        sortDir: (sortDir === "asc" || sortDir === "desc"
+          ? sortDir
+          : undefined) as "asc" | "desc" | undefined,
+      });
 
       return res.json({
         success: true,
-        data: JSON.parse(
-          JSON.stringify(entradas, (_key, value) =>
-            typeof value === "bigint" ? value.toString() : value,
-          ),
-        ),
+        data: serializeBigInt(resultado.data),
+        total: resultado.total,
+        page: resultado.page,
+        limit: resultado.limit,
+        totalPages: resultado.totalPages,
       });
     } catch (error) {
       return res.status(400).json({
@@ -88,11 +105,7 @@ export class EntradaController {
 
       return res.json({
         success: true,
-        data: JSON.parse(
-          JSON.stringify(entrada, (_key, value) =>
-            typeof value === "bigint" ? value.toString() : value,
-          ),
-        ),
+        data: serializeBigInt(entrada),
       });
     } catch (error) {
       return res.status(404).json({
@@ -137,11 +150,7 @@ export class EntradaController {
 
       return res.status(200).json({
         success: true,
-        data: JSON.parse(
-          JSON.stringify(entrada, (_key, value) =>
-            typeof value === "bigint" ? value.toString() : value,
-          ),
-        ),
+        data: serializeBigInt(entrada),
       });
     } catch (error) {
       return res.status(400).json({

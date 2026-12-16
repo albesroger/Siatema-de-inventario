@@ -3,6 +3,7 @@ import { Response } from "express";
 
 import { AuthRequest } from "../middlewares/auth.middleware.js";
 import { MovimientoService } from "../services/movimiento.service.js";
+import { serializeBigInt } from "../utils/bigint.js";
 
 const movimientoService = new MovimientoService();
 
@@ -16,15 +17,37 @@ export class MovimientoController {
         });
       }
 
-      const movimientos = await movimientoService.listar();
+      const {
+        q,
+        tipo,
+        fechaInicio,
+        fechaFin,
+        page,
+        limit,
+        sortBy,
+        sortDir,
+      } = (req as any).validatedQuery as Record<string, string | undefined>;
+
+      const resultado = await movimientoService.listar({
+        q,
+        tipo,
+        fechaInicio,
+        fechaFin,
+        page: page ? Number(page) : undefined,
+        limit: limit ? Number(limit) : undefined,
+        sortBy: sortBy as string | undefined,
+        sortDir: (sortDir === "asc" || sortDir === "desc"
+          ? sortDir
+          : undefined) as "asc" | "desc" | undefined,
+      });
 
       return res.status(200).json({
         success: true,
-        data: JSON.parse(
-          JSON.stringify(movimientos, (_key, value) =>
-            typeof value === "bigint" ? value.toString() : value,
-          ),
-        ),
+        data: serializeBigInt(resultado.data),
+        total: resultado.total,
+        page: resultado.page,
+        limit: resultado.limit,
+        totalPages: resultado.totalPages,
       });
     } catch (error) {
       return res.status(400).json({

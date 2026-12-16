@@ -18,6 +18,14 @@ interface CrearEntradaDTO {
   detalles: DetalleEntradaDTO[];
 }
 
+export interface EntradaPaginatedResult {
+  data: Awaited<ReturnType<typeof prisma.entrada_inventario.findMany>>;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export class EntradaService {
   async crear(data: CrearEntradaDTO, usuarioId: string) {
     return transaccionSerializada(async (tx) => {
@@ -261,32 +269,101 @@ export class EntradaService {
     });
   }
 
-  async listar() {
-    return prisma.entrada_inventario.findMany({
-      orderBy: {
-        numero: "desc",
-      },
-      include: {
-        proveedor: {
-          select: {
-            id: true,
-            nombre: true,
-            telefono: true,
+  async listar(
+    filtros: {
+      q?: string;
+      fechaInicio?: string;
+      fechaFin?: string;
+      page?: number;
+      limit?: number;
+      sortBy?: string;
+      sortDir?: "asc" | "desc";
+    } = {},
+  ): Promise<EntradaPaginatedResult> {
+    const {
+      q,
+      fechaInicio,
+      fechaFin,
+      page = 1,
+      limit = 20,
+      sortBy = "numero",
+      sortDir = "desc",
+    } = filtros;
+
+    const where: Prisma.entrada_inventarioWhereInput = {};
+
+    if (q) {
+      where.OR = [
+        {
+          proveedor: {
+            nombre: { contains: q, mode: "insensitive" as any },
           },
-        },
-        detalles: {
-          include: {
+        } as any,
+        {
+          numeroDocumento: { contains: q, mode: "insensitive" as any },
+        } as any,
+        {
+          usuario: {
+            nombre: { contains: q, mode: "insensitive" as any },
+          },
+        } as any,
+        {
+          detalles: {
             producto: {
-              select: {
-                id: true,
-                codigo: true,
-                nombre: true,
+              nombre: { contains: q, mode: "insensitive" as any },
+            },
+          },
+        } as any,
+      ];
+    }
+
+    if (fechaInicio || fechaFin) {
+      where.createdAt = {};
+
+      if (fechaInicio) {
+        where.createdAt.gte = new Date(fechaInicio);
+      }
+
+      if (fechaFin) {
+        where.createdAt.lte = new Date(fechaFin);
+      }
+    }
+
+    const [data, total] = await prisma.$transaction([
+      prisma.entrada_inventario.findMany({
+        where,
+        orderBy: {
+          [sortBy]: sortDir,
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          proveedor: {
+            select: {
+              id: true,
+              nombre: true,
+              telefono: true,
+            },
+          },
+          detalles: {
+            include: {
+              producto: {
+                select: {
+                  id: true,
+                  codigo: true,
+                  nombre: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      }),
+      prisma.entrada_inventario.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return { data, total, page, limit, totalPages };
   }
 
   async obtenerPorId(id: string) {

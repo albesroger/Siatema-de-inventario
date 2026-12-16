@@ -25,6 +25,14 @@ interface CrearSalidaDTO {
   detalles: DetalleSalidaDTO[];
 }
 
+export interface SalidaPaginatedResult {
+  data: Awaited<ReturnType<typeof prisma.salida_inventario.findMany>>;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export class SalidaService {
   // ========================================================
   // CREAR SALIDA
@@ -247,42 +255,105 @@ export class SalidaService {
   // LISTAR
   // ========================================================
 
-  async listar() {
-    return prisma.salida_inventario.findMany({
-      orderBy: {
-        numero: "desc",
-      },
+  async listar(
+    filtros: {
+      q?: string;
+      fechaInicio?: string;
+      fechaFin?: string;
+      page?: number;
+      limit?: number;
+      sortBy?: string;
+      sortDir?: "asc" | "desc";
+    } = {},
+  ): Promise<SalidaPaginatedResult> {
+    const {
+      q,
+      fechaInicio,
+      fechaFin,
+      page = 1,
+      limit = 20,
+      sortBy = "numero",
+      sortDir = "desc",
+    } = filtros;
 
-      include: {
-        usuario: {
-          select: {
-            id: true,
-            nombre: true,
-            username: true,
+    const where: Prisma.salida_inventarioWhereInput = {};
+
+    if (q) {
+      where.OR = [
+        {
+          usuario: {
+            nombre: { contains: q, mode: "insensitive" as any },
           },
-        },
-
-        dispositivo: {
-          select: {
-            id: true,
-            nombre: true,
-            identificador: true,
+        } as any,
+        {
+          usuario: {
+            username: { contains: q, mode: "insensitive" as any },
           },
-        },
-
-        detalles: {
-          include: {
+        } as any,
+        {
+          detalles: {
             producto: {
-              select: {
-                id: true,
-                codigo: true,
-                nombre: true,
+              nombre: { contains: q, mode: "insensitive" as any },
+            },
+          },
+        } as any,
+      ];
+    }
+
+    if (fechaInicio || fechaFin) {
+      where.createdAt = {};
+
+      if (fechaInicio) {
+        where.createdAt.gte = new Date(fechaInicio);
+      }
+
+      if (fechaFin) {
+        where.createdAt.lte = new Date(fechaFin);
+      }
+    }
+
+    const [data, total] = await prisma.$transaction([
+      prisma.salida_inventario.findMany({
+        where,
+        orderBy: {
+          [sortBy]: sortDir,
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          usuario: {
+            select: {
+              id: true,
+              nombre: true,
+              username: true,
+            },
+          },
+          dispositivo: {
+            select: {
+              id: true,
+              nombre: true,
+              identificador: true,
+            },
+          },
+          detalles: {
+            include: {
+              producto: {
+                select: {
+                  id: true,
+                  codigo: true,
+                  nombre: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      }),
+      prisma.salida_inventario.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return { data, total, page, limit, totalPages };
   }
 
   // ========================================================

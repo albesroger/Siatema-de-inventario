@@ -1,35 +1,44 @@
 import { Router } from "express";
 
-import { SalidaController } from "../controllers/salida.controller.js";
+import {
+  crear,
+  listar,
+  obtenerPorId,
+  anular,
+} from "../controllers/salida.controller.js";
 import {
   crearSalidaSchema,
   anularSalidaSchema,
 } from "../schemas/salida.schema.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import { validate, validarParamId } from "../middlewares/validate.js";
+import { validate, validarParamId, validateQuery } from "../middlewares/validate.js";
+import { buscarOperacionesSchema } from "../schemas/paginacion.schema.js";
 
 const router = Router();
 
 router.param("id", validarParamId());
 
-const controller = new SalidaController();
-
 router.post(
   "/",
   authenticate,
   validate(crearSalidaSchema),
-  controller.crear.bind(controller),
+  crear,
 );
 
-router.get("/", authenticate, controller.listar.bind(controller));
+router.get(
+  "/",
+  authenticate,
+  validateQuery(buscarOperacionesSchema),
+  listar,
+);
 
-router.get("/:id", authenticate, controller.obtenerPorId.bind(controller));
+router.get("/:id", authenticate, obtenerPorId);
 
 router.post(
   "/:id/anular",
   authenticate,
   validate(anularSalidaSchema),
-  controller.anular.bind(controller),
+  anular,
 );
 
 export default router;

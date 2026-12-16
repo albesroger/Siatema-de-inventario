@@ -5,8 +5,9 @@ import {
   crearEntradaSchema,
   anularEntradaSchema,
 } from "../schemas/entrada.schema.js";
-import { validate, validarParamId } from "../middlewares/validate.js";
+import { validate, validarParamId, validateQuery } from "../middlewares/validate.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { buscarOperacionesSchema } from "../schemas/paginacion.schema.js";
 
 const router = Router();
 
@@ -21,7 +22,12 @@ router.post(
   controller.crear.bind(controller),
 );
 
-router.get("/", authenticate, controller.listar.bind(controller));
+router.get(
+  "/",
+  authenticate,
+  validateQuery(buscarOperacionesSchema),
+  controller.listar.bind(controller),
+);
 
 router.patch("/:id/anular", authenticate, validate(anularEntradaSchema), controller.anular.bind(controller));
 
