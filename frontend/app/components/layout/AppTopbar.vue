@@ -7,7 +7,7 @@ const emit = defineEmits<{
 
 <template>
   <header
-    class="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6"
+    class="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-1 backdrop-blur sm:px-6"
   >
     <div class="flex min-w-0 items-center gap-3">
       <button
