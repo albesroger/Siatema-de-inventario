@@ -13,8 +13,17 @@ import { authorize } from "../middlewares/role.middleware.js";
 
 const router = Router();
 
-router.param("id", validarParamId());
 const controller = new ProductoController();
+
+// Rutas estáticas primero para evitar que router.param("id") las
+// intercepte (por ejemplo /bajo-stock).
+router.get(
+  "/bajo-stock",
+  authenticate,
+  controller.obtenerBajoStock.bind(controller),
+);
+
+router.param("id", validarParamId());
 
 router.post(
   "/",
@@ -28,6 +37,12 @@ router.get(
   authenticate,
   validateQuery(buscarProductosSchema),
   controller.obtenerTodos.bind(controller),
+);
+
+router.get(
+  "/bajo-stock",
+  authenticate,
+  controller.obtenerBajoStock.bind(controller),
 );
 
 router.get("/:id", authenticate, controller.obtenerPorId.bind(controller));

@@ -22,6 +22,18 @@ export interface ProductoPaginatedResult {
   totalPages: number;
 }
 
+export interface ProductoBajoStock {
+  id: string;
+  codigo: string;
+  nombre: string;
+  categoriaNombre: string | null;
+  unidadMedida: string;
+  stockActual: number;
+  stockMinimo: number;
+  stockMaximo: number | null;
+  sugeridoCompra: number;
+}
+
 export class ProductoService {
   // ========================================================
   // CREAR PRODUCTO
@@ -149,6 +161,60 @@ export class ProductoService {
     const totalPages = Math.ceil(total / limit);
 
     return { data, total, page, limit, totalPages };
+  }
+
+  // ========================================================
+  // PRODUCTOS BAJO STOCK (para reposición)
+  // ========================================================
+
+  async obtenerBajoStock(): Promise<ProductoBajoStock[]> {
+    const productos = await prisma.producto.findMany({
+      where: {
+        estado: "ACTIVO",
+        stockActual: {
+          lte: prisma.producto.fields.stockMinimo,
+        },
+      },
+      include: {
+        categoria: {
+          select: {
+            nombre: true,
+          },
+        },
+      },
+      orderBy: {
+        nombre: "asc",
+      },
+    });
+
+    return productos.map((p) => {
+      const stockActual = Number(p.stockActual);
+      const stockMinimo = Number(p.stockMinimo);
+      const stockMaximo = p.stockMaximo ? Number(p.stockMaximo) : null;
+
+      // Decisión de reposición:
+      // - Si hay stock máximo definido y > 0: sugerir hasta llegar al máximo.
+      // - Si no hay máximo: sugerir hasta llegar al mínimo.
+      let sugeridoCompra = 0;
+
+      if (stockMaximo !== null && stockMaximo > 0) {
+        sugeridoCompra = Math.max(0, stockMaximo - stockActual);
+      } else if (stockMinimo > stockActual) {
+        sugeridoCompra = stockMinimo - stockActual;
+      }
+
+      return {
+        id: p.id,
+        codigo: p.codigo,
+        nombre: p.nombre,
+        categoriaNombre: p.categoria?.nombre ?? null,
+        unidadMedida: p.unidadMedida,
+        stockActual,
+        stockMinimo,
+        stockMaximo,
+        sugeridoCompra,
+      };
+    });
   }
 
   // ========================================================

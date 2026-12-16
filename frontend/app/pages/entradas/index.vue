@@ -13,6 +13,7 @@ import type {
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const route = useRoute();
 
 const money = computed(
   () =>
@@ -75,8 +76,22 @@ const loadEntradas = async () => {
   }
 };
 
-onMounted(() => {
+onMounted(async () => {
   loadEntradas();
+
+  // Si se vino desde la lista de productos con acción "Reponer",
+  // precargar el producto en el formulario de entrada.
+  const productoId = route.query.reponerProducto;
+  const productoNombre = route.query.reponerNombre;
+  const sugeridoCompra = Number(route.query.reponerSugerido || 0);
+
+  if (productoId && productoNombre) {
+    productoParaReponer.value = {
+      id: String(productoId),
+      nombre: String(productoNombre),
+      sugeridoCompra: sugeridoCompra > 0 ? sugeridoCompra : 1,
+    };
+  }
 });
 
 // Recarga al cambiar búsqueda o página.
@@ -188,6 +203,11 @@ const detallesEntrada = ref<
   }[]
 >([]);
 const formMessage = ref("");
+const productoParaReponer = ref<{
+  id: string;
+  nombre: string;
+  sugeridoCompra: number;
+} | null>(null);
 
 const loadDispositivosEntrada = async () => {
   const response = await $api<ApiResponse<{ id: string; nombre: string; estado: string }[]>>(
@@ -204,6 +224,18 @@ const loadProveedoresEntrada = async () => {
 const loadProductosEntrada = async () => {
   const response = await $api<ApiResponse<Producto[]>>("/productos");
   productosDisponibles.value = response.data.filter((p) => p.estado === "ACTIVO");
+
+  // Si hay un producto para reponer, seleccionarlo automáticamente.
+  if (productoParaReponer.value) {
+    const producto = productosDisponibles.value.find(
+      (p) => p.id === productoParaReponer.value?.id
+    );
+    if (producto) {
+      productoSeleccionadoId.value = producto.id;
+      cantidadEntrada.value = productoParaReponer.sugeridoCompra || 1;
+      // No abrir el modal aquí; se abrirá desde openNewEntrada.
+    }
+  }
 };
 
 // Escáner de código de barras (USB tipo teclado)
@@ -254,6 +286,14 @@ const openNewEntrada = async () => {
     loadProveedoresEntrada(),
     loadProductosEntrada(),
   ]);
+
+  // Si venimos de "Reponer", agregar el producto automáticamente.
+  if (productoParaReponer.value) {
+    await nextTick();
+    agregarProductoEntrada();
+    productoParaReponer.value = null;
+  }
+
   nextTick(() => scanEntradaRef.value?.focus());
 };
 

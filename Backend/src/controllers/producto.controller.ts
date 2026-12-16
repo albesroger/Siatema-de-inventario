@@ -95,6 +95,36 @@ export class ProductoController {
   }
 
   // ========================================================
+  // PRODUCTOS BAJO STOCK (para reposición)
+  // ========================================================
+
+  async obtenerBajoStock(req: AuthRequest, res: Response) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          message: "Usuario no autenticado",
+        });
+      }
+
+      const productos = await productoService.obtenerBajoStock();
+
+      return res.status(200).json({
+        success: true,
+        data: productos,
+      });
+    } catch (error) {
+      console.error("Error al obtener productos bajo stock:", error);
+
+      return res.status(500).json({
+        success: false,
+        message:
+          mensajeSeguro(error, "Error al obtener productos bajo stock"),
+      });
+    }
+  }
+
+  // ========================================================
   // OBTENER PRODUCTO POR ID
   // ========================================================
 

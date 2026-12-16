@@ -63,6 +63,18 @@ export interface PaginatedResponse<T> {
   totalPages: number;
 }
 
+export interface ProductoBajoStock {
+  id: string;
+  codigo: string;
+  nombre: string;
+  categoriaNombre: string | null;
+  unidadMedida: string;
+  stockActual: number;
+  stockMinimo: number;
+  stockMaximo: number | null;
+  sugeridoCompra: number;
+}
+
 export interface VentaDetalleProducto {
   id: string;
   productoId: string;

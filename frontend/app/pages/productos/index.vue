@@ -8,6 +8,7 @@ import type {
   CategoriaResumen,
   PaginatedResponse,
   Producto,
+  ProductoBajoStock,
   UnidadMedida,
 } from "~/types/producto";
 
@@ -64,6 +65,33 @@ const totalPagesArray = computed(() => {
 });
 
 let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
+
+// ========================================================
+// MODO BAJO STOCK (reposición)
+// ========================================================
+
+const modoBajoStock = ref(false);
+const productosBajoStock = ref<ProductoBajoStock[]>([]);
+let temporizadorBajoStock: ReturnType<typeof setTimeout> | null = null;
+
+const loadProductosBajoStock = async () => {
+  try {
+    const response = await $api<{ success: boolean; data: ProductoBajoStock[] }>(
+      "/productos/bajo-stock",
+    );
+    productosBajoStock.value = response.data.data;
+  } catch (error: any) {
+    console.error("Error al cargar productos bajo stock:", error);
+    productosBajoStock.value = [];
+  }
+};
+
+// Recarga bajo stock al cambiar el modo.
+watch(modoBajoStock, (activo) => {
+  if (activo) {
+    loadProductosBajoStock();
+  }
+});
 
 const loadProductos = async () => {
   const params: Record<string, string | number | boolean> = {
@@ -256,18 +284,23 @@ const eliminarProducto = async (producto: Producto) => {
   }
 };
 
-const totalProductos = computed(() => productos.value.length);
+const totalProductos = computed(() => productosVistas.value.length);
 
 const totalProductosInactivos = computed(
-  () => productos.value.filter((p) => p.estado === "INACTIVO").length
+  () => productosVistas.value.filter((p) => p.estado === "INACTIVO").length
 );
 
 const stockBajo = computed(
   () =>
-    productos.value.filter(
+    productosVistas.value.filter(
       (producto) => Number(producto.stockActual) <= Number(producto.stockMinimo)
     ).length
 );
+
+const productosVistas = computed(() => {
+  if (modoBajoStock.value) return productosBajoStock.value;
+  return productos.value;
+});
 
 const filtroCategoria = ref<string>("TODAS");
 
@@ -276,7 +309,11 @@ watch(
   [busqueda, paginaActual, limitePagina, filtroCategoria],
   () => {
     paginaActual.value = 1;
-    refreshProductos();
+    if (modoBajoStock.value) {
+      loadProductosBajoStock();
+    } else {
+      refreshProductos();
+    }
   },
   { deep: false },
 );
@@ -295,6 +332,17 @@ const categoriaNombre = (categoriaId: string) => {
     categorias.value.find((categoria) => categoria.id === categoriaId)?.nombre ||
     "Sin categoría"
   );
+};
+
+const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
+  navigateTo({
+    path: "/entradas",
+    query: {
+      reponerProducto: producto.id,
+      reponerNombre: producto.nombre,
+      reponerSugerido: String(producto.sugeridoCompra ?? 0),
+    },
+  });
 };
 </script>
 
@@ -407,9 +455,27 @@ const categoriaNombre = (categoriaId: string) => {
                     ? 'bg-green-600 text-white'
                     : 'bg-white text-slate-600 hover:bg-slate-50',
                 ]"
-                @click="filtroCategoria = categoria.id"
+                @click="
+                  filtroCategoria = categoria.id;
+                  modoBajoStock.value = false;
+                "
               >
                 {{ categoria.nombre }}
+              </button>
+              <button
+                type="button"
+                :class="[
+                  'px-3 py-1.5 text-sm font-medium transition',
+                  modoBajoStock
+                    ? 'bg-red-600 text-white'
+                    : 'bg-white text-slate-600 hover:bg-slate-50',
+                ]"
+                @click="
+                  modoBajoStock.value = !modoBajoStock.value;
+                  if (modoBajoStock.value) filtroCategoria.value = 'TODAS';
+                "
+              >
+                {{ modoBajoStock ? 'Ver todos' : 'Bajo stock' }}
               </button>
             </div>
           </div>
@@ -418,7 +484,7 @@ const categoriaNombre = (categoriaId: string) => {
             {{
               productosPending
                 ? "Cargando productos..."
-                : `${productos.length} registros`
+                : `${productosVistas.length} registros`
             }}
           </div>
         </div>
@@ -435,18 +501,19 @@ const categoriaNombre = (categoriaId: string) => {
                 <th class="px-4 py-3">Stock</th>
                 <th class="px-4 py-3">Precios</th>
                 <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3">Reponer</th>
                 <th class="px-4 py-3">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!productosPending && productos.length === 0">
-                <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">
+              <tr v-if="!productosPending && productosVistas.length === 0">
+                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
                   No hay productos registrados todavía.
                 </td>
               </tr>
 
               <tr
-                v-for="producto in productos"
+                v-for="producto in productosVistas"
                 :key="producto.id"
                 class="align-top"
               >
@@ -467,7 +534,17 @@ const categoriaNombre = (categoriaId: string) => {
 
                 <td class="px-4 py-2 text-sm text-slate-600">
                   <p class="text-slate-700 font-medium">
-                    Actual: {{ producto.stockActual }}
+                    Actual:
+                    <span
+                      :class="
+                        Number(producto.stockActual) <=
+                        Number(producto.stockMinimo)
+                          ? 'text-red-600 font-bold'
+                          : 'text-slate-700 font-medium'
+                      "
+                    >
+                      {{ producto.stockActual }}
+                    </span>
                   </p>
                   <p>Mín: {{ producto.stockMinimo }}</p>
                 </td>
@@ -487,6 +564,26 @@ const categoriaNombre = (categoriaId: string) => {
                     ]"
                   >
                     {{ producto.estado }}
+                  </span>
+                </td>
+
+                <td class="px-4 py-2">
+                  <button
+                    v-if="
+                      Number(producto.stockActual) <=
+                      Number(producto.stockMinimo)
+                    "
+                    type="button"
+                    class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700 transition hover:bg-orange-100"
+                    @click="abrirParaReponer(producto)"
+                  >
+                    Reponer
+                  </button>
+                  <span
+                    v-else
+                    class="text-xs text-slate-400"
+                  >
+                    —
                   </span>
                 </td>
 
