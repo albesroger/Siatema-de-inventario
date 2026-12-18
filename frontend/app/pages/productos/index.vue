@@ -55,9 +55,10 @@ const paginaActual = ref(1);
 const limitePagina = ref(20);
 const totalPaginas = ref(0);
 const totalRegistros = ref(0);
+const filtroCategoria = ref<string>("TODAS");
 
 const totalPagesArray = computed(() => {
-  const paginas = [];
+  const paginas: number[] = [];
   for (let i = 1; i <= totalPaginas.value; i++) {
     paginas.push(i);
   }
@@ -72,34 +73,38 @@ let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
 
 const modoBajoStock = ref(false);
 const productosBajoStock = ref<ProductoBajoStock[]>([]);
-let temporizadorBajoStock: ReturnType<typeof setTimeout> | null = null;
 
-const loadProductosBajoStock = async () => {
+const recargarProductosBajoStock = async () => {
   try {
     const response = await $api<{
       success: boolean;
       data: ProductoBajoStock[];
     }>("/productos/bajo-stock");
-    productosBajoStock.value = response.data.data;
+    productosBajoStock.value = response.data ?? [];
   } catch (error: any) {
     console.error("Error al cargar productos bajo stock:", error);
     productosBajoStock.value = [];
   }
 };
 
-// Recarga bajo stock al cambiar el modo.
-watch(modoBajoStock, (activo) => {
-  if (activo) {
-    loadProductosBajoStock();
-  }
-});
+// ========================================================
+// DATOS
+// ========================================================
+
+const productosData = ref<Producto[]>([]);
+const productosPending = ref(false);
+const categoriasData = ref<CategoriaResumen[]>([]);
+const categoriasPending = ref(false);
 
 const loadProductos = async () => {
-  const params: Record<string, string | number | boolean> = {
-    q: busqueda.value,
+  const params: Record<string, string | number> = {
     page: paginaActual.value,
     limit: limitePagina.value,
   };
+
+  if (busqueda.value) {
+    params.q = busqueda.value;
+  }
 
   if (filtroCategoria.value !== "TODAS") {
     params.categoriaId = filtroCategoria.value;
@@ -109,10 +114,10 @@ const loadProductos = async () => {
     query: params,
   });
 
-  totalRegistros.value = response.data.total;
-  totalPaginas.value = response.data.totalPages;
+  totalRegistros.value = response.total;
+  totalPaginas.value = response.totalPages;
 
-  return response.data.data;
+  return response.data;
 };
 
 const loadCategorias = async () => {
@@ -120,19 +125,62 @@ const loadCategorias = async () => {
   return response.data;
 };
 
-const {
-  data: productosData,
-  pending: productosPending,
-  refresh: refreshProductos,
-} = await useAsyncData("productos", loadProductos);
+const recargarProductos = async () => {
+  productosPending.value = true;
+  try {
+    productosData.value = (await loadProductos()) ?? [];
+  } catch (error: any) {
+    console.error("Error al cargar productos:", error);
+    productosData.value = [];
+  } finally {
+    productosPending.value = false;
+  }
+};
 
-const {
-  data: categoriasData,
-  pending: categoriasPending,
-  refresh: refreshCategorias,
-} = await useAsyncData("categorias", loadCategorias);
+const recargarCategorias = async () => {
+  categoriasPending.value = true;
+  try {
+    categoriasData.value = (await loadCategorias()) ?? [];
+  } catch (error: any) {
+    console.error("Error al cargar categorías:", error);
+    categoriasData.value = [];
+  } finally {
+    categoriasPending.value = false;
+  }
+};
 
-const productos = computed(() => productosData.value ?? []);
+onMounted(async () => {
+  await Promise.all([recargarCategorias(), recargarProductos()]);
+});
+
+// Recarga al cambiar página, límite o categoría (salvo en modo bajo stock).
+watch([paginaActual, limitePagina, filtroCategoria], () => {
+  if (modoBajoStock.value) return;
+  recargarProductos();
+});
+
+// Búsqueda con debounce: reinicia a la página 1 y recarga.
+watch(busqueda, () => {
+  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    if (paginaActual.value !== 1) {
+      paginaActual.value = 1; // el watch de paginación recarga
+    } else {
+      recargarProductos();
+    }
+  }, 300);
+});
+
+// Al entrar/salir del modo bajo stock se recarga la lista correspondiente.
+watch(modoBajoStock, (activo) => {
+  if (activo) {
+    recargarProductosBajoStock();
+  } else {
+    recargarProductos();
+  }
+});
+
+const productos = computed(() => productosData.value);
 const categorias = computed(() => categoriasData.value ?? []);
 
 const money = computed(
@@ -248,7 +296,14 @@ const submitProducto = async () => {
       });
     }
 
-    await refreshProductos();
+    // Limpiar filtros para que el producto recién creado/editado se muestre
+    // y forzar a recargar los datos.
+    busqueda.value = "";
+    filtroCategoria.value = "TODAS";
+    paginaActual.value = 1;
+    modoBajoStock.value = false;
+
+    await recargarProductos();
     closeModal();
   } catch (error: any) {
     formMessage.value =
@@ -272,7 +327,13 @@ const eliminarProducto = async (producto: Producto) => {
       closeModal();
     }
 
-    await refreshProductos();
+    // Forzar recarga limpiando filtros para que se muestren los datos actualizados.
+    busqueda.value = "";
+    filtroCategoria.value = "TODAS";
+    paginaActual.value = 1;
+    modoBajoStock.value = false;
+
+    await recargarProductos();
   } catch (error: any) {
     formMessage.value =
       error?.data?.message ||
@@ -280,6 +341,11 @@ const eliminarProducto = async (producto: Producto) => {
       "No se pudo eliminar el producto";
   }
 };
+
+const productosVistas = computed(() => {
+  if (modoBajoStock.value) return productosBajoStock.value;
+  return productos.value;
+});
 
 const totalProductos = computed(() => productosVistas.value.length);
 
@@ -294,34 +360,6 @@ const stockBajo = computed(
         Number(producto.stockActual) <= Number(producto.stockMinimo),
     ).length,
 );
-
-const productosVistas = computed(() => {
-  if (modoBajoStock.value) return productosBajoStock.value;
-  return productos.value;
-});
-
-const filtroCategoria = ref<string>("TODAS");
-
-// Se recarga la lista al cambiar búsqueda, página, límite o categoría.
-watch(
-  [busqueda, paginaActual, limitePagina, filtroCategoria],
-  () => {
-    if (modoBajoStock.value) {
-      loadProductosBajoStock();
-    } else {
-      refreshProductos();
-    }
-  },
-  { deep: false },
-);
-
-// Debounce para la búsqueda: no recargar en cada tecla.
-watch(busqueda, () => {
-  if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
-  temporizadorBusqueda = setTimeout(() => {
-    refreshProductos();
-  }, 300);
-});
 
 const categoriaNombre = (categoriaId: string) => {
   return (
@@ -467,7 +505,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 ]"
                 @click="
                   filtroCategoria = categoria.id;
-                  modoBajoStock.value = false;
+                  modoBajoStock = false;
                 "
               >
                 {{ categoria.nombre }}
@@ -481,8 +519,8 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                     : 'bg-white text-slate-600 hover:bg-slate-50',
                 ]"
                 @click="
-                  modoBajoStock.value = !modoBajoStock.value;
-                  if (modoBajoStock.value) filtroCategoria.value = 'TODAS';
+                  modoBajoStock = !modoBajoStock;
+                  if (modoBajoStock) filtroCategoria = 'TODAS';
                 "
               >
                 {{ modoBajoStock ? "Ver todos" : "Bajo stock" }}
@@ -850,28 +888,28 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
       <div class="text-sm text-slate-600">
         Mostrando
         <span class="font-semibold text-slate-900">
-          {{ (paginaActual.value - 1) * limitePagina.value + 1 }}
+          {{ (paginaActual - 1) * limitePagina + 1 }}
         </span>
         a
         <span class="font-semibold text-slate-900">
           {{
             Math.min(
-              paginaActual.value * limitePagina.value,
-              totalRegistros.value,
+              paginaActual * limitePagina,
+              totalRegistros,
             )
           }}
         </span>
         de
         <span class="font-semibold text-slate-900">{{
-          totalRegistros.value
+          totalRegistros
         }}</span>
         registros
       </div>
 
       <div class="flex items-center gap-1">
         <button
-          :disabled="paginaActual.value === 1"
-          @click="paginaActual.value--"
+          :disabled="paginaActual === 1"
+          @click="paginaActual--"
           class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Anterior
@@ -880,10 +918,10 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
         <button
           v-for="p in totalPagesArray"
           :key="p"
-          @click="paginaActual.value = p"
+          @click="paginaActual = p"
           :class="[
             'px-3 py-1.5 rounded-lg text-sm font-medium transition',
-            paginaActual.value === p
+            paginaActual === p
               ? 'bg-green-600 text-white'
               : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
           ]"
@@ -892,8 +930,8 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
         </button>
 
         <button
-          :disabled="paginaActual.value === totalPaginas.value"
-          @click="paginaActual.value++"
+          :disabled="paginaActual === totalPaginas"
+          @click="paginaActual++"
           class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Siguiente
