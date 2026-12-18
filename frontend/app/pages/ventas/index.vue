@@ -6,6 +6,7 @@ definePageMeta({
 import type {
   ApiResponse,
   MetodoPago,
+  PaginatedResponse,
   Producto,
   ProductoParaVenta,
   Venta,
@@ -162,18 +163,31 @@ const irAReporte = () => {
 const showNewVentaModal = ref(false);
 const productosDisponibles = ref<ProductoParaVenta[]>([]);
 const dispositivosDisponibles = ref<{ id: string; nombre: string }[]>([]);
-const carrito = ref<VentaDetalleProducto[]>([]);
+const carrito = ref<Omit<VentaDetalleProducto, "descuento">[]>([]);
 const productoSeleccionadoId = ref("");
 const cantidadProducto = ref(1);
-const descuentoGeneral = ref(0);
-const impuestoGeneral = ref(0);
 const metodoPago = ref<MetodoPago>("EFECTIVO");
 const dispositivoId = ref("");
 const formMessage = ref("");
 
 const loadProductosParaVenta = async () => {
-  const response = await $api<ApiResponse<Producto[]>>("/productos");
-  productosDisponibles.value = response.data
+  // Cargar todos los productos activos con stock recorriendo las páginas.
+  const productos: Producto[] = [];
+  const limit = 100;
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const response = await $api<PaginatedResponse<Producto>>("/productos", {
+      query: { page, limit, estado: "ACTIVO" },
+    });
+
+    productos.push(...(response.data ?? []));
+    totalPages = response.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+
+  productosDisponibles.value = productos
     .filter((p) => p.estado === "ACTIVO" && Number(p.stockActual) > 0)
     .map((p) => ({
       id: p.id,
@@ -186,9 +200,17 @@ const loadProductosParaVenta = async () => {
     }));
 };
 
+// Precio del producto seleccionado para mostrarlo automáticamente.
+const precioProductoSeleccionado = computed(() => {
+  const producto = productosDisponibles.value.find(
+    (p) => p.id === productoSeleccionadoId.value,
+  );
+  return producto ? Number(producto.precioVenta) : 0;
+});
+
 // Escáner de código de barras (USB tipo teclado)
 const scanInput = ref("");
-const scanFocus = ref(false);
+const scanMsg = ref("");
 const scanInputRef = ref<HTMLInputElement | null>(null);
 
 watch(scanInputRef, (el) => {
@@ -198,25 +220,21 @@ watch(scanInputRef, (el) => {
   }
 });
 
-const mantenerFocoScan = () => {
-  nextTick(() => {
-    scanInputRef.value?.focus();
-  });
-};
-
 const procesarScan = () => {
   const codigo = scanInput.value.trim();
+  scanMsg.value = "";
   if (!codigo) return;
 
   const producto = productosDisponibles.value.find(
     (p) =>
       (p.codigoBarras && p.codigoBarras === codigo) ||
-      p.codigo === codigo
+      p.codigo === codigo,
   );
 
   if (!producto) {
-    formMessage.value = `No se encontró ningún producto con el código: ${codigo}`;
+    scanMsg.value = `No se encontró ningún producto con el código: ${codigo}`;
     scanInput.value = "";
+    nextTick(() => scanInputRef.value?.focus());
     return;
   }
 
@@ -224,7 +242,7 @@ const procesarScan = () => {
   cantidadProducto.value = 1;
   agregarAlCarrito();
   scanInput.value = "";
-  scanFocus.value = true;
+  nextTick(() => scanInputRef.value?.focus());
 };
 
 const handleScanInput = () => {
@@ -235,9 +253,18 @@ const handleScanInput = () => {
 
 const loadDispositivos = async () => {
   const response = await $api<ApiResponse<{ id: string; nombre: string; estado: string }[]>>(
-    "/dispositivos"
+    "/dispositivos",
   );
-  dispositivosDisponibles.value = response.data.filter((d) => d.estado === "ACTIVO");
+  dispositivosDisponibles.value = response.data.filter(
+    (d) => d.estado === "ACTIVO",
+  );
+
+  // Por defecto usar la caja principal (o el primer dispositivo activo).
+  const cajaPrincipal = dispositivosDisponibles.value.find(
+    (d) => d.nombre.trim().toLowerCase() === "caja principal",
+  );
+  dispositivoId.value =
+    cajaPrincipal?.id ?? dispositivosDisponibles.value[0]?.id ?? "";
 };
 
 const openNewVenta = async () => {
@@ -250,12 +277,21 @@ const openNewVenta = async () => {
 
   formMessage.value = "";
   carrito.value = [];
-  descuentoGeneral.value = 0;
-  impuestoGeneral.value = 0;
   metodoPago.value = "EFECTIVO";
   dispositivoId.value = "";
+  scanInput.value = "";
+  scanMsg.value = "";
   showNewVentaModal.value = true;
-  await Promise.all([loadProductosParaVenta(), loadDispositivos()]);
+
+  try {
+    await Promise.all([loadProductosParaVenta(), loadDispositivos()]);
+  } catch (error: any) {
+    formMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudieron cargar los datos para la venta.";
+  }
+
   nextTick(() => scanInputRef.value?.focus());
 };
 
@@ -266,6 +302,7 @@ const closeNewVenta = () => {
 
 const agregarAlCarrito = () => {
   formMessage.value = "";
+  scanMsg.value = "";
 
   if (!productoSeleccionadoId.value) {
     formMessage.value = "Selecciona un producto.";
@@ -309,7 +346,6 @@ const agregarAlCarrito = () => {
       productoId: producto.id,
       cantidad,
       precioUnitario: Number(producto.precioVenta),
-      descuento: 0,
       subtotal: cantidad * Number(producto.precioVenta),
       producto: {
         id: producto.id,
@@ -351,15 +387,8 @@ const actualizarCantidad = (itemId: string, cantidad: number) => {
 };
 
 const subtotalCarrito = computed(() =>
-  carrito.value.reduce((sum, item) => sum + Number(item.subtotal), 0)
+  carrito.value.reduce((sum, item) => sum + Number(item.subtotal), 0),
 );
-
-const totalCarrito = computed(() => {
-  const subtotal = subtotalCarrito.value;
-  const descuento = Number(descuentoGeneral.value);
-  const impuesto = Number(impuestoGeneral.value);
-  return Math.max(0, subtotal - descuento + impuesto);
-});
 
 const submitVenta = async () => {
   formMessage.value = "";
@@ -376,13 +405,10 @@ const submitVenta = async () => {
 
   const payload = {
     dispositivoId: dispositivoId.value,
-    descuento: Number(descuentoGeneral.value),
-    impuesto: Number(impuestoGeneral.value),
     metodoPago: metodoPago.value,
     detalles: carrito.value.map((item) => ({
       productoId: item.productoId,
       cantidad: Number(item.cantidad),
-      descuento: Number(item.descuento),
     })),
   };
 
@@ -625,21 +651,23 @@ const submitVenta = async () => {
         <div class="absolute inset-0 bg-black/50" @click="closeNewVenta"></div>
 
         <div
-          class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-lg"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">Nueva venta</h3>
-            <button type="button" class="text-slate-500" @click="closeNewVenta">✕</button>
+            <h3 class="text-lg font-semibold text-green-700">Nueva venta</h3>
+            <button type="button" class="text-slate-500" @click="closeNewVenta">
+              ✕
+            </button>
           </div>
 
-          <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <div class="mt-3 grid gap-2 md:grid-cols-2">
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
+              <label class="mb-1 block text-sm font-medium text-slate-700"
                 >Dispositivo *</label
               >
               <select
                 v-model="dispositivoId"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">Selecciona un dispositivo</option>
                 <option
@@ -653,12 +681,12 @@ const submitVenta = async () => {
             </div>
 
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
+              <label class="mb-1 block text-sm font-medium text-slate-700"
                 >Método de pago *</label
               >
               <select
                 v-model="metodoPago"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="EFECTIVO">Efectivo</option>
                 <option value="TRANSFERENCIA">Transferencia</option>
@@ -668,61 +696,85 @@ const submitVenta = async () => {
             </div>
           </div>
 
-          <div class="mt-4 rounded-lg border border-slate-200 p-4">
-            <p class="text-sm font-semibold text-slate-700 mb-3">Agregar productos</p>
+          <div class="mt-3 rounded-lg border border-slate-200 p-2.5">
+            <p class="text-sm font-semibold text-slate-700 mb-2">
+              Agregar productos
+            </p>
 
-            <div class="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
-              <label class="mb-1 block text-xs font-medium text-slate-600"
-                >Escáner de código de barras</label
-              >
-              <input
-                ref="scanInputRef"
-                v-model="scanInput"
-                type="text"
-                :autofocus="true"
-                class="w-full rounded-xl border border-blue-300 px-3 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                placeholder="Escanea un código de barras y presiona Enter..."
-                @keydown.enter="procesarScan"
-                @input="handleScanInput"
-                @blur="setTimeout(() => (scanFocus = true), 100)"
-              />
-              <p class="mt-1 text-xs text-slate-500">
-                Escanea el código del producto para agregarlo automáticamente al carrito.
-              </p>
-            </div>
-
-            <div class="grid gap-3 md:grid-cols-3">
-              <div class="md:col-span-1">
-                <select
-                  v-model="productoSeleccionadoId"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            <div class="mb-2 grid gap-2 grid-cols-1 md:grid-cols-2 items-start">
+              <div class="rounded-lg border border-blue-200 bg-blue-50 p-2.5">
+                <label class="mb-1 block text-xs font-medium text-slate-600"
+                  >Escáner de código de barras</label
                 >
-                  <option value="">Selecciona un producto</option>
-                  <option
-                    v-for="producto in productosDisponibles"
-                    :key="producto.id"
-                    :value="producto.id"
-                  >
-                    {{ producto.nombre }} (Stock: {{ producto.stockActual }})
-                  </option>
-                </select>
-              </div>
-
-              <div>
                 <input
-                  v-model.number="cantidadProducto"
-                  type="number"
-                  min="1"
-                  step="0.001"
-                  placeholder="Cantidad"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  ref="scanInputRef"
+                  v-model="scanInput"
+                  type="text"
+                  :autofocus="true"
+                  class="w-full rounded-xl border border-blue-300 px-3 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                  placeholder="Escanea un código de barras y presiona Enter..."
+                  @keydown.enter="procesarScan"
+                  @input="handleScanInput"
                 />
+                <p v-if="scanMsg" class="mt-0.5 text-xs text-red-600">
+                  {{ scanMsg }}
+                </p>
+                <p v-else class="mt-0.5 text-xs text-slate-500">
+                  Escanea el código del producto para agregarlo automáticamente al carrito.
+                </p>
               </div>
 
-              <div>
+              <div class="space-y-2">
+                <div>
+                  <select
+                    v-model="productoSeleccionadoId"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  >
+                    <option value="">Selecciona un producto</option>
+                    <option
+                      v-for="producto in productosDisponibles"
+                      :key="producto.id"
+                      :value="producto.id"
+                    >
+                      {{ producto.nombre }}
+                      (Stock: {{ Number(producto.stockActual).toFixed(3) }})
+                    </option>
+                  </select>
+                  <p class="mt-0.5 text-xs font-medium text-slate-500">Producto</p>
+                </div>
+
+                <div class="grid gap-2 grid-cols-1 sm:grid-cols-2 items-start">
+                  <div>
+                    <input
+                      v-model.number="cantidadProducto"
+                      type="number"
+                      min="1"
+                      step="0.001"
+                      placeholder="Cantidad"
+                      class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">Cantidad</p>
+                  </div>
+
+                  <div>
+                    <input
+                      :value="
+                        precioProductoSeleccionado
+                          ? money.format(precioProductoSeleccionado)
+                          : ''
+                      "
+                      type="text"
+                      readonly
+                      placeholder="Precio"
+                      class="w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-slate-500 outline-none"
+                    />
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">Precio</p>
+                  </div>
+                </div>
+
                 <button
                   type="button"
-                  class="w-full rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+                  class="w-full rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white font-medium hover:bg-green-700"
                   @click="agregarAlCarrito"
                 >
                   Agregar
@@ -731,53 +783,58 @@ const submitVenta = async () => {
             </div>
           </div>
 
-          <div class="mt-4">
+          <div class="mt-3">
             <p class="text-sm font-semibold text-slate-700 mb-2">Carrito</p>
 
             <div class="overflow-x-auto rounded-lg border border-slate-200">
               <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                   <tr class="text-left text-sm font-semibold text-slate-700">
-                    <th class="px-4 py-3">Producto</th>
-                    <th class="px-4 py-3">Precio</th>
-                    <th class="px-4 py-3">Cantidad</th>
-                    <th class="px-4 py-3">Subtotal</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-3 py-2">Producto</th>
+                    <th class="px-3 py-2">Precio</th>
+                    <th class="px-3 py-2">Cantidad</th>
+                    <th class="px-3 py-2">Subtotal</th>
+                    <th class="px-3 py-2"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   <tr v-if="carrito.length === 0">
-                    <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">
+                    <td
+                      colspan="5"
+                      class="px-3 py-4 text-center text-sm text-slate-500"
+                    >
                       El carrito está vacío. Agrega productos.
                     </td>
                   </tr>
                   <tr v-for="item in carrito" :key="item.id">
-                    <td class="px-4 py-2 text-sm text-slate-800">{{ item.producto.nombre }}</td>
-                    <td class="px-4 py-2 text-sm text-slate-600">
+                    <td class="px-3 py-1.5 text-sm text-slate-800">
+                      {{ item.producto.nombre }}
+                    </td>
+                    <td class="px-3 py-1.5 text-sm text-slate-600">
                       {{ money.format(Number(item.precioUnitario)) }}
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600">
+                    <td class="px-3 py-1.5 text-sm text-slate-600">
                       <input
                         :value="item.cantidad"
                         type="number"
                         min="1"
                         step="0.001"
-                        class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-sm"
+                        class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-sm"
                         @change="
                           actualizarCantidad(
                             item.id,
-                            Number(($event.target as HTMLInputElement).value)
+                            Number(($event.target as HTMLInputElement).value),
                           )
                         "
                       />
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600 font-medium">
+                    <td class="px-3 py-1.5 text-sm text-slate-600 font-medium">
                       {{ money.format(Number(item.subtotal)) }}
                     </td>
-                    <td class="px-4 py-2 text-right">
+                    <td class="px-3 py-1.5 text-right">
                       <button
                         type="button"
-                        class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                        class="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
                         @click="eliminarDelCarrito(item.id)"
                       >
                         Quitar
@@ -789,63 +846,32 @@ const submitVenta = async () => {
             </div>
           </div>
 
-          <div class="mt-4 grid gap-4 md:grid-cols-2">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                  >Descuento</label
-                >
-                <input
-                  v-model.number="descuentoGeneral"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div>
-                <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                  >Impuesto</label
-                >
-                <input
-                  v-model.number="impuestoGeneral"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-            </div>
-
-            <div class="flex flex-col items-end justify-end gap-1">
-              <p class="text-sm text-slate-500">
-                Subtotal: {{ money.format(subtotalCarrito) }}
-              </p>
-              <p class="text-xl font-bold text-green-700">
-                Total: {{ money.format(totalCarrito) }}
+          <div class="mt-3 flex justify-end">
+            <div class="text-right">
+              <p class="text-lg font-bold text-green-700">
+                Total: {{ money.format(subtotalCarrito) }}
               </p>
             </div>
           </div>
 
           <div
             v-if="formMessage"
-            class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+            class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
           >
             {{ formMessage }}
           </div>
 
-          <div class="mt-5 flex justify-end gap-2">
+          <div class="mt-3 flex justify-end gap-2">
             <button
               type="button"
-              class="rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-100"
+              class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
               @click="closeNewVenta"
             >
               Cancelar
             </button>
             <button
               type="button"
-              class="rounded-xl bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white"
+              class="rounded-xl bg-green-600 hover:bg-green-700 px-3 py-1.5 text-sm font-semibold text-white"
               @click="submitVenta"
             >
               Registrar venta
@@ -919,7 +945,6 @@ const submitVenta = async () => {
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Cantidad</th>
                     <th class="px-4 py-3">Precio unitario</th>
-                    <th class="px-4 py-3">Descuento</th>
                     <th class="px-4 py-3">Subtotal</th>
                   </tr>
                 </thead>
@@ -935,9 +960,6 @@ const submitVenta = async () => {
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{ money.format(Number(detalle.precioUnitario)) }}
                     </td>
-                    <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ money.format(Number(detalle.descuento)) }}
-                    </td>
                     <td class="px-4 py-3 text-sm text-slate-600 font-medium">
                       {{ money.format(Number(detalle.subtotal)) }}
                     </td>
@@ -951,18 +973,6 @@ const submitVenta = async () => {
                 <p class="text-sm text-slate-500">Subtotal</p>
                 <p class="text-lg font-semibold text-slate-800">
                   {{ money.format(Number(selectedVenta.subtotal)) }}
-                </p>
-              </div>
-              <div class="text-right">
-                <p class="text-sm text-slate-500">Descuento</p>
-                <p class="text-lg font-semibold text-slate-800">
-                  {{ money.format(Number(selectedVenta.descuento)) }}
-                </p>
-              </div>
-              <div class="text-right">
-                <p class="text-sm text-slate-500">Impuesto</p>
-                <p class="text-lg font-semibold text-slate-800">
-                  {{ money.format(Number(selectedVenta.impuesto)) }}
                 </p>
               </div>
               <div class="text-right">
