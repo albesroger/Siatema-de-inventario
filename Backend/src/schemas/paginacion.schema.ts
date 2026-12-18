@@ -43,6 +43,8 @@ export const buscarMovimientosSchema = paginacionSchema.extend({
 export const buscarOperacionesSchema = paginacionSchema.extend({
   q: z.string().trim().optional(),
 
+  estado: z.enum(["COMPLETADA", "ANULADA"]).optional(),
+
   fechaInicio: z.string().datetime().optional(),
 
   fechaFin: z.string().datetime().optional(),

@@ -46,6 +46,7 @@ export class EntradaController {
 
       const {
         q,
+        estado,
         fechaInicio,
         fechaFin,
         page,
@@ -56,6 +57,7 @@ export class EntradaController {
 
       const resultado = await entradaService.listar({
         q,
+        estado,
         fechaInicio,
         fechaFin,
         page: page ? Number(page) : undefined,

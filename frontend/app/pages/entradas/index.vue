@@ -54,21 +54,29 @@ let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
 const loadEntradas = async () => {
   entradasPending.value = true;
   try {
-    const params: Record<string, string | number | boolean> = {
-      q: busqueda.value,
+    const params: Record<string, string | number> = {
       page: paginaActual.value,
       limit: limitePagina.value,
     };
+
+    if (busqueda.value) {
+      params.q = busqueda.value;
+    }
+
+    if (filtroEstado.value !== "TODAS") {
+      params.estado = filtroEstado.value;
+    }
 
     const response = await $api<PaginatedResponse<Entrada>>("/entradas", {
       query: params,
     });
 
-    entradas.value = response.data.data;
-    totalRegistros.value = response.data.total;
-    totalPaginas.value = response.data.totalPages;
+    entradas.value = response.data ?? [];
+    totalRegistros.value = response.total;
+    totalPaginas.value = response.totalPages;
   } catch (error: any) {
     console.error("Error al cargar entradas:", error);
+    entradas.value = [];
   } finally {
     entradasPending.value = false;
   }
@@ -92,26 +100,36 @@ onMounted(async () => {
   }
 });
 
-// Recarga al cambiar búsqueda o página.
-watch(
-  [busqueda, paginaActual, limitePagina],
-  () => {
-    loadEntradas();
-  },
-  { deep: false },
-);
+// Recarga al cambiar página o límite.
+watch([paginaActual, limitePagina], () => {
+  loadEntradas();
+});
 
-// Debounce para la búsqueda.
+// Al cambiar el filtro de estado se vuelve a la página 1 y se recarga.
+watch(filtroEstado, () => {
+  if (paginaActual.value !== 1) {
+    paginaActual.value = 1; // el watch de paginación recarga
+  } else {
+    loadEntradas();
+  }
+});
+
+// Debounce para la búsqueda: reinicia a la página 1 y recarga.
 watch(busqueda, () => {
   if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(() => {
-    loadEntradas();
+    if (paginaActual.value !== 1) {
+      paginaActual.value = 1; // el watch de paginación recarga
+    } else {
+      loadEntradas();
+    }
   }, 300);
 });
 
 const entradasVistas = computed(() => {
-  if (filtroEstado.value === "TODAS") return entradas.value;
-  return entradas.value.filter((e) => e.estado === filtroEstado.value);
+  const lista = entradas.value ?? [];
+  if (filtroEstado.value === "TODAS") return lista;
+  return lista.filter((e) => e.estado === filtroEstado.value);
 });
 
 const verDetalle = (entrada: Entrada) => {
@@ -132,9 +150,15 @@ const anularEntrada = async (entrada: Entrada) => {
   if (!confirmed) return;
 
   try {
-    // Obtener dispositivo activo del usuario
+    // Obtener el dispositivo activo (preferentemente la caja principal)
     const dispositivos = await $api<ApiResponse<any[]>>("/dispositivos");
-    const dispositivo = dispositivos.data.find((d) => d.estado === "ACTIVO");
+    const dispositivosActivos = dispositivos.data.filter(
+      (d) => d.estado === "ACTIVO",
+    );
+    const dispositivo =
+      dispositivosActivos.find(
+        (d) => d.nombre?.trim().toLowerCase() === "caja principal",
+      ) ?? dispositivosActivos[0];
 
     if (!dispositivo) {
       alert("No hay un dispositivo activo disponible para anular la entrada.");
@@ -167,10 +191,10 @@ const motivoLabels: Record<string, string> = {
 
 const totalEntradas = computed(() => totalRegistros.value);
 const entradasCompletadas = computed(
-  () => entradas.value.filter((e) => e.estado === "COMPLETADA").length
+  () => (entradas.value ?? []).filter((e) => e.estado === "COMPLETADA").length,
 );
 const entradasAnuladas = computed(
-  () => entradas.value.filter((e) => e.estado === "ANULADA").length
+  () => (entradas.value ?? []).filter((e) => e.estado === "ANULADA").length,
 );
 
 // ========================================================
@@ -183,8 +207,6 @@ const proveedoresDisponibles = ref<Proveedor[]>([]);
 const productosDisponibles = ref<Producto[]>([]);
 const selectedDispositivoId = ref("");
 const proveedorId = ref("");
-const numeroDocumento = ref("");
-const descuentoEntrada = ref(0);
 const observacionesEntrada = ref("");
 const productoSeleccionadoId = ref("");
 const cantidadEntrada = ref(1);
@@ -195,7 +217,6 @@ const detallesEntrada = ref<
     productoId: string;
     cantidad: number;
     costoUnitario: number;
-    descuento: number;
   }[]
 >([]);
 const formMessage = ref("");
@@ -206,10 +227,19 @@ const productoParaReponer = ref<{
 } | null>(null);
 
 const loadDispositivosEntrada = async () => {
-  const response = await $api<ApiResponse<{ id: string; nombre: string; estado: string }[]>>(
-    "/dispositivos"
+  const response = await $api<
+    ApiResponse<{ id: string; nombre: string; estado: string }[]>
+  >("/dispositivos");
+  dispositivosDisponibles.value = response.data.filter(
+    (d) => d.estado === "ACTIVO",
   );
-  dispositivosDisponibles.value = response.data.filter((d) => d.estado === "ACTIVO");
+
+  // Por defecto usar la caja principal (o el primer dispositivo activo).
+  const cajaPrincipal = dispositivosDisponibles.value.find(
+    (d) => d.nombre.trim().toLowerCase() === "caja principal",
+  );
+  selectedDispositivoId.value =
+    cajaPrincipal?.id ?? dispositivosDisponibles.value[0]?.id ?? "";
 };
 
 const loadProveedoresEntrada = async () => {
@@ -218,21 +248,49 @@ const loadProveedoresEntrada = async () => {
 };
 
 const loadProductosEntrada = async () => {
-  const response = await $api<ApiResponse<Producto[]>>("/productos");
-  productosDisponibles.value = response.data.filter((p) => p.estado === "ACTIVO");
+  // Cargar todos los productos activos recorriendo las páginas (máx. 100 por página).
+  const productos: Producto[] = [];
+  const limit = 100;
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const response = await $api<PaginatedResponse<Producto>>("/productos", {
+      query: { page, limit, estado: "ACTIVO" },
+    });
+
+    productos.push(...(response.data ?? []));
+    totalPages = response.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+
+  productosDisponibles.value = productos.filter((p) => p.estado === "ACTIVO");
 
   // Si hay un producto para reponer, seleccionarlo automáticamente.
   if (productoParaReponer.value) {
     const producto = productosDisponibles.value.find(
-      (p) => p.id === productoParaReponer.value?.id
+      (p) => p.id === productoParaReponer.value?.id,
     );
     if (producto) {
       productoSeleccionadoId.value = producto.id;
+      aplicarPrecioProducto(producto.id);
       cantidadEntrada.value = productoParaReponer.sugeridoCompra || 1;
       // No abrir el modal aquí; se abrirá desde openNewEntrada.
     }
   }
 };
+
+// Autocompleta el costo unitario con el precio de compra del producto.
+const aplicarPrecioProducto = (productoId: string) => {
+  const producto = productosDisponibles.value.find((p) => p.id === productoId);
+  if (producto) {
+    costoUnitarioEntrada.value = Number(producto.precioCompra) || 0;
+  }
+};
+
+watch(productoSeleccionadoId, (id) => {
+  if (id) aplicarPrecioProducto(id);
+});
 
 // Escáner de código de barras (USB tipo teclado)
 const scanEntradaRef = ref<HTMLInputElement | null>(null);
@@ -262,6 +320,7 @@ const procesarScanEntrada = () => {
   }
 
   productoSeleccionadoId.value = producto.id;
+  aplicarPrecioProducto(producto.id);
   cantidadEntrada.value = 1;
   agregarProductoEntrada();
   scanEntradaInput.value = "";
@@ -272,16 +331,22 @@ const openNewEntrada = async () => {
   formMessage.value = "";
   detallesEntrada.value = [];
   proveedorId.value = "";
-  numeroDocumento.value = "";
-  descuentoEntrada.value = 0;
   observacionesEntrada.value = "";
   selectedDispositivoId.value = "";
   showNewEntradaModal.value = true;
-  await Promise.all([
-    loadDispositivosEntrada(),
-    loadProveedoresEntrada(),
-    loadProductosEntrada(),
-  ]);
+
+  try {
+    await Promise.all([
+      loadDispositivosEntrada(),
+      loadProveedoresEntrada(),
+      loadProductosEntrada(),
+    ]);
+  } catch (error: any) {
+    formMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudieron cargar los datos para la entrada.";
+  }
 
   // Si venimos de "Reponer", agregar el producto automáticamente.
   if (productoParaReponer.value) {
@@ -330,7 +395,6 @@ const agregarProductoEntrada = () => {
     productoId: productoSeleccionadoId.value,
     cantidad,
     costoUnitario: costo,
-    descuento: 0,
   });
 
   productoSeleccionadoId.value = "";
@@ -348,15 +412,13 @@ const nombreProductoEntrada = (productoId: string) =>
 const subtotalDetalleEntrada = (detalle: {
   cantidad: number;
   costoUnitario: number;
-  descuento: number;
-}) => Math.max(0, detalle.cantidad * detalle.costoUnitario - detalle.descuento);
+}) => Math.max(0, detalle.cantidad * detalle.costoUnitario);
 
 const subtotalEntradas = computed(() =>
-  detallesEntrada.value.reduce((sum, detalle) => sum + subtotalDetalleEntrada(detalle), 0)
-);
-
-const totalEntradasCalculado = computed(() =>
-  Math.max(0, subtotalEntradas.value - Number(descuentoEntrada.value))
+  detallesEntrada.value.reduce(
+    (sum, detalle) => sum + subtotalDetalleEntrada(detalle),
+    0,
+  ),
 );
 
 const submitEntrada = async () => {
@@ -375,14 +437,11 @@ const submitEntrada = async () => {
   const payload = {
     proveedorId: proveedorId.value || undefined,
     dispositivoId: selectedDispositivoId.value,
-    numeroDocumento: numeroDocumento.value.trim() || undefined,
-    descuento: Number(descuentoEntrada.value),
     observaciones: observacionesEntrada.value.trim() || undefined,
     detalles: detallesEntrada.value.map((d) => ({
       productoId: d.productoId,
       cantidad: Number(d.cantidad),
       costoUnitario: Number(d.costoUnitario),
-      descuento: Number(d.descuento),
     })),
   };
 
@@ -448,7 +507,7 @@ const submitEntrada = async () => {
           <input
             v-model="busqueda"
             type="text"
-            placeholder="Buscar proveedor, documento o producto..."
+            placeholder="Buscar proveedor o producto..."
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
           />
         </div>
@@ -492,7 +551,7 @@ const submitEntrada = async () => {
             {{
               entradasPending
                 ? "Cargando entradas..."
-                : `${entradas.length} registros`
+                : `${totalRegistros} registros`
             }}
           </div>
         </div>
@@ -505,7 +564,6 @@ const submitEntrada = async () => {
               >
                 <th class="px-4 py-3">Número</th>
                 <th class="px-4 py-3">Proveedor</th>
-                <th class="px-4 py-3">Documento</th>
                 <th class="px-4 py-3">Total</th>
                 <th class="px-4 py-3">Productos</th>
                 <th class="px-4 py-3">Estado</th>
@@ -514,14 +572,14 @@ const submitEntrada = async () => {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!entradasPending && entradas.length === 0">
-                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
+              <tr v-if="!entradasPending && entradasVistas.length === 0">
+                <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">
                   No hay entradas registradas todavía.
                 </td>
               </tr>
 
               <tr
-                v-for="entrada in entradas"
+                v-for="entrada in entradasVistas"
                 :key="entrada.id"
                 class="align-center"
               >
@@ -533,10 +591,6 @@ const submitEntrada = async () => {
 
                 <td class="px-4 py-2 text-sm text-slate-600">
                   {{ entrada.proveedor?.nombre || "—" }}
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ entrada.numeroDocumento || "—" }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600 font-medium">
@@ -646,30 +700,6 @@ const submitEntrada = async () => {
               </select>
             </div>
 
-            <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                >Número de documento</label
-              >
-              <input
-                v-model="numeroDocumento"
-                type="text"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
-
-            <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                >Descuento general</label
-              >
-              <input
-                v-model.number="descuentoEntrada"
-                type="number"
-                min="0"
-                step="0.01"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
-
             <div class="md:col-span-2">
               <label class="mb-1.5 block text-sm font-medium text-slate-700"
                 >Observaciones</label
@@ -706,7 +736,7 @@ const submitEntrada = async () => {
               </p>
             </div>
 
-            <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
+            <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-start">
               <div>
                 <select
                   v-model="productoSeleccionadoId"
@@ -721,6 +751,7 @@ const submitEntrada = async () => {
                     {{ producto.nombre }}
                   </option>
                 </select>
+                <p class="mt-1 text-xs font-medium text-slate-500">Producto</p>
               </div>
 
               <div>
@@ -732,6 +763,7 @@ const submitEntrada = async () => {
                   placeholder="Cantidad"
                   class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
+                <p class="mt-1 text-xs font-medium text-slate-500">Cantidad</p>
               </div>
 
               <div>
@@ -743,9 +775,10 @@ const submitEntrada = async () => {
                   placeholder="Costo unitario"
                   class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
+                <p class="mt-1 text-xs font-medium text-slate-500">Costo unitario</p>
               </div>
 
-              <div>
+              <div class="self-start">
                 <button
                   type="button"
                   class="w-full rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
@@ -807,11 +840,8 @@ const submitEntrada = async () => {
 
           <div class="mt-4 flex justify-end">
             <div class="text-right">
-              <p class="text-sm text-slate-500">
-                Subtotal: {{ money.format(subtotalEntradas) }}
-              </p>
               <p class="text-xl font-bold text-green-700">
-                Total: {{ money.format(totalEntradasCalculado) }}
+                Total: {{ money.format(subtotalEntradas) }}
               </p>
             </div>
           </div>
@@ -872,10 +902,6 @@ const submitEntrada = async () => {
                 </p>
               </div>
               <div>
-                <p class="text-sm font-medium text-slate-500">Número de documento</p>
-                <p class="text-slate-800">{{ selectedEntrada.numeroDocumento || "—" }}</p>
-              </div>
-              <div>
                 <p class="text-sm font-medium text-slate-500">Usuario</p>
                 <p class="text-slate-800">{{ selectedEntrada.usuario?.nombre || "—" }}</p>
               </div>
@@ -918,7 +944,6 @@ const submitEntrada = async () => {
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Cantidad</th>
                     <th class="px-4 py-3">Costo unitario</th>
-                    <th class="px-4 py-3">Descuento</th>
                     <th class="px-4 py-3">Subtotal</th>
                   </tr>
                 </thead>
@@ -934,9 +959,6 @@ const submitEntrada = async () => {
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{ money.format(Number(detalle.costoUnitario)) }}
                     </td>
-                    <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ money.format(Number(detalle.descuento)) }}
-                    </td>
                     <td class="px-4 py-3 text-sm text-slate-600 font-medium">
                       {{ money.format(Number(detalle.subtotal)) }}
                     </td>
@@ -950,12 +972,6 @@ const submitEntrada = async () => {
                 <p class="text-sm text-slate-500">Subtotal</p>
                 <p class="text-lg font-semibold text-slate-800">
                   {{ money.format(Number(selectedEntrada.subtotal)) }}
-                </p>
-              </div>
-              <div class="text-right">
-                <p class="text-sm text-slate-500">Descuento</p>
-                <p class="text-lg font-semibold text-slate-800">
-                  {{ money.format(Number(selectedEntrada.descuento)) }}
                 </p>
               </div>
               <div class="text-right">

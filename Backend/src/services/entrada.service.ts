@@ -272,6 +272,7 @@ export class EntradaService {
   async listar(
     filtros: {
       q?: string;
+      estado?: string;
       fechaInicio?: string;
       fechaFin?: string;
       page?: number;
@@ -282,6 +283,7 @@ export class EntradaService {
   ): Promise<EntradaPaginatedResult> {
     const {
       q,
+      estado,
       fechaInicio,
       fechaFin,
       page = 1,
@@ -315,6 +317,10 @@ export class EntradaService {
           },
         } as any,
       ];
+    }
+
+    if (estado) {
+      where.estado = estado;
     }
 
     if (fechaInicio || fechaFin) {
