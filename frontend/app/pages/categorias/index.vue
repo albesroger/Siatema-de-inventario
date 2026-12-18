@@ -124,7 +124,7 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
       <p
-        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
+        class="text-sm uppercase tracking-[0.3em] text-white font-medium"
       >
         Categorías
       </p>

@@ -177,7 +177,7 @@ onMounted(cargar);
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
         Caja
       </p>
     </div>
@@ -267,25 +267,25 @@ onMounted(cargar);
            ===================================================== -->
       <template v-else-if="estadoCaja.estado === 'ABIERTA' && estadoCaja.cierre">
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <p class="text-sm text-slate-500">Fondo inicial</p>
             <p class="text-xl font-bold text-slate-900">
               {{ money.format(Number(estadoCaja.cierre.fondoInicial)) }}
             </p>
           </div>
-          <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <p class="text-sm text-slate-500">Ventas en efectivo</p>
-            <p class="text-xl font-bold text-green-700">
-              {{ money.format(Number(estadoCaja.cierre.totalEfectivo)) }}
+            <p class="text-xl font-bold text-slate-900">
+              {{ money.format(Number(estadoCaja.cierre.totalEfectivo)) }} 
             </p>
           </div>
-          <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <p class="text-sm text-slate-500">Otros métodos de pago</p>
             <p class="text-xl font-bold text-slate-900">
               {{ money.format(Number(estadoCaja.cierre.totalOtros)) }}
             </p>
           </div>
-          <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
             <p class="text-sm text-slate-500">Efectivo esperado</p>
             <p class="text-xl font-bold text-slate-900">
               {{ money.format(Number(estadoCaja.cierre.efectivoEsperado ?? 0)) }}
