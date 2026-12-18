@@ -35,21 +35,29 @@ let temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
 const loadSalidas = async () => {
   salidasPending.value = true;
   try {
-    const params: Record<string, string | number | boolean> = {
-      q: busqueda.value,
+    const params: Record<string, string | number> = {
       page: paginaActual.value,
       limit: limitePagina.value,
     };
+
+    if (busqueda.value) {
+      params.q = busqueda.value;
+    }
+
+    if (filtroEstado.value !== "TODAS") {
+      params.estado = filtroEstado.value;
+    }
 
     const response = await $api<PaginatedResponse<Salida>>("/salidas", {
       query: params,
     });
 
-    salidas.value = response.data.data;
-    totalRegistros.value = response.data.total;
-    totalPaginas.value = response.data.totalPages;
+    salidas.value = response.data ?? [];
+    totalRegistros.value = response.total;
+    totalPaginas.value = response.totalPages;
   } catch (error: any) {
     console.error("Error al cargar salidas:", error);
+    salidas.value = [];
   } finally {
     salidasPending.value = false;
   }
@@ -59,26 +67,36 @@ onMounted(() => {
   loadSalidas();
 });
 
-// Recarga al cambiar búsqueda o página.
-watch(
-  [busqueda, paginaActual, limitePagina],
-  () => {
-    loadSalidas();
-  },
-  { deep: false },
-);
+// Recarga al cambiar página o límite.
+watch([paginaActual, limitePagina], () => {
+  loadSalidas();
+});
 
-// Debounce para la búsqueda.
+// Al cambiar el filtro de estado se vuelve a la página 1 y se recarga.
+watch(filtroEstado, () => {
+  if (paginaActual.value !== 1) {
+    paginaActual.value = 1; // el watch de paginación recarga
+  } else {
+    loadSalidas();
+  }
+});
+
+// Debounce para la búsqueda: reinicia a la página 1 y recarga.
 watch(busqueda, () => {
   if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(() => {
-    loadSalidas();
+    if (paginaActual.value !== 1) {
+      paginaActual.value = 1; // el watch de paginación recarga
+    } else {
+      loadSalidas();
+    }
   }, 300);
 });
 
 const salidasVistas = computed(() => {
-  if (filtroEstado.value === "TODAS") return salidas.value;
-  return salidas.value.filter((s) => s.estado === filtroEstado.value);
+  const lista = salidas.value ?? [];
+  if (filtroEstado.value === "TODAS") return lista;
+  return lista.filter((s) => s.estado === filtroEstado.value);
 });
 
 const totalPagesArray = computed(() => {
@@ -107,9 +125,15 @@ const anularSalida = async (salida: Salida) => {
   if (!confirmed) return;
 
   try {
-    // Obtener dispositivo activo del usuario
+    // Obtener el dispositivo activo (preferentemente la caja principal)
     const dispositivos = await $api<ApiResponse<any[]>>("/dispositivos");
-    const dispositivo = dispositivos.data.find((d) => d.estado === "ACTIVO");
+    const dispositivosActivos = dispositivos.data.filter(
+      (d) => d.estado === "ACTIVO",
+    );
+    const dispositivo =
+      dispositivosActivos.find(
+        (d) => d.nombre?.trim().toLowerCase() === "caja principal",
+      ) ?? dispositivosActivos[0];
 
     if (!dispositivo) {
       alert("No hay un dispositivo activo disponible para anular la salida.");
@@ -142,10 +166,10 @@ const motivoLabels: Record<string, string> = {
 
 const totalSalidas = computed(() => totalRegistros.value);
 const salidasCompletadas = computed(
-  () => salidas.value.filter((s) => s.estado === "COMPLETADA").length,
+  () => (salidas.value ?? []).filter((s) => s.estado === "COMPLETADA").length,
 );
 const salidasAnuladas = computed(
-  () => salidas.value.filter((s) => s.estado === "ANULADA").length,
+  () => (salidas.value ?? []).filter((s) => s.estado === "ANULADA").length,
 );
 
 // ========================================================
@@ -157,7 +181,6 @@ const dispositivosDisponibles = ref<{ id: string; nombre: string }[]>([]);
 const productosDisponibles = ref<Producto[]>([]);
 const selectedDispositivoId = ref("");
 const motivoSalida = ref("");
-const observacionesSalida = ref("");
 const productoSeleccionadoId = ref("");
 const cantidadSalida = ref(1);
 const detallesSalida = ref<
@@ -165,7 +188,6 @@ const detallesSalida = ref<
     id: string;
     productoId: string;
     cantidad: number;
-    observaciones: string;
   }[]
 >([]);
 const formMessage = ref("");
@@ -178,23 +200,66 @@ const loadDispositivosSalida = async () => {
   dispositivosDisponibles.value = response.data.filter(
     (d) => d.estado === "ACTIVO",
   );
+
+  // Por defecto usar la caja principal (o el primer dispositivo activo).
+  const cajaPrincipal = dispositivosDisponibles.value.find(
+    (d) => d.nombre.trim().toLowerCase() === "caja principal",
+  );
+  selectedDispositivoId.value =
+    cajaPrincipal?.id ?? dispositivosDisponibles.value[0]?.id ?? "";
 };
 
 const loadProductosSalida = async () => {
-  const response = await $api<ApiResponse<Producto[]>>("/productos");
-  productosDisponibles.value = response.data.filter(
+  // Cargar todos los productos activos con stock recorriendo las páginas.
+  const productos: Producto[] = [];
+  const limit = 100;
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const response = await $api<PaginatedResponse<Producto>>("/productos", {
+      query: { page, limit, estado: "ACTIVO" },
+    });
+
+    productos.push(...(response.data ?? []));
+    totalPages = response.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+
+  productosDisponibles.value = productos.filter(
     (p) => p.estado === "ACTIVO" && Number(p.stockActual) > 0,
   );
 };
+
+// Escáner de código de barras (USB tipo teclado)
+const scanSalidaRef = ref<HTMLInputElement | null>(null);
+
+watch(scanSalidaRef, (el) => {
+  if (el) el.focus();
+});
+
+const scanSalidaInput = ref("");
+const scanSalidaMsg = ref("");
 
 const openNewSalida = async () => {
   formMessage.value = "";
   detallesSalida.value = [];
   motivoSalida.value = "";
-  observacionesSalida.value = "";
   selectedDispositivoId.value = "";
+  scanSalidaInput.value = "";
+  scanSalidaMsg.value = "";
   showNewSalidaModal.value = true;
-  await Promise.all([loadDispositivosSalida(), loadProductosSalida()]);
+
+  try {
+    await Promise.all([loadDispositivosSalida(), loadProductosSalida()]);
+  } catch (error: any) {
+    formMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudieron cargar los datos para la salida.";
+  }
+
+  nextTick(() => scanSalidaRef.value?.focus());
 };
 
 const closeNewSalida = () => {
@@ -246,12 +311,35 @@ const agregarProductoSalida = () => {
       id: crypto.randomUUID(),
       productoId: producto.id,
       cantidad,
-      observaciones: "",
     });
   }
 
   productoSeleccionadoId.value = "";
   cantidadSalida.value = 1;
+};
+
+const procesarScanSalida = () => {
+  const codigo = scanSalidaInput.value.trim();
+  scanSalidaMsg.value = "";
+  if (!codigo) return;
+
+  const producto = productosDisponibles.value.find(
+    (p) =>
+      (p.codigoBarras && p.codigoBarras === codigo) ||
+      p.codigo === codigo,
+  );
+
+  if (!producto) {
+    scanSalidaMsg.value = `No se encontró ningún producto disponible con el código: ${codigo}`;
+    scanSalidaInput.value = "";
+    return;
+  }
+
+  productoSeleccionadoId.value = producto.id;
+  cantidadSalida.value = 1;
+  agregarProductoSalida();
+  scanSalidaInput.value = "";
+  nextTick(() => scanSalidaRef.value?.focus());
 };
 
 const eliminarDetalleSalida = (id: string) => {
@@ -282,11 +370,9 @@ const submitSalida = async () => {
   const payload = {
     dispositivoId: selectedDispositivoId.value,
     motivo: motivoSalida.value,
-    observaciones: observacionesSalida.value.trim() || undefined,
     detalles: detallesSalida.value.map((d) => ({
       productoId: d.productoId,
       cantidad: Number(d.cantidad),
-      observaciones: d.observaciones.trim() || undefined,
     })),
   };
 
@@ -313,7 +399,7 @@ const submitSalida = async () => {
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
       <p
-        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
+        class="text-sm uppercase tracking-[0.3em] text-white font-medium"
       >
         Salidas
       </p>
@@ -408,7 +494,7 @@ const submitSalida = async () => {
             {{
               salidasPending
                 ? "Cargando salidas..."
-                : `${salidas.length} registros`
+                : `${totalRegistros} registros`
             }}
           </div>
         </div>
@@ -419,7 +505,7 @@ const submitSalida = async () => {
               <tr
                 class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
               >
-                <th class="px-4 py-3">Número</th>
+                <th class="px-4 py-3">#</th>
                 <th class="px-4 py-3">Motivo</th>
                 <th class="px-4 py-3">Productos</th>
                 <th class="px-4 py-3">Usuario</th>
@@ -429,7 +515,7 @@ const submitSalida = async () => {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!salidasPending && salidas.length === 0">
+              <tr v-if="!salidasPending && salidasVistas.length === 0">
                 <td
                   colspan="7"
                   class="px-4 py-10 text-center text-sm text-slate-500"
@@ -439,13 +525,13 @@ const submitSalida = async () => {
               </tr>
 
               <tr
-                v-for="salida in salidas"
+                v-for="salida in salidasVistas"
                 :key="salida.id"
                 class="align-center"
               >
                 <td class="px-4 py-2">
                   <p class="font-medium text-slate-800 text-sm">
-                    #{{ salida.numero.toString() }}
+                    {{ salida.numero.toString() }}
                   </p>
                 </td>
 
@@ -514,10 +600,10 @@ const submitSalida = async () => {
         <div class="absolute inset-0 bg-black/50" @click="closeNewSalida"></div>
 
         <div
-          class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-lg"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">Nueva salida</h3>
+            <h3 class="text-lg font-semibold text-green-700">Nueva salida</h3>
             <button
               type="button"
               class="text-slate-500"
@@ -527,14 +613,14 @@ const submitSalida = async () => {
             </button>
           </div>
 
-          <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <div class="mt-3 grid gap-2 md:grid-cols-2">
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
+              <label class="mb-1 block text-sm font-medium text-slate-700"
                 >Dispositivo *</label
               >
               <select
                 v-model="selectedDispositivoId"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">Selecciona un dispositivo</option>
                 <option
@@ -548,12 +634,12 @@ const submitSalida = async () => {
             </div>
 
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
+              <label class="mb-1 block text-sm font-medium text-slate-700"
                 >Motivo *</label
               >
               <select
                 v-model="motivoSalida"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">Selecciona un motivo</option>
                 <option
@@ -565,57 +651,69 @@ const submitSalida = async () => {
                 </option>
               </select>
             </div>
-
-            <div class="md:col-span-2">
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                >Observaciones</label
-              >
-              <textarea
-                v-model="observacionesSalida"
-                rows="2"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              ></textarea>
-            </div>
           </div>
 
-          <div class="mt-4 rounded-lg border border-slate-200 p-4">
-            <p class="text-sm font-semibold text-slate-700 mb-3">
+          <div class="mt-3 rounded-lg border border-slate-200 p-2.5">
+            <p class="text-sm font-semibold text-slate-700 mb-2">
               Agregar productos
             </p>
 
-            <div class="grid gap-3 md:grid-cols-3">
-              <div>
-                <select
-                  v-model="productoSeleccionadoId"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            <div class="mb-2 grid gap-2 grid-cols-1 md:grid-cols-2 items-start">
+              <div class="rounded-lg border border-blue-200 bg-blue-50 p-2.5">
+                <label class="mb-1 block text-xs font-medium text-slate-600"
+                  >Escáner de código de barras</label
                 >
-                  <option value="">Selecciona un producto</option>
-                  <option
-                    v-for="producto in productosDisponibles"
-                    :key="producto.id"
-                    :value="producto.id"
-                  >
-                    {{ producto.nombre }}
-                    (Stock: {{ Number(producto.stockActual).toFixed(3) }})
-                  </option>
-                </select>
-              </div>
-
-              <div>
                 <input
-                  v-model.number="cantidadSalida"
-                  type="number"
-                  min="1"
-                  step="0.001"
-                  placeholder="Cantidad"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  ref="scanSalidaRef"
+                  v-model="scanSalidaInput"
+                  type="text"
+                  :autofocus="true"
+                  class="w-full rounded-xl border border-blue-300 px-3 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                  placeholder="Escanea un código de barras y presiona Enter..."
+                  @keydown.enter="procesarScanSalida"
                 />
+                <p v-if="scanSalidaMsg" class="mt-0.5 text-xs text-red-600">
+                  {{ scanSalidaMsg }}
+                </p>
+                <p v-else class="mt-0.5 text-xs text-slate-500">
+                  Escanea el código del producto para agregarlo automáticamente al detalle.
+                </p>
               </div>
 
-              <div>
+              <div class="space-y-2">
+                <div>
+                  <select
+                    v-model="productoSeleccionadoId"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  >
+                    <option value="">Selecciona un producto</option>
+                    <option
+                      v-for="producto in productosDisponibles"
+                      :key="producto.id"
+                      :value="producto.id"
+                    >
+                      {{ producto.nombre }}
+                      (Stock: {{ Number(producto.stockActual).toFixed(3) }})
+                    </option>
+                  </select>
+                  <p class="mt-0.5 text-xs font-medium text-slate-500">Producto</p>
+                </div>
+
+                <div>
+                  <input
+                    v-model.number="cantidadSalida"
+                    type="number"
+                    min="1"
+                    step="0.001"
+                    placeholder="Cantidad"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                  <p class="mt-0.5 text-xs font-medium text-slate-500">Cantidad</p>
+                </div>
+
                 <button
                   type="button"
-                  class="w-full rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+                  class="w-full rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white font-medium hover:bg-green-700"
                   @click="agregarProductoSalida"
                 >
                   Agregar
@@ -624,42 +722,38 @@ const submitSalida = async () => {
             </div>
           </div>
 
-          <div class="mt-4">
+          <div class="mt-3">
             <p class="text-sm font-semibold text-slate-700 mb-2">Detalles</p>
 
             <div class="overflow-x-auto rounded-lg border border-slate-200">
               <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                   <tr class="text-left text-sm font-semibold text-slate-700">
-                    <th class="px-4 py-3">Producto</th>
-                    <th class="px-4 py-3">Cantidad</th>
-                    <th class="px-4 py-3">Observaciones</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-3 py-2">Producto</th>
+                    <th class="px-3 py-2">Cantidad</th>
+                    <th class="px-3 py-2"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   <tr v-if="detallesSalida.length === 0">
                     <td
-                      colspan="4"
-                      class="px-4 py-8 text-center text-sm text-slate-500"
+                      colspan="3"
+                      class="px-3 py-4 text-center text-sm text-slate-500"
                     >
                       No hay productos agregados todavía.
                     </td>
                   </tr>
                   <tr v-for="detalle in detallesSalida" :key="detalle.id">
-                    <td class="px-4 py-2 text-sm text-slate-800">
+                    <td class="px-3 py-1.5 text-sm text-slate-800">
                       {{ nombreProducto(detalle.productoId) }}
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600">
+                    <td class="px-3 py-1.5 text-sm text-slate-600">
                       {{ Number(detalle.cantidad).toFixed(3) }}
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600">
-                      {{ detalle.observaciones || "—" }}
-                    </td>
-                    <td class="px-4 py-2 text-right">
+                    <td class="px-3 py-1.5 text-right">
                       <button
                         type="button"
-                        class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                        class="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
                         @click="eliminarDetalleSalida(detalle.id)"
                       >
                         Quitar
@@ -673,22 +767,22 @@ const submitSalida = async () => {
 
           <div
             v-if="formMessage"
-            class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+            class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
           >
             {{ formMessage }}
           </div>
 
-          <div class="mt-5 flex justify-end gap-2">
+          <div class="mt-3 flex justify-end gap-2">
             <button
               type="button"
-              class="rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-100"
+              class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
               @click="closeNewSalida"
             >
               Cancelar
             </button>
             <button
               type="button"
-              class="rounded-xl bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white"
+              class="rounded-xl bg-green-600 hover:bg-green-700 px-3 py-1.5 text-sm font-semibold text-white"
               @click="submitSalida"
             >
               Registrar salida

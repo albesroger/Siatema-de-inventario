@@ -258,6 +258,7 @@ export class SalidaService {
   async listar(
     filtros: {
       q?: string;
+      estado?: string;
       fechaInicio?: string;
       fechaFin?: string;
       page?: number;
@@ -268,6 +269,7 @@ export class SalidaService {
   ): Promise<SalidaPaginatedResult> {
     const {
       q,
+      estado,
       fechaInicio,
       fechaFin,
       page = 1,
@@ -298,6 +300,10 @@ export class SalidaService {
           },
         } as any,
       ];
+    }
+
+    if (estado) {
+      where.estado = estado;
     }
 
     if (fechaInicio || fechaFin) {

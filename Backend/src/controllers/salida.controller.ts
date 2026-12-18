@@ -53,6 +53,7 @@ export const listar = async (req: AuthRequest, res: Response) => {
 
     const {
       q,
+      estado,
       fechaInicio,
       fechaFin,
       page,
@@ -63,6 +64,7 @@ export const listar = async (req: AuthRequest, res: Response) => {
 
     const resultado = await salidaService.listar({
       q,
+      estado,
       fechaInicio,
       fechaFin,
       page: page ? Number(page) : undefined,
