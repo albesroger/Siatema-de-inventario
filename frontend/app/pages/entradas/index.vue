@@ -207,7 +207,6 @@ const proveedoresDisponibles = ref<Proveedor[]>([]);
 const productosDisponibles = ref<Producto[]>([]);
 const selectedDispositivoId = ref("");
 const proveedorId = ref("");
-const observacionesEntrada = ref("");
 const productoSeleccionadoId = ref("");
 const cantidadEntrada = ref(1);
 const costoUnitarioEntrada = ref(0);
@@ -331,7 +330,6 @@ const openNewEntrada = async () => {
   formMessage.value = "";
   detallesEntrada.value = [];
   proveedorId.value = "";
-  observacionesEntrada.value = "";
   selectedDispositivoId.value = "";
   showNewEntradaModal.value = true;
 
@@ -437,7 +435,6 @@ const submitEntrada = async () => {
   const payload = {
     proveedorId: proveedorId.value || undefined,
     dispositivoId: selectedDispositivoId.value,
-    observaciones: observacionesEntrada.value.trim() || undefined,
     detalles: detallesEntrada.value.map((d) => ({
       productoId: d.productoId,
       cantidad: Number(d.cantidad),
@@ -654,21 +651,21 @@ const submitEntrada = async () => {
         <div class="absolute inset-0 bg-black/50" @click="closeNewEntrada"></div>
 
         <div
-          class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-lg"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">Nueva entrada</h3>
+            <h3 class="text-lg font-semibold text-green-700">Nueva entrada</h3>
             <button type="button" class="text-slate-500" @click="closeNewEntrada">✕</button>
           </div>
 
-          <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <div class="mt-3 grid gap-2 md:grid-cols-2">
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
+              <label class="mb-1 block text-sm font-medium text-slate-700"
                 >Dispositivo *</label
               >
               <select
                 v-model="selectedDispositivoId"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">Selecciona un dispositivo</option>
                 <option
@@ -682,12 +679,12 @@ const submitEntrada = async () => {
             </div>
 
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
+              <label class="mb-1 block text-sm font-medium text-slate-700"
                 >Proveedor</label
               >
               <select
                 v-model="proveedorId"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">Sin proveedor</option>
                 <option
@@ -699,89 +696,80 @@ const submitEntrada = async () => {
                 </option>
               </select>
             </div>
-
-            <div class="md:col-span-2">
-              <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                >Observaciones</label
-              >
-              <textarea
-                v-model="observacionesEntrada"
-                rows="2"
-                class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              ></textarea>
-            </div>
           </div>
 
-          <div class="mt-4 rounded-lg border border-slate-200 p-4">
-            <p class="text-sm font-semibold text-slate-700 mb-3">Agregar productos</p>
+          <div class="mt-3 rounded-lg border border-slate-200 p-2.5">
+            <p class="text-sm font-semibold text-slate-700 mb-2">Agregar productos</p>
 
-            <div class="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
-              <label class="mb-1 block text-xs font-medium text-slate-600"
-                >Escáner de código de barras</label
-              >
-              <input
-                ref="scanEntradaRef"
-                v-model="scanEntradaInput"
-                type="text"
-                :autofocus="true"
-                class="w-full rounded-xl border border-blue-300 px-3 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-                placeholder="Escanea un código de barras y presiona Enter..."
-                @keydown.enter="procesarScanEntrada"
-              />
-              <p v-if="scanEntradaMsg" class="mt-1 text-xs text-red-600">
-                {{ scanEntradaMsg }}
-              </p>
-              <p v-else class="mt-1 text-xs text-slate-500">
-                Escanea el código del producto para agregarlo automáticamente al detalle.
-              </p>
-            </div>
-
-            <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 items-start">
-              <div>
-                <select
-                  v-model="productoSeleccionadoId"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            <div class="mb-2 grid gap-2 grid-cols-1 md:grid-cols-2 items-start">
+              <div class="rounded-lg border border-blue-200 bg-blue-50 p-2.5">
+                <label class="mb-1 block text-xs font-medium text-slate-600"
+                  >Escáner de código de barras</label
                 >
-                  <option value="">Selecciona un producto</option>
-                  <option
-                    v-for="producto in productosDisponibles"
-                    :key="producto.id"
-                    :value="producto.id"
+                <input
+                  ref="scanEntradaRef"
+                  v-model="scanEntradaInput"
+                  type="text"
+                  :autofocus="true"
+                  class="w-full rounded-xl border border-blue-300 px-3 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                  placeholder="Escanea un código de barras y presiona Enter..."
+                  @keydown.enter="procesarScanEntrada"
+                />
+                <p v-if="scanEntradaMsg" class="mt-0.5 text-xs text-red-600">
+                  {{ scanEntradaMsg }}
+                </p>
+                <p v-else class="mt-0.5 text-xs text-slate-500">
+                  Escanea el código del producto para agregarlo automáticamente al detalle.
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <div>
+                  <select
+                    v-model="productoSeleccionadoId"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   >
-                    {{ producto.nombre }}
-                  </option>
-                </select>
-                <p class="mt-1 text-xs font-medium text-slate-500">Producto</p>
-              </div>
+                    <option value="">Selecciona un producto</option>
+                    <option
+                      v-for="producto in productosDisponibles"
+                      :key="producto.id"
+                      :value="producto.id"
+                    >
+                      {{ producto.nombre }}
+                    </option>
+                  </select>
+                  <p class="mt-0.5 text-xs font-medium text-slate-500">Producto</p>
+                </div>
 
-              <div>
-                <input
-                  v-model.number="cantidadEntrada"
-                  type="number"
-                  min="1"
-                  step="0.001"
-                  placeholder="Cantidad"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-                <p class="mt-1 text-xs font-medium text-slate-500">Cantidad</p>
-              </div>
+                <div class="grid gap-2 grid-cols-1 sm:grid-cols-2 items-start">
+                  <div>
+                    <input
+                      v-model.number="cantidadEntrada"
+                      type="number"
+                      min="1"
+                      step="0.001"
+                      placeholder="Cantidad"
+                      class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">Cantidad</p>
+                  </div>
 
-              <div>
-                <input
-                  v-model.number="costoUnitarioEntrada"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="Costo unitario"
-                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-                <p class="mt-1 text-xs font-medium text-slate-500">Costo unitario</p>
-              </div>
+                  <div>
+                    <input
+                      v-model.number="costoUnitarioEntrada"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Costo unitario"
+                      class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">Costo unitario</p>
+                  </div>
+                </div>
 
-              <div class="self-start">
                 <button
                   type="button"
-                  class="w-full rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+                  class="w-full rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white font-medium hover:bg-green-700"
                   @click="agregarProductoEntrada"
                 >
                   Agregar
@@ -790,43 +778,43 @@ const submitEntrada = async () => {
             </div>
           </div>
 
-          <div class="mt-4">
+          <div class="mt-3">
             <p class="text-sm font-semibold text-slate-700 mb-2">Detalles</p>
 
             <div class="overflow-x-auto rounded-lg border border-slate-200">
               <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                   <tr class="text-left text-sm font-semibold text-slate-700">
-                    <th class="px-4 py-3">Producto</th>
-                    <th class="px-4 py-3">Cantidad</th>
-                    <th class="px-4 py-3">Costo unit.</th>
-                    <th class="px-4 py-3">Subtotal</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-3 py-2">Producto</th>
+                    <th class="px-3 py-2">Cantidad</th>
+                    <th class="px-3 py-2">Costo unit.</th>
+                    <th class="px-3 py-2">Subtotal</th>
+                    <th class="px-3 py-2"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   <tr v-if="detallesEntrada.length === 0">
-                    <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">
+                    <td colspan="5" class="px-3 py-4 text-center text-sm text-slate-500">
                       No hay productos agregados todavía.
                     </td>
                   </tr>
                   <tr v-for="detalle in detallesEntrada" :key="detalle.id">
-                    <td class="px-4 py-2 text-sm text-slate-800">
+                    <td class="px-3 py-1.5 text-sm text-slate-800">
                       {{ nombreProductoEntrada(detalle.productoId) }}
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600">
+                    <td class="px-3 py-1.5 text-sm text-slate-600">
                       {{ Number(detalle.cantidad).toFixed(3) }}
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600">
+                    <td class="px-3 py-1.5 text-sm text-slate-600">
                       {{ money.format(Number(detalle.costoUnitario)) }}
                     </td>
-                    <td class="px-4 py-2 text-sm text-slate-600 font-medium">
+                    <td class="px-3 py-1.5 text-sm text-slate-600 font-medium">
                       {{ money.format(subtotalDetalleEntrada(detalle)) }}
                     </td>
-                    <td class="px-4 py-2 text-right">
+                    <td class="px-3 py-1.5 text-right">
                       <button
                         type="button"
-                        class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                        class="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
                         @click="eliminarDetalleEntrada(detalle.id)"
                       >
                         Quitar
@@ -838,9 +826,9 @@ const submitEntrada = async () => {
             </div>
           </div>
 
-          <div class="mt-4 flex justify-end">
+          <div class="mt-3 flex justify-end">
             <div class="text-right">
-              <p class="text-xl font-bold text-green-700">
+              <p class="text-lg font-bold text-green-700">
                 Total: {{ money.format(subtotalEntradas) }}
               </p>
             </div>
@@ -848,22 +836,22 @@ const submitEntrada = async () => {
 
           <div
             v-if="formMessage"
-            class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+            class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
           >
             {{ formMessage }}
           </div>
 
-          <div class="mt-5 flex justify-end gap-2">
+          <div class="mt-3 flex justify-end gap-2">
             <button
               type="button"
-              class="rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-100"
+              class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
               @click="closeNewEntrada"
             >
               Cancelar
             </button>
             <button
               type="button"
-              class="rounded-xl bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white"
+              class="rounded-xl bg-green-600 hover:bg-green-700 px-3 py-1.5 text-sm font-semibold text-white"
               @click="submitEntrada"
             >
               Registrar entrada
