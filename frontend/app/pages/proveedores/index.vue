@@ -156,7 +156,7 @@ const proveedoresSinEntradas = computed(
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
         Proveedores
       </p>
     </div>
@@ -281,10 +281,10 @@ const proveedoresSinEntradas = computed(
                 </td>
 
                 <td class="px-4 py-2">
-                  <div v-if="authStore.isAdmin" class="flex flex-wrap gap-2">
+                  <div v-if="authStore.isAdmin" class="flex gap-1">
                     <button
                       type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+                      class="rounded-lg border border-blue-200 px-2 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
                       @click="openEdit(proveedor)"
                     >
                       Editar
@@ -292,7 +292,7 @@ const proveedoresSinEntradas = computed(
 
                     <button
                       type="button"
-                      class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                      class="rounded-lg border border-red-200 px-2 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
                       @click="eliminarProveedor(proveedor)"
                     >
                       Eliminar

@@ -295,8 +295,23 @@ const openNew = () => {
   showModal.value = true;
 };
 
-const openEdit = (producto: Producto) => {
-  fillForm(producto);
+const openEdit = async (producto: ProductoBajoStock | Producto) => {
+  try {
+    const response = await $api<ApiResponse<Producto> | Producto>(
+      `/productos/${producto.id}`,
+    );
+    const productoCompleto = "data" in response ? response.data : response;
+
+    if (productoCompleto) {
+      fillForm(productoCompleto);
+    }
+  } catch (error: any) {
+    formMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo cargar el producto";
+    showModal.value = true;
+  }
 };
 
 const submitProducto = async () => {
@@ -364,7 +379,7 @@ const submitProducto = async () => {
   }
 };
 
-const eliminarProducto = async (producto: Producto) => {
+const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
   const confirmed = window.confirm(`¿Eliminar el producto ${producto.nombre}?`);
 
   if (!confirmed) return;
@@ -419,7 +434,9 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
     query: {
       reponerProducto: producto.id,
       reponerNombre: producto.nombre,
-      reponerSugerido: String(producto.sugeridoCompra ?? 0),
+      reponerSugerido: String(
+        "sugeridoCompra" in producto ? producto.sugeridoCompra : 0,
+      ),
     },
   });
 };
@@ -656,10 +673,17 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
-                  <p>
-                    Compra: {{ money.format(Number(producto.precioCompra)) }}
-                  </p>
-                  <p>Venta: {{ money.format(Number(producto.precioVenta)) }}</p>
+                  <template v-if="'precioCompra' in producto">
+                    <p>
+                      Compra: {{ money.format(Number(producto.precioCompra)) }}
+                    </p>
+                  </template>
+                  <p v-else>Compra: —</p>
+
+                  <template v-if="'precioVenta' in producto">
+                    <p>Venta: {{ money.format(Number(producto.precioVenta)) }}</p>
+                  </template>
+                  <p v-else>Venta: —</p>
                 </td>
 
                 <td class="px-4 py-4 text-sm text-slate-600 font-medium">
@@ -691,10 +715,10 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 </td>
 
                 <td class="px-4 py-2">
-                  <div v-if="authStore.isAdmin" class="flex flex-wrap gap-2">
+                  <div v-if="authStore.isAdmin" class="flex gap-1">
                     <button
                       type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+                      class="rounded-lg border border-blue-200 px-2 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
                       @click="openEdit(producto)"
                     >
                       Editar
@@ -702,7 +726,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
 
                     <button
                       type="button"
-                      class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                      class="rounded-lg border border-red-200 px-2 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
                       @click="eliminarProducto(producto)"
                     >
                       Eliminar

@@ -275,7 +275,7 @@ const loadProductosEntrada = async () => {
     if (producto) {
       productoSeleccionadoId.value = producto.id;
       aplicarPrecioProducto(producto.id);
-      cantidadEntrada.value = productoParaReponer.sugeridoCompra || 1;
+      cantidadEntrada.value = productoParaReponer.value.sugeridoCompra || 1;
       // No abrir el modal aquí; se abrirá desde openNewEntrada.
     }
   }
@@ -464,7 +464,7 @@ const submitEntrada = async () => {
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
         Entradas
       </p>
     </div>
