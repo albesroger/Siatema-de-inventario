@@ -77,13 +77,13 @@ const tipoMovimientoColors: Record<string, string> = {
 </script>
 
  <template>
-  <section class="space-y-6">
+  <section class="space-y-4">
     <!-- Encabezado -->
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
       <p
-        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
+        class="text-sm uppercase tracking-[0.3em] text-white font-medium"
       >
         Dashboard
       </p>

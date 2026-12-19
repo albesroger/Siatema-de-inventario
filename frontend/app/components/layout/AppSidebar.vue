@@ -49,19 +49,19 @@ const isActive = (to: string) => {
 
 <template>
   <aside class="flex h-full flex-col overflow-y-auto bg-[#064028] text-white">
-    <div class="border-b border-white/20 px-6 py-2 pt-3 space-y-1">
-      <p class="text-md uppercase tracking-[0.3em] text-white">
+    <div class="border-b border-white/20 px-4 py-2 pt-3 space-y-1">
+      <p class="text-md uppercase tracking-[0.2em] text-white">
         {{ authStore.negocioNombre }}
       </p>
       <p class="mt-1 text-sm text-white/80">Panel administrativo</p>
     </div>
 
-    <nav class="flex-1 space-y-1 px-3 py-3">
+    <nav class="flex-1 space-y-1 px-2.5 py-3">
       <NuxtLink
         v-for="item in navigation"
         :key="item.to"
         :to="item.to"
-        class="flex items-center rounded-xl px-4 py-2 text-sm font-medium leading-snug text-white transition"
+        class="flex items-center rounded-lg px-3 py-2 text-sm font-medium leading-snug text-white transition"
         :class="
           isActive(item.to)
             ? 'bg-[#064078] text-white'
@@ -73,7 +73,7 @@ const isActive = (to: string) => {
       </NuxtLink>
     </nav>
 
-    <div class="border-t border-white/10 px-4 py-3 sm:px-6">
+    <div class="border-t border-white/10 px-4 py-3">
       <p class="text-sm text-white">Gestión rápida y ordenada</p>
       <p class="mt-1 text-xs text-white/80">Inventario • ventas • ajustes</p>
     </div>

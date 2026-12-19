@@ -19,7 +19,7 @@ provide("sidebar-toggle", toggleSidebar);
 <template>
   <div class="min-h-screen bg-slate-100">
     <div
-      class="grid min-h-screen grid-cols-1 lg:grid-cols-[280px_1fr]"
+      class="grid min-h-screen grid-cols-1 lg:grid-cols-[200px_1fr]"
     >
       <!-- Sidebar en desktop -->
       <div class="hidden lg:block">
@@ -47,7 +47,7 @@ provide("sidebar-toggle", toggleSidebar);
           class="absolute inset-0 bg-black/50"
           @click="closeSidebar"
         ></div>
-        <div class="absolute top-0 left-0 h-full w-72 max-w-[85vw]">
+        <div class="absolute top-0 left-0 h-full w-64 max-w-[85vw]">
           <div class="relative h-full">
             <AppSidebar />
             <button
