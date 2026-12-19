@@ -3,7 +3,6 @@ import { prisma } from "../config/database.js";
 interface CrearProveedorDTO {
   nombre: string;
   telefono?: string;
-  direccion?: string;
   email?: string;
   identificacion?: string;
   observaciones?: string;
@@ -12,7 +11,6 @@ interface CrearProveedorDTO {
 interface ActualizarProveedorDTO {
   nombre?: string;
   telefono?: string;
-  direccion?: string;
   email?: string;
   identificacion?: string;
   observaciones?: string;
@@ -29,8 +27,6 @@ export class ProveedorService {
         nombre: data.nombre,
 
         telefono: data.telefono,
-
-        direccion: data.direccion,
 
         email: data.email,
 
@@ -117,8 +113,6 @@ export class ProveedorService {
         nombre: data.nombre,
 
         telefono: data.telefono,
-
-        direccion: data.direccion,
 
         email: data.email,
 

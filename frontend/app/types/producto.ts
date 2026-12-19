@@ -17,7 +17,6 @@ export interface Proveedor {
   id: string;
   nombre: string;
   telefono: string | null;
-  direccion: string | null;
   email: string | null;
   identificacion: string | null;
   observaciones: string | null;

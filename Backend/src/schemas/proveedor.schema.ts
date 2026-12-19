@@ -13,12 +13,6 @@ export const crearProveedorSchema = z.object({
     .max(50, "El teléfono no puede superar los 50 caracteres")
     .optional(),
 
-  direccion: z
-    .string()
-    .trim()
-    .max(255, "La dirección no puede superar los 255 caracteres")
-    .optional(),
-
   email: z
     .string()
     .trim()
@@ -44,8 +38,6 @@ export const actualizarProveedorSchema = z.object({
     .optional(),
 
   telefono: z.string().trim().max(50).optional(),
-
-  direccion: z.string().trim().max(255).optional(),
 
   email: z
     .string()

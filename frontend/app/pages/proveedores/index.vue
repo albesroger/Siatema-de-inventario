@@ -13,7 +13,6 @@ const form = reactive({
   identificacion: "",
   telefono: "",
   email: "",
-  direccion: "",
   observaciones: "",
 });
 
@@ -42,7 +41,6 @@ const resetForm = () => {
   form.identificacion = "";
   form.telefono = "";
   form.email = "";
-  form.direccion = "";
   form.observaciones = "";
   editingId.value = null;
   formMessage.value = "";
@@ -59,7 +57,6 @@ const fillForm = (proveedor: Proveedor) => {
   form.identificacion = proveedor.identificacion ?? "";
   form.telefono = proveedor.telefono ?? "";
   form.email = proveedor.email ?? "";
-  form.direccion = proveedor.direccion ?? "";
   form.observaciones = proveedor.observaciones ?? "";
   formMessage.value = "";
   showModal.value = true;
@@ -92,7 +89,6 @@ const submitProveedor = async () => {
     identificacion: form.identificacion.trim() || undefined,
     telefono: form.telefono.trim() || undefined,
     email: form.email.trim() || undefined,
-    direccion: form.direccion.trim() || undefined,
     observaciones: form.observaciones.trim() || undefined,
   };
 
@@ -225,7 +221,6 @@ const proveedoresSinEntradas = computed(
                 <th class="px-4 py-3">Identificación</th>
                 <th class="px-4 py-3">Teléfono</th>
                 <th class="px-4 py-3">Email</th>
-                <th class="px-4 py-3">Dirección</th>
                 <th class="px-4 py-3">Entradas</th>
                 <th class="px-4 py-3">Estado</th>
                 <th class="px-4 py-3">Acciones</th>
@@ -233,7 +228,7 @@ const proveedoresSinEntradas = computed(
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
               <tr v-if="!proveedoresPending && proveedores.length === 0">
-                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
+                <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">
                   No hay proveedores registrados todavía.
                 </td>
               </tr>
@@ -257,10 +252,6 @@ const proveedoresSinEntradas = computed(
 
                 <td class="px-4 py-2 text-sm text-slate-600">
                   {{ proveedor.email || "—" }}
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ proveedor.direccion || "—" }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600 font-medium">
@@ -356,28 +347,15 @@ const proveedoresSinEntradas = computed(
                 </div>
               </div>
 
-              <div class="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                    >Email</label
-                  >
-                  <input
-                    v-model="form.email"
-                    type="email"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                    >Dirección</label
-                  >
-                  <input
-                    v-model="form.direccion"
-                    type="text"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
+                  >Email</label
+                >
+                <input
+                  v-model="form.email"
+                  type="email"
+                  class="w-full rounded-xl border border-slate-300 px-2 py-2 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
               </div>
 
               <div>
