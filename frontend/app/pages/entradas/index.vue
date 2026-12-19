@@ -57,6 +57,8 @@ const loadEntradas = async () => {
     const params: Record<string, string | number> = {
       page: paginaActual.value,
       limit: limitePagina.value,
+      sortBy: "createdAt",
+      sortDir: "desc",
     };
 
     if (busqueda.value) {
@@ -995,28 +997,21 @@ const submitEntrada = async () => {
       <div class="text-sm text-slate-600">
         Mostrando
         <span class="font-semibold text-slate-900">
-          {{
-            (paginaActual.value - 1) * limitePagina.value + 1
-          }}
+          {{ (paginaActual - 1) * limitePagina + 1 }}
         </span>
         a
         <span class="font-semibold text-slate-900">
-          {{
-            Math.min(
-              paginaActual.value * limitePagina.value,
-              totalRegistros.value
-            )
-          }}
+          {{ Math.min(paginaActual * limitePagina, totalRegistros) }}
         </span>
         de
-        <span class="font-semibold text-slate-900">{{ totalRegistros.value }}</span>
+        <span class="font-semibold text-slate-900">{{ totalRegistros }}</span>
         registros
       </div>
 
       <div class="flex items-center gap-1">
         <button
-          :disabled="paginaActual.value === 1"
-          @click="paginaActual.value--"
+          :disabled="paginaActual === 1"
+          @click="paginaActual--"
           class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Anterior
@@ -1025,10 +1020,10 @@ const submitEntrada = async () => {
         <button
           v-for="p in totalPagesArray"
           :key="p"
-          @click="paginaActual.value = p"
+          @click="paginaActual = p"
           :class="[
             'px-3 py-1.5 rounded-lg text-sm font-medium transition',
-            paginaActual.value === p
+            paginaActual === p
               ? 'bg-green-600 text-white'
               : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
           ]"
@@ -1037,8 +1032,8 @@ const submitEntrada = async () => {
         </button>
 
         <button
-          :disabled="paginaActual.value === totalPaginas.value"
-          @click="paginaActual.value++"
+          :disabled="paginaActual === totalPaginas"
+          @click="paginaActual++"
           class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Siguiente

@@ -288,7 +288,7 @@ export class EntradaService {
       fechaFin,
       page = 1,
       limit = 20,
-      sortBy = "numero",
+      sortBy = "createdAt",
       sortDir = "desc",
     } = filtros;
 

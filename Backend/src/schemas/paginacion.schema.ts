@@ -10,7 +10,7 @@ export const paginacionSchema = z.object({
 
   sortBy: z.string().optional(),
 
-  sortDir: z.enum(["asc", "desc"]).default("asc"),
+  sortDir: z.enum(["asc", "desc"]).optional(),
 });
 
 /**
