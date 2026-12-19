@@ -39,11 +39,14 @@ const filtroTipo = ref<
 const loadMovimientos = async () => {
   movimientosPending.value = true;
   try {
-    const params: Record<string, string | number | boolean> = {
-      q: busqueda.value,
+    const params: Record<string, string | number> = {
       page: paginaActual.value,
       limit: limitePagina.value,
     };
+
+    if (busqueda.value) {
+      params.q = busqueda.value;
+    }
 
     if (filtroTipo.value !== "TODOS") {
       params.tipo = filtroTipo.value;
@@ -56,34 +59,40 @@ const loadMovimientos = async () => {
       },
     );
 
-    movimientos.value = response.data.data;
-    totalRegistros.value = response.data.total;
-    totalPaginas.value = response.data.totalPages;
-    paginaActual.value = response.data.page;
-    limitePagina.value = response.data.limit;
+    movimientos.value = response.data ?? [];
+    totalRegistros.value = response.total;
+    totalPaginas.value = response.totalPages;
   } catch (error: any) {
     console.error("Error al cargar movimientos:", error);
+    movimientos.value = [];
   } finally {
     movimientosPending.value = false;
   }
 };
 
-// Recarga al cambiar filtros o página.
-watch(
-  [busqueda, paginaActual, limitePagina, filtroTipo],
-  () => {
-    paginaActual.value = 1;
-    loadMovimientos();
-  },
-  { deep: false },
-);
+// Recarga al cambiar página o límite.
+watch([paginaActual, limitePagina], () => {
+  loadMovimientos();
+});
 
-// Debounce para la búsqueda.
+// Al cambiar el filtro de tipo se vuelve a la página 1 y se recarga.
+watch(filtroTipo, () => {
+  if (paginaActual.value !== 1) {
+    paginaActual.value = 1;
+  } else {
+    loadMovimientos();
+  }
+});
+
+// Debounce para la búsqueda: reinicia a la página 1 y recarga.
 watch(busqueda, () => {
   if (temporizadorBusqueda) clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(() => {
-    paginaActual.value = 1;
-    loadMovimientos();
+    if (paginaActual.value !== 1) {
+      paginaActual.value = 1;
+    } else {
+      loadMovimientos();
+    }
   }, 300);
 });
 
@@ -345,28 +354,21 @@ const irAReporte = () => {
       <div class="text-sm text-slate-600">
         Mostrando
         <span class="font-semibold text-slate-900">
-          {{
-            (paginaActual.value - 1) * limitePagina.value + 1
-          }}
+          {{ (paginaActual - 1) * limitePagina + 1 }}
         </span>
         a
         <span class="font-semibold text-slate-900">
-          {{
-            Math.min(
-              paginaActual.value * limitePagina.value,
-              totalRegistros.value
-            )
-          }}
+          {{ Math.min(paginaActual * limitePagina, totalRegistros) }}
         </span>
         de
-        <span class="font-semibold text-slate-900">{{ totalRegistros.value }}</span>
+        <span class="font-semibold text-slate-900">{{ totalRegistros }}</span>
         registros
       </div>
 
       <div class="flex items-center gap-1">
         <button
-          :disabled="paginaActual.value === 1"
-          @click="paginaActual.value--"
+          :disabled="paginaActual === 1"
+          @click="paginaActual--"
           class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Anterior
@@ -375,10 +377,10 @@ const irAReporte = () => {
         <button
           v-for="p in totalPagesArray"
           :key="p"
-          @click="paginaActual.value = p"
+          @click="paginaActual = p"
           :class="[
             'px-3 py-1.5 rounded-lg text-sm font-medium transition',
-            paginaActual.value === p
+            paginaActual === p
               ? 'bg-green-600 text-white'
               : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
           ]"
@@ -387,8 +389,8 @@ const irAReporte = () => {
         </button>
 
         <button
-          :disabled="paginaActual.value === totalPaginas.value"
-          @click="paginaActual.value++"
+          :disabled="paginaActual === totalPaginas"
+          @click="paginaActual++"
           class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Siguiente
