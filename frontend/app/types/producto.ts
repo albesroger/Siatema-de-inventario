@@ -67,7 +67,10 @@ export interface ProductoBajoStock {
   id: string;
   codigo: string;
   nombre: string;
+  categoriaId: string;
+  categoria: ProductoCategoria | null;
   categoriaNombre: string | null;
+  estado: string;
   unidadMedida: string;
   stockActual: number;
   stockMinimo: number;

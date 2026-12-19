@@ -26,7 +26,13 @@ export interface ProductoBajoStock {
   id: string;
   codigo: string;
   nombre: string;
+  categoriaId: string;
+  categoria: {
+    id: string;
+    nombre: string;
+  } | null;
   categoriaNombre: string | null;
+  estado: string;
   unidadMedida: string;
   stockActual: number;
   stockMinimo: number;
@@ -178,6 +184,7 @@ export class ProductoService {
       include: {
         categoria: {
           select: {
+            id: true,
             nombre: true,
           },
         },
@@ -207,7 +214,12 @@ export class ProductoService {
         id: p.id,
         codigo: p.codigo,
         nombre: p.nombre,
+        categoriaId: p.categoriaId,
+        categoria: p.categoria
+          ? { id: p.categoria.id, nombre: p.categoria.nombre }
+          : null,
         categoriaNombre: p.categoria?.nombre ?? null,
+        estado: p.estado,
         unidadMedida: p.unidadMedida,
         stockActual,
         stockMinimo,

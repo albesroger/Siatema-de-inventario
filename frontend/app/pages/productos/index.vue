@@ -56,6 +56,7 @@ const limitePagina = ref(20);
 const totalPaginas = ref(0);
 const totalRegistros = ref(0);
 const filtroCategoria = ref<string>("TODAS");
+const filtroEstado = ref<"ACTIVO" | "INACTIVO">("ACTIVO");
 
 const totalPagesArray = computed(() => {
   const paginas: number[] = [];
@@ -95,6 +96,8 @@ const productosData = ref<Producto[]>([]);
 const productosPending = ref(false);
 const categoriasData = ref<CategoriaResumen[]>([]);
 const categoriasPending = ref(false);
+const totalActivos = ref(0);
+const totalInactivos = ref(0);
 
 const loadProductos = async () => {
   const params: Record<string, string | number> = {
@@ -109,6 +112,8 @@ const loadProductos = async () => {
   if (filtroCategoria.value !== "TODAS") {
     params.categoriaId = filtroCategoria.value;
   }
+
+  params.estado = filtroEstado.value;
 
   const response = await $api<PaginatedResponse<Producto>>("/productos", {
     query: params,
@@ -149,12 +154,64 @@ const recargarCategorias = async () => {
   }
 };
 
+const cargarConteosProductos = async () => {
+  try {
+    const [activos, inactivos] = await Promise.all([
+      $api<PaginatedResponse<Producto>>("/productos", {
+        query: { page: 1, limit: 1, estado: "ACTIVO" },
+      }),
+      $api<PaginatedResponse<Producto>>("/productos", {
+        query: { page: 1, limit: 1, estado: "INACTIVO" },
+      }),
+    ]);
+
+    totalActivos.value = activos.total;
+    totalInactivos.value = inactivos.total;
+  } catch (error: any) {
+    console.error("Error al cargar conteo de productos:", error);
+  }
+};
+
+const aplicarFiltros = () => {
+  modoBajoStock.value = false;
+
+  if (paginaActual.value !== 1) {
+    paginaActual.value = 1; // el watch de paginación recarga
+  } else {
+    recargarProductos();
+  }
+};
+
+const seleccionarEstado = (estado: "ACTIVO" | "INACTIVO") => {
+  filtroEstado.value = estado;
+  aplicarFiltros();
+};
+
+const alternarBajoStock = () => {
+  if (modoBajoStock.value) {
+    modoBajoStock.value = false;
+    recargarProductos();
+    return;
+  }
+
+  filtroCategoria.value = "TODAS";
+  if (paginaActual.value !== 1) {
+    paginaActual.value = 1;
+  }
+  modoBajoStock.value = true;
+  recargarProductosBajoStock();
+};
+
 onMounted(async () => {
-  await Promise.all([recargarCategorias(), recargarProductos()]);
+  await Promise.all([
+    recargarCategorias(),
+    recargarProductos(),
+    cargarConteosProductos(),
+  ]);
 });
 
-// Recarga al cambiar página, límite o categoría (salvo en modo bajo stock).
-watch([paginaActual, limitePagina, filtroCategoria], () => {
+// Recarga al cambiar página o límite (salvo en modo bajo stock).
+watch([paginaActual, limitePagina], () => {
   if (modoBajoStock.value) return;
   recargarProductos();
 });
@@ -169,15 +226,6 @@ watch(busqueda, () => {
       recargarProductos();
     }
   }, 300);
-});
-
-// Al entrar/salir del modo bajo stock se recarga la lista correspondiente.
-watch(modoBajoStock, (activo) => {
-  if (activo) {
-    recargarProductosBajoStock();
-  } else {
-    recargarProductos();
-  }
 });
 
 const productos = computed(() => productosData.value);
@@ -283,8 +331,10 @@ const submitProducto = async () => {
     stockMaximo: numberValue(form.stockMaximo),
   };
 
+  const fueEdicion = Boolean(editingId.value);
+
   try {
-    if (editingId.value) {
+    if (fueEdicion) {
       await $api(`/productos/${editingId.value}`, {
         method: "PUT",
         body: payload,
@@ -300,10 +350,11 @@ const submitProducto = async () => {
     // y forzar a recargar los datos.
     busqueda.value = "";
     filtroCategoria.value = "TODAS";
+    if (!fueEdicion) filtroEstado.value = "ACTIVO";
     paginaActual.value = 1;
     modoBajoStock.value = false;
 
-    await recargarProductos();
+    await Promise.all([recargarProductos(), cargarConteosProductos()]);
     closeModal();
   } catch (error: any) {
     formMessage.value =
@@ -333,7 +384,7 @@ const eliminarProducto = async (producto: Producto) => {
     paginaActual.value = 1;
     modoBajoStock.value = false;
 
-    await recargarProductos();
+    await Promise.all([recargarProductos(), cargarConteosProductos()]);
   } catch (error: any) {
     formMessage.value =
       error?.data?.message ||
@@ -346,12 +397,6 @@ const productosVistas = computed(() => {
   if (modoBajoStock.value) return productosBajoStock.value;
   return productos.value;
 });
-
-const totalProductos = computed(() => productosVistas.value.length);
-
-const totalProductosInactivos = computed(
-  () => productosVistas.value.filter((p) => p.estado === "INACTIVO").length,
-);
 
 const stockBajo = computed(
   () =>
@@ -400,7 +445,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
           Productos activos:
         </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
-          {{ totalProductos }}
+          {{ totalActivos }}
         </p>
       </div>
 
@@ -439,7 +484,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
           Productos inactivos:
         </p>
         <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
-          {{ totalProductosInactivos }}
+          {{ totalInactivos }}
         </p>
       </div>
     </div>
@@ -473,66 +518,69 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
               Listado de productos
             </h2>
             <p class="mt-0.5 text-sm text-slate-500">
-              Consulta, edita o elimina productos activos.
+              Consulta, edita o elimina productos.
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              v-model="filtroCategoria"
+              aria-label="Filtrar por categoría"
+              class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              @change="aplicarFiltros"
+            >
+              <option value="TODAS">Todas las categorías</option>
+              <option
+                v-for="categoria in categorias"
+                :key="categoria.id"
+                :value="categoria.id"
+              >
+                {{ categoria.nombre }}
+              </option>
+            </select>
+
             <div
               class="flex rounded-lg border border-slate-200 overflow-hidden"
             >
               <button
+                v-for="estado in ['ACTIVO', 'INACTIVO']"
+                :key="estado"
                 type="button"
                 :class="[
                   'px-3 py-1.5 text-sm font-medium transition',
-                  filtroCategoria === 'TODAS'
+                  filtroEstado === estado && !modoBajoStock
                     ? 'bg-green-600 text-white'
                     : 'bg-white text-slate-600 hover:bg-slate-50',
                 ]"
-                @click="filtroCategoria = 'TODAS'"
+                @click="seleccionarEstado(estado as 'ACTIVO' | 'INACTIVO')"
               >
-                Todas
-              </button>
-              <button
-                v-for="categoria in categorias"
-                :key="categoria.id"
-                type="button"
-                :class="[
-                  'px-3 py-1.5 text-sm font-medium transition',
-                  filtroCategoria === categoria.id
-                    ? 'bg-green-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-50',
-                ]"
-                @click="
-                  filtroCategoria = categoria.id;
-                  modoBajoStock = false;
-                "
-              >
-                {{ categoria.nombre }}
-              </button>
-              <button
-                type="button"
-                :class="[
-                  'px-3 py-1.5 text-sm font-medium transition',
-                  modoBajoStock
-                    ? 'bg-red-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-50',
-                ]"
-                @click="
-                  modoBajoStock = !modoBajoStock;
-                  if (modoBajoStock) filtroCategoria = 'TODAS';
-                "
-              >
-                {{ modoBajoStock ? "Ver todos" : "Bajo stock" }}
+                {{ estado === "ACTIVO" ? "Activos" : "Inactivos" }}
               </button>
             </div>
+
+            <button
+              type="button"
+              class="rounded-lg border px-3 py-1.5 text-sm font-medium transition"
+              :class="
+                modoBajoStock
+                  ? 'border-red-600 bg-red-600 text-white'
+                  : 'border-red-200 text-red-700 hover:bg-red-50'
+              "
+              @click="alternarBajoStock"
+            >
+              {{ modoBajoStock ? "Ver todos" : "Bajo stock" }}
+            </button>
           </div>
 
           <div class="text-sm text-slate-500">
             {{
               productosPending
                 ? "Cargando productos..."
-                : `${productosVistas.length} registros`
+                : `${
+                    modoBajoStock
+                      ? productosVistas.length
+                      : totalRegistros
+                  } registros`
             }}
           </div>
         </div>
@@ -882,7 +930,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
 
     <!-- Paginación -->
     <div
-      v-if="totalRegistros > 0"
+      v-if="totalRegistros > 0 && !modoBajoStock"
       class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-slate-200"
     >
       <div class="text-sm text-slate-600">
