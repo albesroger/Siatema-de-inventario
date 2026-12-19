@@ -31,7 +31,7 @@ provide("sidebar-toggle", toggleSidebar);
       <div class="flex min-h-screen flex-col lg:min-h-0">
         <AppTopbar @toggle-sidebar="toggleSidebar" />
 
-        <main class="flex-1 px-3 py-5 sm:px-6 lg:px-8">
+        <main class="flex-1 px-1 py-3 sm:px-3 lg:px-3">
           <div class="w-full max-w-full">
             <slot />
           </div>
