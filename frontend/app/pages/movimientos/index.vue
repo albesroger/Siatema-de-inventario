@@ -150,13 +150,6 @@ const movimientosAjuste = computed(
       (m) => m.tipo === "AJUSTE_POSITIVO" || m.tipo === "AJUSTE_NEGATIVO",
     ).length,
 );
-
-const irAReporte = () => {
-  navigateTo({
-    path: "/reportes",
-    query: { tipo: "movimientos" },
-  });
-};
 </script>
 
 <template>

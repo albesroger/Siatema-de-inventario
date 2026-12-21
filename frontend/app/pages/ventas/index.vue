@@ -155,13 +155,6 @@ const ventasAnuladas = computed(
   () => ventas.value.filter((v) => v.estado === "ANULADA").length
 );
 
-const irAReporte = () => {
-  navigateTo({
-    path: "/reportes",
-    query: { tipo: "ventas" },
-  });
-};
-
 // ========================================================
 // PUNTO DE VENTA (NUEVA VENTA)
 // ========================================================

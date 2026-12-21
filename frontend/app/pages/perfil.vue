@@ -287,7 +287,7 @@ onMounted(cargarNegocio);
     >
       <h3 class="text-lg font-semibold text-green-800 mb-1">Datos del negocio</h3>
       <p class="mb-4 text-sm text-slate-500">
-        Esta información aparece en la aplicación y en los reportes impresos.
+        Esta información aparece en la aplicación y en los documentos impresos.
       </p>
 
       <form class="space-y-4" @submit.prevent="guardarNegocio">

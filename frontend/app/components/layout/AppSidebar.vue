@@ -21,7 +21,6 @@ const navigation = computed(() => {
     { label: "Proveedores", to: "/proveedores" },
     { label: "Ajustes de inventario", to: "/ajustes-inventario" },
     { label: "Movimientos", to: "/movimientos" },
-    { label: "Reportes", to: "/reportes" },
   ];
 
   if (authStore.isAdmin) {
