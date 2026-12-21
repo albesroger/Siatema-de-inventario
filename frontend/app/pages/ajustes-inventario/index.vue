@@ -4,7 +4,7 @@ definePageMeta({
 });
 
 import type { ApiResponse, Ajuste, ProductoParaVenta } from "~/types/producto";
-import { formatearCantidad } from "~/utils/stock";
+import { formatearCantidad, esUnidadEntera } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -30,6 +30,32 @@ const productosDisponibles = ref<ProductoParaVenta[]>([]);
 const productoSeleccionadoId = ref("");
 const cantidadAjuste = ref(1);
 const formMessage = ref("");
+
+const productoSeleccionado = computed(() =>
+  productosDisponibles.value.find(
+    (p) => p.id === productoSeleccionadoId.value,
+  ),
+);
+
+const cantidadMinima = computed(() =>
+  esUnidadEntera(productoSeleccionado.value?.unidadMedida) ? 1 : 0.001,
+);
+
+const pasoCantidad = computed(() =>
+  esUnidadEntera(productoSeleccionado.value?.unidadMedida) ? 1 : 0.001,
+);
+
+watch(productoSeleccionadoId, () => {
+  if (
+    esUnidadEntera(productoSeleccionado.value?.unidadMedida) &&
+    !Number.isInteger(Number(cantidadAjuste.value))
+  ) {
+    cantidadAjuste.value = Math.max(
+      1,
+      Math.round(Number(cantidadAjuste.value) || 1),
+    );
+  }
+});
 
 const loadProductosParaAjuste = async () => {
   try {
@@ -61,6 +87,11 @@ const agregarProductoAlAjuste = () => {
 
   if (cantidad <= 0) {
     formMessage.value = "La cantidad debe ser mayor a 0.";
+    return;
+  }
+
+  if (esUnidadEntera(producto.unidadMedida) && !Number.isInteger(cantidad)) {
+    formMessage.value = "La cantidad debe ser un número entero para esta unidad.";
     return;
   }
 
@@ -619,8 +650,8 @@ const ajustesNegativos = computed(
                   <input
                     v-model.number="cantidadAjuste"
                     type="number"
-                    min="0.001"
-                    step="0.001"
+                    :min="cantidadMinima"
+                    :step="pasoCantidad"
                     class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
