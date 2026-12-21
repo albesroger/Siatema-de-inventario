@@ -230,7 +230,7 @@ const proveedoresSinEntradas = computed(
                 <th class="px-4 py-3">Email</th>
                 <th class="px-4 py-3">Entradas</th>
                 <th class="px-4 py-3">Estado</th>
-                <th class="px-4 py-3">Acciones</th>
+                <th class="px-4 py-3 flex justify-center">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
@@ -383,7 +383,7 @@ const proveedoresSinEntradas = computed(
                 {{ formMessage }}
               </div>
 
-              <div class="flex gap-2 pt-4">
+              <div class="flex  justify-center gap-2 pt-4">
                 <button
                   type="submit"
                   class="rounded-xl bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white"

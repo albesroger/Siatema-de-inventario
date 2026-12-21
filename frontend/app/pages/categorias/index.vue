@@ -230,7 +230,7 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
                 <th class="px-4 py-3">Descripción</th>
                 <th class="px-4 py-3">Productos</th>
                 <th class="px-4 py-3">Estado</th>
-                <th class="px-4 py-3">Acciones</th>
+                <th class="px-4 py-3 flex justify-center">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
@@ -276,7 +276,7 @@ const eliminarCategoria = async (categoria: CategoriaResumen) => {
                 </td>
 
                 <td class="px-4 py-2">
-                  <div class="flex flex-wrap gap-2">
+                  <div class="flex justify-center gap-2">
                     <template v-if="authStore.isAdmin">
                       <button
                         type="button"

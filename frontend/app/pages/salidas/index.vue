@@ -516,7 +516,7 @@ const submitSalida = async () => {
                 <th class="px-4 py-3">Usuario</th>
                 <th class="px-4 py-3">Estado</th>
                 <th class="px-4 py-3">Fecha</th>
-                <th class="px-4 py-3">Acciones</th>
+                <th class="px-4 py-3 flex justify-center">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
