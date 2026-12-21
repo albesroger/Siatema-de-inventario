@@ -4,9 +4,11 @@ definePageMeta({
 });
 
 import type { ApiResponse, Proveedor } from "~/types/producto";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const { confirm: confirmar } = useConfirm();
 
 const form = reactive({
   nombre: "",
@@ -114,7 +116,12 @@ const submitProveedor = async () => {
 };
 
 const eliminarProveedor = async (proveedor: Proveedor) => {
-  const confirmed = window.confirm(`¿Eliminar el proveedor ${proveedor.nombre}?`);
+  const confirmed = await confirmar({
+    title: "Eliminar proveedor",
+    message: `¿Eliminar el proveedor «${proveedor.nombre}»? Esta acción no se puede deshacer.`,
+    confirmText: "Eliminar",
+    variant: "danger",
+  });
 
   if (!confirmed) return;
 

@@ -10,10 +10,12 @@ import type {
   Producto,
   Proveedor,
 } from "~/types/producto";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
 const route = useRoute();
+const { confirm: confirmar } = useConfirm();
 
 const money = computed(
   () =>
@@ -145,9 +147,12 @@ const closeDetailModal = () => {
 };
 
 const anularEntrada = async (entrada: Entrada) => {
-  const confirmed = window.confirm(
-    `¿Anular la entrada #${entrada.numero.toString()}? Esta acción revertirá el stock de los productos.`
-  );
+  const confirmed = await confirmar({
+    title: "Anular entrada",
+    message: `¿Anular la entrada #${entrada.numero.toString()}? Esta acción revertirá el stock de los productos.`,
+    confirmText: "Anular entrada",
+    variant: "danger",
+  });
 
   if (!confirmed) return;
 

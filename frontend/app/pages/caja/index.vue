@@ -5,9 +5,11 @@ definePageMeta({
 
 import type { ApiResponse } from "~/types/producto";
 import type { CierreCaja, EstadoCaja } from "~/types/caja";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const { confirm: confirmar } = useConfirm();
 
 const estadoCaja = ref<EstadoCaja | null>(null);
 const historial = ref<CierreCaja[]>([]);
@@ -137,11 +139,14 @@ const cerrarCaja = async () => {
     return;
   }
 
-  const confirmado = window.confirm(
-    `¿Cerrar la caja del ${fechaDia(actual.cierre.dia)} con ${money.value.format(
+  const confirmado = await confirmar({
+    title: "Cerrar caja",
+    message: `¿Cerrar la caja del ${fechaDia(actual.cierre.dia)} con ${money.value.format(
       contado,
     )} en efectivo? Esta acción no se puede deshacer.`,
-  );
+    confirmText: "Cerrar caja",
+    variant: "warning",
+  });
 
   if (!confirmado) return;
 

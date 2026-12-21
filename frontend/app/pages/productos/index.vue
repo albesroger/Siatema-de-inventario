@@ -11,9 +11,11 @@ import type {
   ProductoBajoStock,
   UnidadMedida,
 } from "~/types/producto";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const { confirm: confirmar } = useConfirm();
 
 const unidadesMedida: UnidadMedida[] = [
   "UNIDAD",
@@ -380,7 +382,12 @@ const submitProducto = async () => {
 };
 
 const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
-  const confirmed = window.confirm(`¿Eliminar el producto ${producto.nombre}?`);
+  const confirmed = await confirmar({
+    title: "Eliminar producto",
+    message: `¿Eliminar el producto «${producto.nombre}»? Esta acción no se puede deshacer.`,
+    confirmText: "Eliminar",
+    variant: "danger",
+  });
 
   if (!confirmed) return;
 

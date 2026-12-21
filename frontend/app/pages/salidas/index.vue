@@ -9,9 +9,11 @@ import type {
   Producto,
   Salida,
 } from "~/types/producto";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const { confirm: confirmar } = useConfirm();
 
 const salidas = ref<Salida[]>([]);
 const salidasPending = ref(true);
@@ -118,9 +120,12 @@ const closeDetailModal = () => {
 };
 
 const anularSalida = async (salida: Salida) => {
-  const confirmed = window.confirm(
-    `¿Anular la salida #${salida.numero.toString()}? Esta acción revertirá el stock de los productos.`,
-  );
+  const confirmed = await confirmar({
+    title: "Anular salida",
+    message: `¿Anular la salida #${salida.numero.toString()}? Esta acción revertirá el stock de los productos.`,
+    confirmText: "Anular salida",
+    variant: "danger",
+  });
 
   if (!confirmed) return;
 

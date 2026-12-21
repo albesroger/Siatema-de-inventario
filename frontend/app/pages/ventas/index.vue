@@ -12,9 +12,11 @@ import type {
   Venta,
   VentaDetalleProducto,
 } from "~/types/producto";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const { confirm: confirmar } = useConfirm();
 
 // Sin una caja abierta el backend rechaza las ventas.
 const cajaAbierta = ref<boolean | null>(null);
@@ -120,9 +122,12 @@ const closeDetailModal = () => {
 };
 
 const anularVenta = async (venta: Venta) => {
-  const confirmed = window.confirm(
-    `¿Anular la venta #${venta.numero.toString()}? Esta acción revertirá el stock de los productos.`
-  );
+  const confirmed = await confirmar({
+    title: "Anular venta",
+    message: `¿Anular la venta #${venta.numero.toString()}? Esta acción revertirá el stock de los productos.`,
+    confirmText: "Anular venta",
+    variant: "danger",
+  });
 
   if (!confirmed) return;
 

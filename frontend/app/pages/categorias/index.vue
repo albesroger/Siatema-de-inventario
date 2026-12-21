@@ -4,9 +4,11 @@ definePageMeta({
 });
 
 import type { ApiResponse, CategoriaResumen } from "~/types/producto";
+import { useConfirm } from "~/composables/useConfirm";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const { confirm: confirmar } = useConfirm();
 
 const form = reactive({
   nombre: "",
@@ -101,9 +103,12 @@ const submitCategoria = async () => {
 };
 
 const eliminarCategoria = async (categoria: CategoriaResumen) => {
-  const confirmed = window.confirm(
-    `¿Eliminar la categoría ${categoria.nombre}?`,
-  );
+  const confirmed = await confirmar({
+    title: "Eliminar categoría",
+    message: `¿Eliminar la categoría «${categoria.nombre}»? Esta acción no se puede deshacer.`,
+    confirmText: "Eliminar",
+    variant: "danger",
+  });
   if (!confirmed) return;
 
   try {
