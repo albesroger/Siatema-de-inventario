@@ -570,7 +570,7 @@ const submitEntrada = async () => {
               <tr
                 class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
               >
-                <th class="px-4 py-3">Número</th>
+                <th class="px-4 py-3">#</th>
                 <th class="px-4 py-3">Proveedor</th>
                 <th class="px-4 py-3">Total</th>
                 <th class="px-4 py-3">Productos</th>
@@ -593,7 +593,7 @@ const submitEntrada = async () => {
               >
                 <td class="px-4 py-2">
                   <p class="font-medium text-slate-800 text-sm">
-                    #{{ entrada.numero.toString() }}
+                    {{ entrada.numero.toString() }}
                   </p>
                 </td>
 

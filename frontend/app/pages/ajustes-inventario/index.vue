@@ -222,7 +222,7 @@ const ajustesNegativos = computed(
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
         Ajustes de inventario
       </p>
     </div>
@@ -312,7 +312,7 @@ const ajustesNegativos = computed(
               <tr
                 class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
               >
-                <th class="px-4 py-3">Número</th>
+                <th class="px-4 py-3">#</th>
                 <th class="px-4 py-3">Tipo</th>
                 <th class="px-4 py-3">Motivo</th>
                 <th class="px-4 py-3">Productos</th>
@@ -336,7 +336,7 @@ const ajustesNegativos = computed(
               >
                 <td class="px-4 py-2">
                   <p class="font-medium text-slate-800 text-sm">
-                    #{{ ajuste.numero.toString() }}
+                    {{ ajuste.numero.toString() }}
                   </p>
                 </td>
 
