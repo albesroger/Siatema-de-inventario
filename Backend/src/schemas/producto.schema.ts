@@ -7,12 +7,6 @@ import { z } from "zod";
 export const crearProductoSchema = z.object({
   categoriaId: z.string().uuid("El categoriaId no es válido"),
 
-  codigo: z
-    .string()
-    .trim()
-    .min(1, "El código es obligatorio")
-    .max(100, "El código no puede superar los 100 caracteres"),
-
   codigoBarras: z
     .string()
     .trim()
@@ -66,13 +60,6 @@ export const crearProductoSchema = z.object({
 
 export const actualizarProductoSchema = z.object({
   categoriaId: z.string().uuid("El categoriaId no es válido").optional(),
-
-  codigo: z
-    .string()
-    .trim()
-    .min(1, "El código no puede estar vacío")
-    .max(100, "El código no puede superar los 100 caracteres")
-    .optional(),
 
   codigoBarras: z
     .string()

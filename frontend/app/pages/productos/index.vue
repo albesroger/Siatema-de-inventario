@@ -34,7 +34,6 @@ const unidadesMedida: UnidadMedida[] = [
 
 const form = reactive({
   categoriaId: "",
-  codigo: "",
   codigoBarras: "",
   nombre: "",
   descripcion: "",
@@ -260,7 +259,6 @@ const numberValue = (value: string | number | null | undefined) => {
 
 const resetForm = () => {
   form.categoriaId = "";
-  form.codigo = "";
   form.codigoBarras = "";
   form.nombre = "";
   form.descripcion = "";
@@ -281,7 +279,6 @@ const closeModal = () => {
 const fillForm = (producto: Producto) => {
   editingId.value = producto.id;
   form.categoriaId = producto.categoriaId;
-  form.codigo = producto.codigo;
   form.codigoBarras = producto.codigoBarras ?? "";
   form.nombre = producto.nombre;
   form.descripcion = producto.descripcion ?? "";
@@ -300,6 +297,7 @@ const openNew = () => {
 };
 
 const openEdit = async (producto: ProductoBajoStock | Producto) => {
+  accionMessage.value = "";
   try {
     const response = await $api<ApiResponse<Producto> | Producto>(
       `/productos/${producto.id}`,
@@ -310,11 +308,10 @@ const openEdit = async (producto: ProductoBajoStock | Producto) => {
       fillForm(productoCompleto);
     }
   } catch (error: any) {
-    formMessage.value =
+    accionMessage.value =
       error?.data?.message ||
       error?.message ||
       "No se pudo cargar el producto";
-    showModal.value = true;
   }
 };
 
@@ -323,7 +320,6 @@ const submitProducto = async () => {
 
   if (
     !form.categoriaId ||
-    !form.codigo ||
     !form.nombre ||
     !form.precioCompra ||
     !form.precioVenta
@@ -339,7 +335,6 @@ const submitProducto = async () => {
 
   const payload = {
     categoriaId: form.categoriaId,
-    codigo: form.codigo.trim(),
     codigoBarras: form.codigoBarras.trim() || undefined,
     nombre: form.nombre.trim(),
     descripcion: form.descripcion.trim() || undefined,
@@ -711,7 +706,7 @@ const cerrarEntradaModal = () => {
           <input
             v-model="busqueda"
             type="text"
-            placeholder="Buscar por nombre, código o código de barras..."
+            placeholder="Buscar por nombre o código de barras..."
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
           />
         </div>
@@ -808,7 +803,6 @@ const cerrarEntradaModal = () => {
                 class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
               >
                 <th class="px-4 py-3">Producto</th>
-                <th class="px-4 py-3">Código</th>
                 <th class="px-4 py-3">Categoría</th>
                 <th class="px-4 py-3">Stock</th>
                 <th class="px-4 py-3">Precios</th>
@@ -820,7 +814,7 @@ const cerrarEntradaModal = () => {
             <tbody class="divide-y divide-slate-100 bg-white">
               <tr v-if="!productosPending && productosVistas.length === 0">
                 <td
-                  colspan="8"
+                  colspan="7"
                   class="px-4 py-10 text-center text-sm text-slate-500"
                 >
                   No hay productos registrados todavía.
@@ -835,12 +829,6 @@ const cerrarEntradaModal = () => {
                 <td class="px-4 py-2">
                   <p class="font-semibold text-slate-800">
                     {{ producto.nombre }}
-                  </p>
-                </td>
-
-                <td class="px-4 py-2">
-                  <p class="text-sm text-slate-600 font-medium">
-                    {{ producto.codigo }}
                   </p>
                   <p class="text-xs text-slate-400">
                     {{ producto.unidadMedida }}
@@ -1029,28 +1017,15 @@ const cerrarEntradaModal = () => {
                 </div>
               </div>
 
-              <div class="grid gap-3 sm:grid-cols-2">
-                <div class="min-w-0">
-                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                    >Código *</label
-                  >
-                  <input
-                    v-model="form.codigo"
-                    type="text"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
-                  />
-                </div>
-
-                <div class="min-w-0">
-                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                    >Código barras</label
-                  >
-                  <input
-                    v-model="form.codigoBarras"
-                    type="text"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
-                  />
-                </div>
+              <div class="min-w-0">
+                <label class="mb-1.5 block text-sm font-medium text-slate-700"
+                  >Código barras</label
+                >
+                <input
+                  v-model="form.codigoBarras"
+                  type="text"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                />
               </div>
 
               <div class="min-w-0">
@@ -1193,7 +1168,7 @@ const cerrarEntradaModal = () => {
                 v-if="entradaProducto"
                 class="truncate text-sm text-slate-500"
               >
-                {{ entradaProducto.nombre }} · {{ entradaProducto.codigo }}
+                {{ entradaProducto.nombre }}
               </p>
             </div>
             <button
@@ -1224,7 +1199,7 @@ const cerrarEntradaModal = () => {
                       {{ entradaProducto.nombre }}
                     </p>
                     <p class="text-xs text-slate-500">
-                      Código: {{ entradaProducto.codigo }}
+                      Unidad: {{ entradaProducto.unidadMedida }}
                     </p>
                   </div>
                   <span

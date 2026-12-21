@@ -1,9 +1,9 @@
+import { randomUUID } from "crypto";
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../config/database.js";
 
 interface CrearProductoDTO {
   categoriaId: string;
-  codigo: string;
   codigoBarras?: string;
   nombre: string;
   descripcion?: string;
@@ -62,28 +62,15 @@ export class ProductoService {
     }
 
     // =========================================
-    // 2. VALIDAR CÓDIGO DUPLICADO
-    // =========================================
-
-    const productoExistente = await prisma.producto.findFirst({
-      where: {
-        codigo: data.codigo,
-      },
-    });
-
-    if (productoExistente) {
-      throw new Error("Ya existe un producto con ese código");
-    }
-
-    // =========================================
-    // 3. CREAR PRODUCTO
+    // 2. CREAR PRODUCTO
     // =========================================
 
     return prisma.producto.create({
       data: {
         categoriaId: data.categoriaId,
 
-        codigo: data.codigo,
+        // El código es interno y ya no se solicita al usuario.
+        codigo: `PRD-${randomUUID()}`,
 
         codigoBarras: data.codigoBarras,
 
@@ -237,7 +224,6 @@ export class ProductoService {
     return prisma.producto.findFirst({
       where: {
         id,
-        estado: "ACTIVO",
       },
       include: {
         categoria: true,
@@ -282,26 +268,7 @@ export class ProductoService {
     }
 
     // =========================================
-    // 3. VALIDAR CÓDIGO SI VIENE
-    // =========================================
-
-    if (data.codigo && data.codigo !== producto.codigo) {
-      const productoExistente = await prisma.producto.findFirst({
-        where: {
-          codigo: data.codigo,
-          NOT: {
-            id,
-          },
-        },
-      });
-
-      if (productoExistente) {
-        throw new Error("Ya existe otro producto con ese código");
-      }
-    }
-
-    // =========================================
-    // 4. ACTUALIZAR
+    // 3. ACTUALIZAR
     // =========================================
 
     return prisma.producto.update({
@@ -311,7 +278,6 @@ export class ProductoService {
 
       data: {
         categoriaId: data.categoriaId,
-        codigo: data.codigo,
         codigoBarras: data.codigoBarras,
         nombre: data.nombre,
         descripcion: data.descripcion,
