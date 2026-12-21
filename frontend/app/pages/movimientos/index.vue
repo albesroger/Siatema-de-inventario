@@ -7,6 +7,7 @@ import type {
   Movimiento,
   PaginatedResponse,
 } from "~/types/producto";
+import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -313,15 +314,30 @@ const irAReporte = () => {
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ Number(movimiento.cantidad).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      movimiento.cantidad,
+                      movimiento.producto.unidadMedida,
+                    )
+                  }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ Number(movimiento.stockAnterior).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      movimiento.stockAnterior,
+                      movimiento.producto.unidadMedida,
+                    )
+                  }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ Number(movimiento.stockPosterior).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      movimiento.stockPosterior,
+                      movimiento.producto.unidadMedida,
+                    )
+                  }}
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
@@ -448,13 +464,23 @@ const irAReporte = () => {
               <div>
                 <p class="text-sm font-medium text-slate-500">Cantidad</p>
                 <p class="text-slate-800">
-                  {{ Number(selectedMovimiento.cantidad).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      selectedMovimiento.cantidad,
+                      selectedMovimiento.producto.unidadMedida,
+                    )
+                  }}
                 </p>
               </div>
               <div>
                 <p class="text-sm font-medium text-slate-500">Stock anterior</p>
                 <p class="text-slate-800">
-                  {{ Number(selectedMovimiento.stockAnterior).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      selectedMovimiento.stockAnterior,
+                      selectedMovimiento.producto.unidadMedida,
+                    )
+                  }}
                 </p>
               </div>
               <div>
@@ -462,7 +488,12 @@ const irAReporte = () => {
                   Stock posterior
                 </p>
                 <p class="text-slate-800">
-                  {{ Number(selectedMovimiento.stockPosterior).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      selectedMovimiento.stockPosterior,
+                      selectedMovimiento.producto.unidadMedida,
+                    )
+                  }}
                 </p>
               </div>
               <div>

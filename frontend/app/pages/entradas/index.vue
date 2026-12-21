@@ -11,6 +11,7 @@ import type {
   Proveedor,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -414,6 +415,9 @@ const eliminarDetalleEntrada = (id: string) => {
 const nombreProductoEntrada = (productoId: string) =>
   productosDisponibles.value.find((p) => p.id === productoId)?.nombre || "—";
 
+const unidadProductoEntrada = (productoId: string) =>
+  productosDisponibles.value.find((p) => p.id === productoId)?.unidadMedida;
+
 const subtotalDetalleEntrada = (detalle: {
   cantidad: number;
   costoUnitario: number;
@@ -810,7 +814,12 @@ const submitEntrada = async () => {
                       {{ nombreProductoEntrada(detalle.productoId) }}
                     </td>
                     <td class="px-3 py-1.5 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          unidadProductoEntrada(detalle.productoId),
+                        )
+                      }}
                     </td>
                     <td class="px-3 py-1.5 text-sm text-slate-600">
                       {{ money.format(Number(detalle.costoUnitario)) }}
@@ -949,7 +958,12 @@ const submitEntrada = async () => {
                       <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{ money.format(Number(detalle.costoUnitario)) }}

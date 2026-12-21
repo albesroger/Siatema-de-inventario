@@ -111,7 +111,7 @@ export class DashboardService {
       topProductosData.map(async (p) => {
         const producto = await prisma.producto.findUnique({
           where: { id: p.productoId },
-          select: { stockActual: true },
+          select: { stockActual: true, unidadMedida: true },
         });
         return {
           nombre: p.nombre,
@@ -119,6 +119,7 @@ export class DashboardService {
           cantidad: p.cantidad,
           precioVenta: p.precioVenta,
           stockActual: producto ? Number(producto.stockActual) : 0,
+          unidadMedida: producto?.unidadMedida ?? "UNIDAD",
         };
       }),
     );
@@ -219,6 +220,7 @@ export class DashboardService {
           select: {
             nombre: true,
             codigo: true,
+            unidadMedida: true,
           },
         },
       },

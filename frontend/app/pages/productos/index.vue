@@ -13,6 +13,7 @@ import type {
   UnidadMedida,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -853,10 +854,23 @@ const cerrarEntradaModal = () => {
                           : 'text-slate-700 font-medium'
                       "
                     >
-                      {{ producto.stockActual }}
+                      {{
+                        formatearCantidad(
+                          producto.stockActual,
+                          producto.unidadMedida,
+                        )
+                      }}
                     </span>
                   </p>
-                  <p>Mín: {{ producto.stockMinimo }}</p>
+                  <p>
+                    Mín:
+                    {{
+                      formatearCantidad(
+                        producto.stockMinimo,
+                        producto.unidadMedida,
+                      )
+                    }}
+                  </p>
                 </td>
 
                 <td class="px-4 py-2 text-sm text-slate-600">
@@ -1216,11 +1230,21 @@ const cerrarEntradaModal = () => {
                 <p class="mt-2 text-xs text-slate-600">
                   Stock actual:
                   <span class="font-semibold text-slate-800">
-                    {{ Number(entradaProducto.stockActual).toFixed(3) }}
+                    {{
+                      formatearCantidad(
+                        entradaProducto.stockActual,
+                        entradaProducto.unidadMedida,
+                      )
+                    }}
                   </span>
                   → Stock posterior:
                   <span class="font-semibold text-green-700">
-                    {{ entradaStockPosterior.toFixed(3) }}
+                    {{
+                      formatearCantidad(
+                        entradaStockPosterior,
+                        entradaProducto.unidadMedida,
+                      )
+                    }}
                   </span>
                 </p>
               </div>

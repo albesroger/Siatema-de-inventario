@@ -4,6 +4,7 @@ definePageMeta({
 });
 
 import type { ApiResponse, Ajuste, ProductoParaVenta } from "~/types/producto";
+import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -64,7 +65,10 @@ const agregarProductoAlAjuste = () => {
   }
 
   if (tipoAjuste.value === "NEGATIVO" && cantidad > Number(producto.stockActual)) {
-    formMessage.value = `Stock insuficiente. Disponible: ${producto.stockActual}`;
+    formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
+      producto.stockActual,
+      producto.unidadMedida,
+    )}`;
     return;
   }
 
@@ -490,13 +494,28 @@ const ajustesNegativos = computed(
                       <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.stockAnterior).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.stockAnterior,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.stockNuevo).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.stockNuevo,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                   </tr>
                 </tbody>
@@ -585,7 +604,12 @@ const ajustesNegativos = computed(
                       :value="producto.id"
                     >
                       {{ producto.nombre }} ({{ producto.codigo }}) - Stock:
-                      {{ Number(producto.stockActual).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          producto.stockActual,
+                          producto.unidadMedida,
+                        )
+                      }}
                     </option>
                   </select>
                 </div>
@@ -637,7 +661,12 @@ const ajustesNegativos = computed(
                       <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                     <td class="px-4 py-3">
                       <button

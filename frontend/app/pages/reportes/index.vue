@@ -4,6 +4,7 @@ definePageMeta({
 });
 
 import type { ApiResponse } from "~/types/producto";
+import { formatearCantidad } from "~/utils/stock";
 
 const route = useRoute();
 const router = useRouter();
@@ -335,10 +336,20 @@ const totalCantidadVentas = computed(() => ventas.value.length);
                   {{ mov.producto?.nombre || "—" }}
                 </td>
                 <td class="px-4 py-3 text-sm text-slate-600 text-right">
-                  {{ Number(mov.cantidad).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      mov.cantidad,
+                      mov.producto?.unidadMedida,
+                    )
+                  }}
                 </td>
                 <td class="px-4 py-3 text-sm text-slate-600 text-right">
-                  {{ Number(mov.stockPosterior).toFixed(3) }}
+                  {{
+                    formatearCantidad(
+                      mov.stockPosterior,
+                      mov.producto?.unidadMedida,
+                    )
+                  }}
                 </td>
                 <td class="px-4 py-3 text-sm text-slate-600">
                   {{ mov.usuario?.nombre || "—" }}

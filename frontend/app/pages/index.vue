@@ -4,6 +4,7 @@ definePageMeta({
 });
 
 import type { ApiResponse, DashboardStats } from "~/types/producto";
+import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -273,7 +274,7 @@ const tipoMovimientoColors: Record<string, string> = {
               <td
                 class="px-4 py-3 text-sm text-slate-600 text-right font-semibold"
               >
-                {{ producto.cantidad.toFixed(3) }}
+                {{ formatearCantidad(producto.cantidad, producto.unidadMedida) }}
               </td>
               <td
                 class="px-4 py-3 text-sm text-right"
@@ -283,7 +284,12 @@ const tipoMovimientoColors: Record<string, string> = {
                     : 'text-slate-600'
                 "
               >
-                {{ producto.stockActual.toFixed(3) }}
+                {{
+                  formatearCantidad(
+                    producto.stockActual,
+                    producto.unidadMedida,
+                  )
+                }}
               </td>
             </tr>
           </tbody>
@@ -338,13 +344,28 @@ const tipoMovimientoColors: Record<string, string> = {
                 >
               </td>
               <td class="px-4 py-3 text-sm text-slate-600 text-right">
-                {{ movimiento.cantidad.toFixed(3) }}
+                {{
+                  formatearCantidad(
+                    movimiento.cantidad,
+                    movimiento.producto.unidadMedida,
+                  )
+                }}
               </td>
               <td class="px-4 py-3 text-sm text-slate-600 text-right">
-                {{ movimiento.stockAnterior.toFixed(3) }}
+                {{
+                  formatearCantidad(
+                    movimiento.stockAnterior,
+                    movimiento.producto.unidadMedida,
+                  )
+                }}
               </td>
               <td class="px-4 py-3 text-sm text-slate-600 text-right">
-                {{ movimiento.stockPosterior.toFixed(3) }}
+                {{
+                  formatearCantidad(
+                    movimiento.stockPosterior,
+                    movimiento.producto.unidadMedida,
+                  )
+                }}
               </td>
               <td class="px-4 py-3 text-sm text-slate-600">
                 {{ new Date(movimiento.createdAt).toLocaleString("es-CU") }}

@@ -5,6 +5,8 @@ import { CrearVentaInput, AnularVentaInput } from "../schemas/venta.schema.js";
 import { transaccionSerializada } from "../utils/transaccion.js";
 import { diaLocal } from "./cierreCaja.service.js";
 
+const UNIDADES_ENTERAS = new Set(["UNIDAD", "CAJA", "PAQUETE", "DOCENA"]);
+
 export class VentaService {
   async crearVenta(
     data: CrearVentaInput,
@@ -112,6 +114,15 @@ export class VentaService {
         }
 
         const cantidad = new Prisma.Decimal(detalle.cantidad);
+
+        if (
+          UNIDADES_ENTERAS.has(producto.unidadMedida) &&
+          !cantidad.isInteger()
+        ) {
+          throw new Error(
+            `La cantidad del producto "${producto.nombre}" debe ser un número entero`,
+          );
+        }
 
         const precioUnitario = producto.precioVenta;
 

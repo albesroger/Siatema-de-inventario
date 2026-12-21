@@ -10,6 +10,7 @@ import type {
   Salida,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -297,7 +298,10 @@ const agregarProductoSalida = () => {
   }
 
   if (cantidad > Number(producto.stockActual)) {
-    formMessage.value = `Stock insuficiente. Disponible: ${producto.stockActual}`;
+    formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
+      producto.stockActual,
+      producto.unidadMedida,
+    )}`;
     return;
   }
 
@@ -307,7 +311,10 @@ const agregarProductoSalida = () => {
 
   if (existente) {
     if (existente.cantidad + cantidad > Number(producto.stockActual)) {
-      formMessage.value = `Stock insuficiente. Disponible: ${producto.stockActual}`;
+      formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
+        producto.stockActual,
+        producto.unidadMedida,
+      )}`;
       return;
     }
     existente.cantidad += cantidad;
@@ -353,6 +360,9 @@ const eliminarDetalleSalida = (id: string) => {
 
 const nombreProducto = (productoId: string) =>
   productosDisponibles.value.find((p) => p.id === productoId)?.nombre || "—";
+
+const unidadProducto = (productoId: string) =>
+  productosDisponibles.value.find((p) => p.id === productoId)?.unidadMedida;
 
 const submitSalida = async () => {
   formMessage.value = "";
@@ -698,7 +708,13 @@ const submitSalida = async () => {
                       :value="producto.id"
                     >
                       {{ producto.nombre }}
-                      (Stock: {{ Number(producto.stockActual).toFixed(3) }})
+                      (Stock:
+                      {{
+                        formatearCantidad(
+                          producto.stockActual,
+                          producto.unidadMedida,
+                        )
+                      }})
                     </option>
                   </select>
                   <p class="mt-0.5 text-xs font-medium text-slate-500">Producto</p>
@@ -753,7 +769,12 @@ const submitSalida = async () => {
                       {{ nombreProducto(detalle.productoId) }}
                     </td>
                     <td class="px-3 py-1.5 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          unidadProducto(detalle.productoId),
+                        )
+                      }}
                     </td>
                     <td class="px-3 py-1.5 text-right">
                       <button
@@ -898,7 +919,12 @@ const submitSalida = async () => {
                       >
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{ detalle.observaciones || "—" }}

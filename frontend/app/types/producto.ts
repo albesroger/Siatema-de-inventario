@@ -261,6 +261,7 @@ export interface DashboardStats {
       cantidad: number;
       precioVenta: number;
       stockActual: number;
+      unidadMedida: string;
     }[];
   };
   entradas: {
@@ -291,6 +292,7 @@ export interface DashboardStats {
     producto: {
       nombre: string;
       codigo: string;
+      unidadMedida: string;
     };
     createdAt: string;
   }[];

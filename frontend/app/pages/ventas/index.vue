@@ -13,6 +13,7 @@ import type {
   VentaDetalleProducto,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearCantidad, esUnidadEntera } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -206,11 +207,34 @@ const loadProductosParaVenta = async () => {
 };
 
 // Precio del producto seleccionado para mostrarlo automáticamente.
-const precioProductoSeleccionado = computed(() => {
-  const producto = productosDisponibles.value.find(
+const productoSeleccionado = computed(() =>
+  productosDisponibles.value.find(
     (p) => p.id === productoSeleccionadoId.value,
-  );
-  return producto ? Number(producto.precioVenta) : 0;
+  ),
+);
+
+const precioProductoSeleccionado = computed(() =>
+  productoSeleccionado.value ? Number(productoSeleccionado.value.precioVenta) : 0,
+);
+
+const cantidadMinima = computed(() =>
+  esUnidadEntera(productoSeleccionado.value?.unidadMedida) ? 1 : 0.001,
+);
+
+const pasoCantidad = computed(() =>
+  esUnidadEntera(productoSeleccionado.value?.unidadMedida) ? 1 : 0.001,
+);
+
+watch(productoSeleccionadoId, () => {
+  if (
+    esUnidadEntera(productoSeleccionado.value?.unidadMedida) &&
+    !Number.isInteger(Number(cantidadProducto.value))
+  ) {
+    cantidadProducto.value = Math.max(
+      1,
+      Math.round(Number(cantidadProducto.value) || 1),
+    );
+  }
 });
 
 // Escáner de código de barras (USB tipo teclado)
@@ -330,8 +354,16 @@ const agregarAlCarrito = () => {
     return;
   }
 
+  if (esUnidadEntera(producto.unidadMedida) && !Number.isInteger(cantidad)) {
+    formMessage.value = "La cantidad debe ser un número entero para esta unidad.";
+    return;
+  }
+
   if (cantidad > Number(producto.stockActual)) {
-    formMessage.value = `Stock insuficiente. Disponible: ${producto.stockActual}`;
+    formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
+      producto.stockActual,
+      producto.unidadMedida,
+    )}`;
     return;
   }
 
@@ -340,7 +372,10 @@ const agregarAlCarrito = () => {
   if (existente) {
     const nuevaCantidad = Number(existente.cantidad) + cantidad;
     if (nuevaCantidad > Number(producto.stockActual)) {
-      formMessage.value = `Stock insuficiente. Disponible: ${producto.stockActual}`;
+      formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
+        producto.stockActual,
+        producto.unidadMedida,
+      )}`;
       return;
     }
     existente.cantidad = nuevaCantidad;
@@ -381,14 +416,35 @@ const actualizarCantidad = (itemId: string, cantidad: number) => {
     return;
   }
 
+  if (esUnidadEntera(item.producto.unidadMedida) && !Number.isInteger(cantidad)) {
+    formMessage.value = "La cantidad debe ser un número entero para esta unidad.";
+    return;
+  }
+
   if (cantidad > Number(producto.stockActual)) {
-    formMessage.value = `Stock insuficiente. Disponible: ${producto.stockActual}`;
+    formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
+      producto.stockActual,
+      producto.unidadMedida,
+    )}`;
     return;
   }
 
   item.cantidad = cantidad;
   item.subtotal = cantidad * Number(item.precioUnitario);
   formMessage.value = "";
+};
+
+const cambiarCantidadCarrito = (itemId: string, event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const item = carrito.value.find((i) => i.id === itemId);
+  if (!item) return;
+
+  actualizarCantidad(itemId, Number(input.value));
+
+  const actualizado = carrito.value.find((i) => i.id === itemId);
+  if (actualizado) {
+    input.value = String(actualizado.cantidad);
+  }
 };
 
 const subtotalCarrito = computed(() =>
@@ -742,7 +798,13 @@ const submitVenta = async () => {
                       :value="producto.id"
                     >
                       {{ producto.nombre }}
-                      (Stock: {{ Number(producto.stockActual).toFixed(3) }})
+                      (Stock:
+                      {{
+                        formatearCantidad(
+                          producto.stockActual,
+                          producto.unidadMedida,
+                        )
+                      }})
                     </option>
                   </select>
                   <p class="mt-0.5 text-xs font-medium text-slate-500">Producto</p>
@@ -753,8 +815,8 @@ const submitVenta = async () => {
                     <input
                       v-model.number="cantidadProducto"
                       type="number"
-                      min="1"
-                      step="0.001"
+                      :min="cantidadMinima"
+                      :step="pasoCantidad"
                       placeholder="Cantidad"
                       class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
@@ -822,15 +884,10 @@ const submitVenta = async () => {
                       <input
                         :value="item.cantidad"
                         type="number"
-                        min="1"
-                        step="0.001"
+                        :min="esUnidadEntera(item.producto.unidadMedida) ? 1 : 0.001"
+                        :step="esUnidadEntera(item.producto.unidadMedida) ? 1 : 0.001"
                         class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-sm"
-                        @change="
-                          actualizarCantidad(
-                            item.id,
-                            Number(($event.target as HTMLInputElement).value),
-                          )
-                        "
+                        @change="cambiarCantidadCarrito(item.id, $event)"
                       />
                     </td>
                     <td class="px-3 py-1.5 text-sm text-slate-600 font-medium">
@@ -960,7 +1017,12 @@ const submitVenta = async () => {
                       <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
-                      {{ Number(detalle.cantidad).toFixed(3) }}
+                      {{
+                        formatearCantidad(
+                          detalle.cantidad,
+                          detalle.producto.unidadMedida,
+                        )
+                      }}
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{ money.format(Number(detalle.precioUnitario)) }}
