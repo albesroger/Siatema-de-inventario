@@ -344,16 +344,48 @@ export class ProductoService {
     }
 
     // =========================================
-    // 2. ELIMINAR LÓGICAMENTE
+    // 2. SI ESTÁ ACTIVO, SOLO SE INACTIVA
     // =========================================
 
-    return prisma.producto.update({
+    if (producto.estado !== "INACTIVO") {
+      return prisma.producto.update({
+        where: {
+          id,
+        },
+
+        data: {
+          estado: "INACTIVO",
+        },
+      });
+    }
+
+    // =========================================
+    // 3. SI YA ESTÁ INACTIVO, ELIMINAR DEFINITIVAMENTE
+    // =========================================
+
+    const [
+      ventas,
+      entradas,
+      salidas,
+      ajustes,
+      movimientos,
+    ] = await Promise.all([
+      prisma.detalle_venta.count({ where: { productoId: id } }),
+      prisma.detalle_entrada.count({ where: { productoId: id } }),
+      prisma.detalle_salida.count({ where: { productoId: id } }),
+      prisma.detalle_ajuste.count({ where: { productoId: id } }),
+      prisma.movimiento_inventario.count({ where: { productoId: id } }),
+    ]);
+
+    if (ventas + entradas + salidas + ajustes + movimientos > 0) {
+      throw new Error(
+        "No se puede eliminar definitivamente el producto porque tiene ventas, entradas, salidas, ajustes o movimientos asociados",
+      );
+    }
+
+    return prisma.producto.delete({
       where: {
         id,
-      },
-
-      data: {
-        estado: "INACTIVO",
       },
     });
   }

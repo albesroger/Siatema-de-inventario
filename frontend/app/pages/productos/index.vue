@@ -46,6 +46,7 @@ const form = reactive({
 
 const editingId = ref<string | null>(null);
 const formMessage = ref("");
+const accionMessage = ref("");
 const showModal = ref(false);
 
 // ========================================================
@@ -382,12 +383,25 @@ const submitProducto = async () => {
 };
 
 const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
-  const confirmed = await confirmar({
-    title: "Eliminar producto",
-    message: `¿Eliminar el producto «${producto.nombre}»? Esta acción no se puede deshacer.`,
-    confirmText: "Eliminar",
-    variant: "danger",
-  });
+  accionMessage.value = "";
+
+  const esInactivo = producto.estado === "INACTIVO";
+
+  const confirmed = await confirmar(
+    esInactivo
+      ? {
+          title: "Eliminar producto",
+          message: `¿Eliminar definitivamente el producto «${producto.nombre}»? Esta acción no se puede deshacer.`,
+          confirmText: "Eliminar definitivamente",
+          variant: "danger",
+        }
+      : {
+          title: "Inactivar producto",
+          message: `¿Inactivar el producto «${producto.nombre}»? Dejará de aparecer en la lista de activos y podrá eliminarlo definitivamente desde Inactivos.`,
+          confirmText: "Inactivar",
+          variant: "warning",
+        },
+  );
 
   if (!confirmed) return;
 
@@ -408,7 +422,7 @@ const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
 
     await Promise.all([recargarProductos(), cargarConteosProductos()]);
   } catch (error: any) {
-    formMessage.value =
+    accionMessage.value =
       error?.data?.message ||
       error?.message ||
       "No se pudo eliminar el producto";
@@ -609,6 +623,14 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
           </div>
         </div>
 
+        <div
+          v-if="accionMessage"
+          role="alert"
+          class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+        >
+          {{ accionMessage }}
+        </div>
+
         <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
@@ -733,10 +755,15 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
 
                     <button
                       type="button"
-                      class="rounded-lg border border-red-200 px-2 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                      :class="[
+                        'rounded-lg border px-2 py-1 text-sm font-medium transition',
+                        producto.estado === 'ACTIVO'
+                          ? 'border-amber-200 text-amber-700 hover:bg-amber-50'
+                          : 'border-red-200 text-red-700 hover:bg-red-50',
+                      ]"
                       @click="eliminarProducto(producto)"
                     >
-                      Eliminar
+                      {{ producto.estado === "ACTIVO" ? "Inactivar" : "Eliminar" }}
                     </button>
                   </div>
                 </td>
