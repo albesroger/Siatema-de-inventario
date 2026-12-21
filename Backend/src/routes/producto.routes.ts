@@ -55,6 +55,13 @@ router.put(
   controller.actualizar.bind(controller),
 );
 
+router.patch(
+  "/:id/reactivar",
+  authenticate,
+  authorize("ADMINISTRADOR"),
+  controller.reactivar.bind(controller),
+);
+
 router.delete(
   "/:id",
   authenticate,

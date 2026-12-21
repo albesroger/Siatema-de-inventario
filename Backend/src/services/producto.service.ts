@@ -325,6 +325,61 @@ export class ProductoService {
   }
 
   // ========================================================
+  // REACTIVAR PRODUCTO
+  // ========================================================
+
+  async reactivar(id: string) {
+    // =========================================
+    // 1. BUSCAR PRODUCTO
+    // =========================================
+
+    const producto = await prisma.producto.findFirst({
+      where: {
+        id,
+      },
+    });
+
+    if (!producto) {
+      throw new Error("Producto no encontrado");
+    }
+
+    if (producto.estado === "ACTIVO") {
+      return producto;
+    }
+
+    // =========================================
+    // 2. VALIDAR QUE SU CATEGORÍA ESTÉ ACTIVA
+    // =========================================
+
+    const categoria = await prisma.categoria.findFirst({
+      where: {
+        id: producto.categoriaId,
+        estado: "ACTIVO",
+      },
+    });
+
+    if (!categoria) {
+      throw new Error(
+        "No se puede reactivar el producto porque su categoría está inactiva",
+      );
+    }
+
+    // =========================================
+    // 3. REACTIVAR
+    // =========================================
+
+    return prisma.producto.update({
+      where: {
+        id,
+      },
+
+      data: {
+        estado: "ACTIVO",
+      },
+    });
+  }
+
+  // ========================================================
   // ELIMINAR
   // ========================================================
 

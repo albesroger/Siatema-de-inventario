@@ -215,6 +215,45 @@ export class ProductoController {
   }
 
   // ========================================================
+  // REACTIVAR PRODUCTO
+  // ========================================================
+
+  async reactivar(req: AuthRequest, res: Response) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          message: "Usuario no autenticado",
+        });
+      }
+
+      const { id } = req.params;
+
+      if (typeof id !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "El ID del producto es obligatorio",
+        });
+      }
+
+      const producto = await productoService.reactivar(id);
+
+      return res.status(200).json({
+        success: true,
+        data: serializeBigInt(producto),
+      });
+    } catch (error) {
+      console.error("Error al reactivar producto:", error);
+
+      return res.status(400).json({
+        success: false,
+        message:
+          mensajeSeguro(error, "Error al reactivar el producto"),
+      });
+    }
+  }
+
+  // ========================================================
   // ELIMINAR PRODUCTO
   // ========================================================
 

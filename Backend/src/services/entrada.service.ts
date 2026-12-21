@@ -101,12 +101,11 @@ export class EntradaService {
           id: {
             in: productoIds,
           },
-          estado: "ACTIVO",
         },
       });
 
       if (productos.length !== new Set(productoIds).size) {
-        throw new Error("Uno o más productos no existen o están inactivos");
+        throw new Error("Uno o más productos no existen");
       }
 
       // =========================================

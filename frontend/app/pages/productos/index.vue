@@ -9,6 +9,7 @@ import type {
   PaginatedResponse,
   Producto,
   ProductoBajoStock,
+  Proveedor,
   UnidadMedida,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
@@ -382,6 +383,37 @@ const submitProducto = async () => {
   }
 };
 
+const reactivarProducto = async (producto: ProductoBajoStock | Producto) => {
+  accionMessage.value = "";
+
+  const confirmed = await confirmar({
+    title: "Reactivar producto",
+    message: `¿Reactivar el producto «${producto.nombre}»? Volverá a estar disponible para las operaciones del sistema.`,
+    confirmText: "Reactivar",
+    variant: "primary",
+  });
+
+  if (!confirmed) return;
+
+  try {
+    await $api(`/productos/${producto.id}/reactivar`, {
+      method: "PATCH",
+    });
+
+    busqueda.value = "";
+    filtroCategoria.value = "TODAS";
+    paginaActual.value = 1;
+    modoBajoStock.value = false;
+
+    await Promise.all([recargarProductos(), cargarConteosProductos()]);
+  } catch (error: any) {
+    accionMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo reactivar el producto";
+  }
+};
+
 const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
   accionMessage.value = "";
 
@@ -449,17 +481,155 @@ const categoriaNombre = (categoriaId: string) => {
   );
 };
 
-const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
-  navigateTo({
-    path: "/entradas",
-    query: {
-      reponerProducto: producto.id,
-      reponerNombre: producto.nombre,
-      reponerSugerido: String(
-        "sugeridoCompra" in producto ? producto.sugeridoCompra : 0,
+// ========================================================
+// MODAL: REPONER PRODUCTO (NUEVA ENTRADA)
+// ========================================================
+
+const showEntradaModal = ref(false);
+const entradaProducto = ref<ProductoBajoStock | Producto | null>(null);
+const entradaDispositivos = ref<
+  { id: string; nombre: string; estado: string }[]
+>([]);
+const entradaProveedores = ref<Proveedor[]>([]);
+const entradaCargando = ref(false);
+const entradaGuardando = ref(false);
+const entradaMessage = ref("");
+
+const entradaForm = reactive({
+  dispositivoId: "",
+  proveedorId: "",
+  cantidad: 1,
+  costoUnitario: 0,
+});
+
+const entradaTotal = computed(
+  () =>
+    Math.max(
+      0,
+      Number(entradaForm.cantidad || 0) *
+        Number(entradaForm.costoUnitario || 0),
+    ),
+);
+
+const entradaStockPosterior = computed(
+  () =>
+    Number(entradaProducto.value?.stockActual ?? 0) +
+    Math.max(0, Number(entradaForm.cantidad || 0)),
+);
+
+const cargarDatosEntrada = async () => {
+  entradaCargando.value = true;
+  try {
+    const [dispositivosResponse, proveedoresResponse] = await Promise.all([
+      $api<ApiResponse<{ id: string; nombre: string; estado: string }[]>>(
+        "/dispositivos",
       ),
-    },
-  });
+      $api<ApiResponse<Proveedor[]>>("/proveedores"),
+    ]);
+
+    entradaDispositivos.value = (dispositivosResponse.data ?? []).filter(
+      (d) => d.estado === "ACTIVO",
+    );
+    entradaProveedores.value = (proveedoresResponse.data ?? []).filter(
+      (p) => p.estado === "ACTIVO",
+    );
+
+    const cajaPrincipal = entradaDispositivos.value.find(
+      (d) => d.nombre?.trim().toLowerCase() === "caja principal",
+    );
+    entradaForm.dispositivoId =
+      cajaPrincipal?.id ?? entradaDispositivos.value[0]?.id ?? "";
+  } catch (error: any) {
+    entradaMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudieron cargar los datos para la entrada.";
+  } finally {
+    entradaCargando.value = false;
+  }
+};
+
+const registrarEntradaProducto = async () => {
+  if (!entradaProducto.value) return;
+
+  entradaMessage.value = "";
+
+  const cantidad = Number(entradaForm.cantidad);
+  if (!Number.isFinite(cantidad) || cantidad <= 0) {
+    entradaMessage.value = "La cantidad debe ser mayor que 0.";
+    return;
+  }
+
+  const costoUnitario = Number(entradaForm.costoUnitario);
+  if (!Number.isFinite(costoUnitario) || costoUnitario < 0) {
+    entradaMessage.value = "El costo unitario no puede ser negativo.";
+    return;
+  }
+
+  if (!entradaForm.dispositivoId) {
+    entradaMessage.value = "Selecciona un dispositivo.";
+    return;
+  }
+
+  entradaGuardando.value = true;
+  try {
+    await $api("/entradas", {
+      method: "POST",
+      body: {
+        proveedorId: entradaForm.proveedorId || undefined,
+        dispositivoId: entradaForm.dispositivoId,
+        detalles: [
+          {
+            productoId: entradaProducto.value.id,
+            cantidad,
+            costoUnitario,
+          },
+        ],
+      },
+    });
+
+    showEntradaModal.value = false;
+    entradaProducto.value = null;
+
+    await Promise.all([
+      modoBajoStock.value
+        ? recargarProductosBajoStock()
+        : recargarProductos(),
+      cargarConteosProductos(),
+    ]);
+  } catch (error: any) {
+    entradaMessage.value =
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo registrar la entrada.";
+  } finally {
+    entradaGuardando.value = false;
+  }
+};
+
+const abrirParaReponer = async (producto: ProductoBajoStock | Producto) => {
+  entradaProducto.value = producto;
+  entradaMessage.value = "";
+  entradaForm.proveedorId = "";
+  entradaForm.dispositivoId = "";
+  entradaForm.cantidad =
+    "sugeridoCompra" in producto && producto.sugeridoCompra > 0
+      ? producto.sugeridoCompra
+      : Math.max(
+          1,
+          Number(producto.stockMinimo) - Number(producto.stockActual),
+        );
+  entradaForm.costoUnitario =
+    "precioCompra" in producto ? Number(producto.precioCompra) || 0 : 0;
+  showEntradaModal.value = true;
+  await cargarDatosEntrada();
+};
+
+const cerrarEntradaModal = () => {
+  if (entradaGuardando.value) return;
+  showEntradaModal.value = false;
+  entradaProducto.value = null;
+  entradaMessage.value = "";
 };
 </script>
 
@@ -644,7 +814,7 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 <th class="px-4 py-3">Precios</th>
                 <th class="px-4 py-3">Estado</th>
                 <th class="px-4 py-3">Reponer</th>
-                <th class="px-4 py-3">Acciones</th>
+                <th class="px-4 py-3 justify-center flex">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
@@ -744,13 +914,22 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                 </td>
 
                 <td class="px-4 py-2">
-                  <div v-if="authStore.isAdmin" class="flex gap-1">
+                  <div v-if="authStore.isAdmin" class="flex  gap-1">
                     <button
                       type="button"
                       class="rounded-lg border border-blue-200 px-2 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
                       @click="openEdit(producto)"
                     >
                       Editar
+                    </button>
+
+                    <button
+                      v-if="producto.estado === 'INACTIVO'"
+                      type="button"
+                      class="rounded-lg border border-green-200 px-2 py-1 text-sm font-medium text-green-700 transition hover:bg-green-50"
+                      @click="reactivarProducto(producto)"
+                    >
+                      Reactivar
                     </button>
 
                     <button
@@ -978,6 +1157,220 @@ const abrirParaReponer = (producto: ProductoBajoStock | Producto) => {
                   class="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto"
                 >
                   {{ editingId ? "Actualizar" : "Guardar" }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </teleport>
+
+    <!-- Modal: Reponer producto (nueva entrada) -->
+    <teleport to="body">
+      <div
+        v-if="showEntradaModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
+      >
+        <div
+          class="absolute inset-0 bg-black/50"
+          @click="cerrarEntradaModal"
+        ></div>
+
+        <div
+          class="relative flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Nueva entrada"
+        >
+          <div
+            class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6"
+          >
+            <div class="min-w-0">
+              <h3 class="text-lg font-semibold text-green-700 sm:text-xl">
+                Nueva entrada
+              </h3>
+              <p
+                v-if="entradaProducto"
+                class="truncate text-sm text-slate-500"
+              >
+                {{ entradaProducto.nombre }} · {{ entradaProducto.codigo }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              aria-label="Cerrar"
+              :disabled="entradaGuardando"
+              @click="cerrarEntradaModal"
+            >
+              ✕
+            </button>
+          </div>
+
+          <form
+            class="flex min-h-0 flex-1 flex-col"
+            @submit.prevent="registrarEntradaProducto"
+          >
+            <div
+              class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4"
+            >
+              <div
+                v-if="entradaProducto"
+                class="rounded-xl border border-green-200 bg-green-50 px-3 py-2.5"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-slate-800">
+                      {{ entradaProducto.nombre }}
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      Código: {{ entradaProducto.codigo }}
+                    </p>
+                  </div>
+                  <span
+                    :class="[
+                      'inline-flex rounded-full px-2 py-1 text-xs font-medium',
+                      entradaProducto.estado === 'ACTIVO'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-700',
+                    ]"
+                  >
+                    {{ entradaProducto.estado }}
+                  </span>
+                </div>
+                <p class="mt-2 text-xs text-slate-600">
+                  Stock actual:
+                  <span class="font-semibold text-slate-800">
+                    {{ Number(entradaProducto.stockActual).toFixed(3) }}
+                  </span>
+                  → Stock posterior:
+                  <span class="font-semibold text-green-700">
+                    {{ entradaStockPosterior.toFixed(3) }}
+                  </span>
+                </p>
+              </div>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >Dispositivo *</label
+                  >
+                  <select
+                    v-model="entradaForm.dispositivoId"
+                    :disabled="entradaCargando || entradaGuardando"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                  >
+                    <option value="">
+                      {{
+                        entradaCargando
+                          ? "Cargando dispositivos..."
+                          : "Selecciona un dispositivo"
+                      }}
+                    </option>
+                    <option
+                      v-for="dispositivo in entradaDispositivos"
+                      :key="dispositivo.id"
+                      :value="dispositivo.id"
+                    >
+                      {{ dispositivo.nombre }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="min-w-0">
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >Proveedor</label
+                  >
+                  <select
+                    v-model="entradaForm.proveedorId"
+                    :disabled="entradaCargando || entradaGuardando"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                  >
+                    <option value="">Sin proveedor</option>
+                    <option
+                      v-for="proveedor in entradaProveedores"
+                      :key="proveedor.id"
+                      :value="proveedor.id"
+                    >
+                      {{ proveedor.nombre }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >Cantidad *</label
+                  >
+                  <input
+                    v-model.number="entradaForm.cantidad"
+                    type="number"
+                    min="0.001"
+                    step="0.001"
+                    :disabled="entradaGuardando"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                  />
+                </div>
+
+                <div class="min-w-0">
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >Costo unitario *</label
+                  >
+                  <input
+                    v-model.number="entradaForm.costoUnitario"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    :disabled="entradaGuardando"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div
+                class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+              >
+                <span class="font-medium text-slate-600">Total de la entrada</span>
+                <span class="text-base font-bold text-green-700">
+                  {{ money.format(entradaTotal) }}
+                </span>
+              </div>
+            </div>
+
+            <div
+              class="shrink-0 space-y-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6"
+            >
+              <div
+                v-if="entradaMessage"
+                class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+              >
+                {{ entradaMessage }}
+              </div>
+
+              <div
+                class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+              >
+                <button
+                  type="button"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto"
+                  :disabled="entradaGuardando"
+                  @click="cerrarEntradaModal"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  :disabled="
+                    entradaGuardando ||
+                    entradaCargando ||
+                    !entradaForm.dispositivoId
+                  "
+                >
+                  {{
+                    entradaGuardando ? "Registrando..." : "Registrar entrada"
+                  }}
                 </button>
               </div>
             </div>
