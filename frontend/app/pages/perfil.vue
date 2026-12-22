@@ -28,7 +28,8 @@ const cambiarPassword = async () => {
   }
 
   if (form.passwordNueva.length < 10) {
-    errorMessage.value = "La nueva contraseña debe tener al menos 10 caracteres.";
+    errorMessage.value =
+      "La nueva contraseña debe tener al menos 10 caracteres.";
     return;
   }
 
@@ -53,7 +54,7 @@ const cambiarPassword = async () => {
           passwordActual: form.passwordActual,
           passwordNueva: form.passwordNueva,
         },
-      }
+      },
     );
 
     // La contraseña nueva revoca las demás sesiones; el backend devuelve
@@ -66,7 +67,9 @@ const cambiarPassword = async () => {
     mensaje.value = "Contraseña actualizada correctamente.";
   } catch (error: any) {
     errorMessage.value =
-      error?.data?.message || error?.message || "No se pudo actualizar la contraseña.";
+      error?.data?.message ||
+      error?.message ||
+      "No se pudo actualizar la contraseña.";
   } finally {
     guardando.value = false;
   }
@@ -93,7 +96,7 @@ const cargarNegocio = async () => {
 
   try {
     const response = await $api<{ success: boolean; data: Negocio }>(
-      "/negocio"
+      "/negocio",
     );
 
     negocioForm.nombre = response.data.nombre ?? "";
@@ -114,12 +117,14 @@ const guardarNegocio = async () => {
   negocioError.value = "";
 
   if (negocioForm.nombre.trim().length < 2) {
-    negocioError.value = "El nombre del negocio debe tener al menos 2 caracteres.";
+    negocioError.value =
+      "El nombre del negocio debe tener al menos 2 caracteres.";
     return;
   }
 
   if (!/^[A-Za-z]{3}$/.test(negocioForm.moneda.trim())) {
-    negocioError.value = "La moneda debe ser un código de 3 letras (por ejemplo CUP).";
+    negocioError.value =
+      "La moneda debe ser un código de 3 letras (por ejemplo CUP).";
     return;
   }
 
@@ -137,7 +142,7 @@ const guardarNegocio = async () => {
           telefono: negocioForm.telefono.trim() || null,
           moneda: negocioForm.moneda.trim().toUpperCase(),
         },
-      }
+      },
     );
 
     negocioForm.moneda = response.data.moneda;
@@ -171,35 +176,47 @@ onMounted(cargarNegocio);
 </script>
 
 <template>
-  <section class="space-y-6">
+  <section class="space-y-4">
     <div
       class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
+      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
         Mi perfil
       </p>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-2">
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h3 class="text-lg font-semibold text-green-800 mb-4">Datos de la cuenta</h3>
+    <div class="flex gap-6 lg:grid-cols-2">
+      <div
+        class="rounded-lg bg-white pt-3 px-4 shadow-sm ring-1 ring-slate-200 w-1/3"
+      >
+        <h3 class="text-lg font-semibold text-green-800 mb-2">
+          Datos de la cuenta
+        </h3>
 
         <dl class="space-y-3 text-sm">
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Nombre</dt>
-            <dd class="font-medium text-slate-900">{{ authStore.usuario?.nombre }}</dd>
+            <dd class="font-medium text-slate-900">
+              {{ authStore.usuario?.nombre }}
+            </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Usuario</dt>
-            <dd class="font-medium text-slate-900">{{ authStore.usuario?.username }}</dd>
+            <dd class="font-medium text-slate-900">
+              {{ authStore.usuario?.username }}
+            </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Rol</dt>
-            <dd class="font-medium text-slate-900">{{ authStore.usuario?.rol }}</dd>
+            <dd class="font-medium text-slate-900">
+              {{ authStore.usuario?.rol }}
+            </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Negocio</dt>
-            <dd class="font-medium text-slate-900">{{ authStore.negocioNombre }}</dd>
+            <dd class="font-medium text-slate-900">
+              {{ authStore.negocioNombre }}
+            </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Moneda</dt>
@@ -208,75 +225,94 @@ onMounted(cargarNegocio);
         </dl>
       </div>
 
-      <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h3 class="text-lg font-semibold text-green-800 mb-4">Cambiar contraseña</h3>
+      <div
+        class="rounded-lg bg-white py-3 px-4 shadow-sm ring-1 ring-slate-200 w-"
+      >
+        <h3 class="text-lg font-semibold text-green-800 mb-2">
+          Cambiar contraseña
+        </h3>
 
-        <p class="mb-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+        <p
+          class="mb-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800"
+        >
           Si estás usando la contraseña por defecto de una versión anterior,
           cámbiala ahora por una contraseña segura de al menos 10 caracteres.
         </p>
 
         <form class="space-y-4" @submit.prevent="cambiarPassword">
-          <div>
-            <label for="passwordActual" class="block text-sm font-medium text-slate-700 mb-1">
-              Contraseña actual
-            </label>
-            <input
-              id="passwordActual"
-              v-model="form.passwordActual"
-              type="password"
-              autocomplete="current-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
+          <div class="flex justify-around gap-8">
+            <div>
+              <label
+                for="passwordActual"
+                class="block text-sm font-medium text-slate-700 mb-1"
+              >
+                Contraseña actual
+              </label>
+              <input
+                id="passwordActual"
+                v-model="form.passwordActual"
+                type="password"
+                autocomplete="current-password"
+                class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                for="passwordNueva"
+                class="block text-sm font-medium text-slate-700 mb-1"
+              >
+                Nueva contraseña (mínimo 10 caracteres)
+              </label>
+              <input
+                id="passwordNueva"
+                v-model="form.passwordNueva"
+                type="password"
+                autocomplete="new-password"
+                class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                for="confirmarNueva"
+                class="block text-sm font-medium text-slate-700 mb-1"
+              >
+                Repetir nueva contraseña
+              </label>
+              <input
+                id="confirmarNueva"
+                v-model="form.confirmar"
+                type="password"
+                autocomplete="new-password"
+                class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
           </div>
 
-          <div>
-            <label for="passwordNueva" class="block text-sm font-medium text-slate-700 mb-1">
-              Nueva contraseña (mínimo 10 caracteres)
-            </label>
-            <input
-              id="passwordNueva"
-              v-model="form.passwordNueva"
-              type="password"
-              autocomplete="new-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
+          <div class="flex gap-10 justify-center">
+            <div
+              v-if="errorMessage"
+              class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+            >
+              {{ errorMessage }}
+            </div>
 
-          <div>
-            <label for="confirmarNueva" class="block text-sm font-medium text-slate-700 mb-1">
-              Repetir nueva contraseña
-            </label>
-            <input
-              id="confirmarNueva"
-              v-model="form.confirmar"
-              type="password"
-              autocomplete="new-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
+            <div
+              v-if="mensaje"
+              class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
+            >
+              {{ mensaje }}
+            </div>
 
-          <div
-            v-if="errorMessage"
-            class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          >
-            {{ errorMessage }}
+            <button
+              type="submit"
+              :disabled="guardando"
+              class="h-10 w-2/4 rounded-lg bg-green-700 px-2 py-1 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {{ guardando ? "Guardando..." : "Actualizar contraseña" }}
+            </button>
           </div>
-
-          <div
-            v-if="mensaje"
-            class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
-          >
-            {{ mensaje }}
-          </div>
-
-          <button
-            type="submit"
-            :disabled="guardando"
-            class="w-full rounded-lg bg-green-700 px-4 py-2 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {{ guardando ? "Guardando..." : "Actualizar contraseña" }}
-          </button>
         </form>
       </div>
     </div>
@@ -285,15 +321,20 @@ onMounted(cargarNegocio);
       v-if="authStore.isAdmin"
       class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200"
     >
-      <h3 class="text-lg font-semibold text-green-800 mb-1">Datos del negocio</h3>
+      <h3 class="text-lg font-semibold text-green-800 mb-1">
+        Datos del negocio
+      </h3>
       <p class="mb-4 text-sm text-slate-500">
         Esta información aparece en la aplicación y en los documentos impresos.
       </p>
 
       <form class="space-y-4" @submit.prevent="guardarNegocio">
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-3">
           <div>
-            <label for="negocioNombre" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="negocioNombre"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Nombre del negocio
             </label>
             <input
@@ -305,7 +346,10 @@ onMounted(cargarNegocio);
           </div>
 
           <div>
-            <label for="negocioNombreComercial" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="negocioNombreComercial"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Nombre comercial (opcional)
             </label>
             <input
@@ -317,7 +361,10 @@ onMounted(cargarNegocio);
           </div>
 
           <div>
-            <label for="negocioDireccion" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="negocioDireccion"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Dirección (opcional)
             </label>
             <input
@@ -327,9 +374,13 @@ onMounted(cargarNegocio);
               class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
-
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3 items-end">
           <div>
-            <label for="negocioTelefono" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="negocioTelefono"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Teléfono (opcional)
             </label>
             <input
@@ -340,41 +391,30 @@ onMounted(cargarNegocio);
             />
           </div>
 
-          <div>
-            <label for="negocioMoneda" class="block text-sm font-medium text-slate-700 mb-1">
-              Moneda (código de 3 letras)
-            </label>
-            <input
-              id="negocioMoneda"
-              v-model="negocioForm.moneda"
-              type="text"
-              maxlength="3"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 uppercase outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
+          <div
+            v-if="negocioError"
+            class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+          >
+            {{ negocioError }}
           </div>
-        </div>
 
-        <div
-          v-if="negocioError"
-          class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-        >
-          {{ negocioError }}
-        </div>
+          <div
+            v-if="negocioMensaje"
+            class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
+          >
+            {{ negocioMensaje }}
+          </div>
 
-        <div
-          v-if="negocioMensaje"
-          class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
-        >
-          {{ negocioMensaje }}
+          <button
+            type="submit"
+            :disabled="negocioGuardando"
+            class="h-10 rounded-lg bg-green-700 px-2 py-1 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {{
+              negocioGuardando ? "Guardando..." : "Guardar datos del negocio"
+            }}
+          </button>
         </div>
-
-        <button
-          type="submit"
-          :disabled="negocioGuardando"
-          class="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {{ negocioGuardando ? "Guardando..." : "Guardar datos del negocio" }}
-        </button>
       </form>
     </div>
   </section>
