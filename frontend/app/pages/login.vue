@@ -58,7 +58,9 @@ const handleLogin = async () => {
     await navigateTo("/");
   } catch (error: any) {
     errorMessage.value =
-      error?.data?.message || error?.message || "Usuario o contraseña incorrectos";
+      error?.data?.message ||
+      error?.message ||
+      "Usuario o contraseña incorrectos";
   } finally {
     loading.value = false;
   }
@@ -119,21 +121,23 @@ const handleSetup = async () => {
   <div class="flex min-h-screen items-center justify-center px-4">
     <div class="w-full max-w-md">
       <div class="bg-white rounded-2xl shadow-2xl shadow-green-300 p-8">
-        <div class="text-center mb-8">
-          <h1 class="text-3xl font-bold text-green-600">
+        <div class="text-center mb-1 flex flex-col items-center gap-1">
+          <div class="flex items-center gap-2">
+            <img src="/Logo.png" class="h-20 w-auto" />
+          </div>
+          <h1 class="text-2xl font-bold text-green-600">
             {{ modo === "setup" ? "Configuración inicial" : "Iniciar sesión" }}
           </h1>
 
-          <p class="mt-2 text-green-700">
-            {{
-              modo === "setup"
-                ? "Crea el administrador del sistema"
-                : "Sistema de gestión de inventario"
-            }}
+          <p class="text-green-700">
+            {{ modo === "setup" ? "Crea el administrador del sistema" : "" }}
           </p>
         </div>
 
-        <div v-if="modo === 'cargando'" class="py-8 text-center text-sm text-slate-500">
+        <div
+          v-if="modo === 'cargando'"
+          class="py-8 text-center text-sm text-slate-500"
+        >
           Comprobando configuración...
         </div>
 
@@ -143,7 +147,10 @@ const handleSetup = async () => {
           @submit.prevent="handleSetup"
         >
           <div>
-            <label for="negocioNombre" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="negocioNombre"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Nombre del negocio
             </label>
 
@@ -157,7 +164,10 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="nombreAdmin" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="nombreAdmin"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Nombre del administrador
             </label>
 
@@ -171,7 +181,10 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="usernameSetup" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="usernameSetup"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Usuario
             </label>
 
@@ -185,7 +198,10 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="passwordSetup" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="passwordSetup"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Contraseña (mínimo 10 caracteres)
             </label>
 
@@ -199,7 +215,10 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="confirmarPassword" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="confirmarPassword"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Repetir contraseña
             </label>
 
@@ -230,7 +249,10 @@ const handleSetup = async () => {
 
         <form v-else class="space-y-5" @submit.prevent="handleLogin">
           <div>
-            <label for="username" class="block text-md font-medium text-slate-700 mb-2">
+            <label
+              for="username"
+              class="block text-md font-medium text-slate-700 mb-2"
+            >
               Usuario
             </label>
 
@@ -245,7 +267,10 @@ const handleSetup = async () => {
           </div>
 
           <div>
-            <label for="password" class="block text-md font-medium text-slate-700 mb-2">
+            <label
+              for="password"
+              class="block text-md font-medium text-slate-700 mb-2"
+            >
               Contraseña
             </label>
 

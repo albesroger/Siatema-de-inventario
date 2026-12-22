@@ -49,10 +49,10 @@ const isActive = (to: string) => {
 <template>
   <aside class="flex h-full flex-col overflow-y-auto bg-[#064028] text-white">
     <div class="border-b border-white/20 px-4 py-2 pt-3 space-y-1">
-      <p class="text-md uppercase tracking-[0.2em] text-white">
-        {{ authStore.negocioNombre }}
-      </p>
-      <p class="mt-1 text-sm text-white/80">Panel administrativo</p>
+      <div class="flex items-center gap-2">
+        <img src="/Logo.png" class="h-12 w-auto" />
+      </div>
+      <p class="mt-1 text-sm text-white">Panel administrativo</p>
     </div>
 
     <nav class="flex-1 space-y-1 px-2.5 py-3">
