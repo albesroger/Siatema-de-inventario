@@ -50,7 +50,7 @@ const isActive = (to: string) => {
   <aside class="flex h-full flex-col overflow-y-auto bg-[#064028] text-white">
     <div class="border-b border-white/20 px-4 py-2 pt-3 space-y-1">
       <div class="flex items-center gap-2">
-        <img src="/Logo.png" class="h-12 w-auto" />
+        <img src="/QADVA_white.png" class="h-10 w-auto" />
       </div>
       <p class="mt-1 text-sm text-white">Panel administrativo</p>
     </div>
