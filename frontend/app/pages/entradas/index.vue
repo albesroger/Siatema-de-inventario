@@ -11,6 +11,7 @@ import type {
   Proveedor,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearDinero } from "~/utils/dinero";
 import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
@@ -18,14 +19,10 @@ const { $api } = useNuxtApp();
 const route = useRoute();
 const { confirm: confirmar } = useConfirm();
 
-const money = computed(
-  () =>
-    new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: authStore.moneda,
-      maximumFractionDigits: 2,
-    }),
-);
+const money = computed(() => ({
+  format: (value: string | number | null | undefined) =>
+    formatearDinero(value, authStore.moneda),
+}));
 
 const entradas = ref<Entrada[]>([]);
 const entradasPending = ref(true);

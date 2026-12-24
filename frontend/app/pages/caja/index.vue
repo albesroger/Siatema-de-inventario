@@ -6,6 +6,7 @@ definePageMeta({
 import type { ApiResponse } from "~/types/producto";
 import type { CierreCaja, EstadoCaja } from "~/types/caja";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearDinero } from "~/utils/dinero";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
@@ -28,14 +29,10 @@ const cierreForm = reactive({
   observaciones: "",
 });
 
-const money = computed(
-  () =>
-    new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: authStore.moneda,
-      maximumFractionDigits: 2,
-    }),
-);
+const money = computed(() => ({
+  format: (value: string | number | null | undefined) =>
+    formatearDinero(value, authStore.moneda),
+}));
 
 const hora = (valor: string | null) =>
   valor

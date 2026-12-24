@@ -4,6 +4,7 @@ definePageMeta({
 });
 
 import type { ApiResponse, DashboardStats } from "~/types/producto";
+import { formatearDinero } from "~/utils/dinero";
 import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
@@ -35,14 +36,10 @@ watch(periodo, () => {
   loadStats();
 });
 
-const money = computed(
-  () =>
-    new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: authStore.moneda,
-      maximumFractionDigits: 2,
-    }),
-);
+const money = computed(() => ({
+  format: (value: string | number | null | undefined) =>
+    formatearDinero(value, authStore.moneda),
+}));
 
 const metodoPagoLabels: Record<string, string> = {
   EFECTIVO: "Efectivo",

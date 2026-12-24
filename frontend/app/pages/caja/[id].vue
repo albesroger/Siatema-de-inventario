@@ -5,6 +5,7 @@ definePageMeta({
 
 import type { ApiResponse } from "~/types/producto";
 import type { CierreCajaDetalle, MetodoPagoCierre } from "~/types/caja";
+import { formatearDinero } from "~/utils/dinero";
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -14,14 +15,10 @@ const cierre = ref<CierreCajaDetalle | null>(null);
 const cargando = ref(true);
 const error = ref("");
 
-const money = computed(
-  () =>
-    new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: authStore.moneda,
-      maximumFractionDigits: 2,
-    }),
-);
+const money = computed(() => ({
+  format: (value: string | number | null | undefined) =>
+    formatearDinero(value, authStore.moneda),
+}));
 
 const fechaDia = (valor: string | null) => {
   if (!valor) return "—";

@@ -13,6 +13,7 @@ import type {
   UnidadMedida,
 } from "~/types/producto";
 import { useConfirm } from "~/composables/useConfirm";
+import { formatearDinero } from "~/utils/dinero";
 import { formatearCantidad } from "~/utils/stock";
 
 const authStore = useAuthStore();
@@ -235,14 +236,10 @@ watch(busqueda, () => {
 const productos = computed(() => productosData.value);
 const categorias = computed(() => categoriasData.value ?? []);
 
-const money = computed(
-  () =>
-    new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: authStore.moneda,
-      maximumFractionDigits: 2,
-    }),
-);
+const money = computed(() => ({
+  format: (value: string | number | null | undefined) =>
+    formatearDinero(value, authStore.moneda),
+}));
 
 const numberValue = (value: string | number | null | undefined) => {
   if (value === null || value === undefined) {
