@@ -1107,9 +1107,6 @@ const submitVenta = async () => {
                   >
                     <td class="px-4 py-3 text-sm text-slate-800">
                       {{ detalle.producto.nombre }}
-                      <span class="text-slate-500"
-                        >({{ detalle.producto.codigo }})</span
-                      >
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{

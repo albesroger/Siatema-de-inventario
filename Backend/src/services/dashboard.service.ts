@@ -276,6 +276,9 @@ export class DashboardService {
       });
     }
 
+    // El dashboard muestra el día más reciente primero.
+    ventasPorDia.reverse();
+
     return {
       periodo,
       fechaInicio: fechaInicio.toISOString(),

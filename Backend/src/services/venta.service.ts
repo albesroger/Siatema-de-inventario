@@ -375,8 +375,25 @@ export class VentaService {
                 id: true,
                 codigo: true,
                 nombre: true,
+                unidadMedida: true,
               },
             },
+          },
+        },
+        // El detalle en el frontend muestra quién la hizo y desde
+        // qué dispositivo; sin esto la lista llegaba sin esos datos.
+        usuario: {
+          select: {
+            id: true,
+            nombre: true,
+            username: true,
+          },
+        },
+        dispositivo: {
+          select: {
+            id: true,
+            nombre: true,
+            identificador: true,
           },
         },
       },
