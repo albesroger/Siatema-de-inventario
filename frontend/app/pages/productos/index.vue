@@ -43,7 +43,7 @@ const form = reactive({
   precioCompra: "",
   precioVenta: "",
   stockMinimo: "",
-  stockMaximo: "",
+  stockActual: "0"
 });
 
 const editingId = ref<string | null>(null);
@@ -264,7 +264,7 @@ const resetForm = () => {
   form.precioCompra = "";
   form.precioVenta = "";
   form.stockMinimo = "";
-  form.stockMaximo = "";
+  form.stockActual = "0";
   editingId.value = null;
   formMessage.value = "";
 };
@@ -284,7 +284,7 @@ const fillForm = (producto: Producto) => {
   form.precioCompra = String(producto.precioCompra);
   form.precioVenta = String(producto.precioVenta);
   form.stockMinimo = String(producto.stockMinimo);
-  form.stockMaximo = producto.stockMaximo ? String(producto.stockMaximo) : "";
+  form.stockActual = producto.stockActual ? String(producto.stockActual) : "0";
   formMessage.value = "";
   showModal.value = true;
 };
@@ -338,7 +338,7 @@ const submitProducto = async () => {
     precioCompra: numberValue(form.precioCompra),
     precioVenta: numberValue(form.precioVenta),
     stockMinimo: numberValue(form.stockMinimo),
-    stockMaximo: numberValue(form.stockMaximo),
+    stockActual: numberValue(form.stockActual),
   };
 
   const fueEdicion = Boolean(editingId.value);
@@ -974,7 +974,7 @@ const cerrarEntradaModal = () => {
             @submit.prevent="submitProducto"
           >
             <div
-              class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4"
+              class="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4"
             >
               <div class="grid gap-3 sm:grid-cols-2">
                 <div class="min-w-0">
@@ -1041,11 +1041,11 @@ const cerrarEntradaModal = () => {
                 <label class="mb-1.5 block text-sm font-medium text-slate-700"
                   >Descripción</label
                 >
-                <textarea
+                <input
                   v-model="form.descripcion"
                   rows="2"
                   class="w-full resize-y rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
-                ></textarea>
+                ></input>
               </div>
 
               <div class="grid gap-3 sm:grid-cols-2">
@@ -1092,10 +1092,10 @@ const cerrarEntradaModal = () => {
 
                 <div class="min-w-0">
                   <label class="mb-1.5 block text-sm font-medium text-slate-700"
-                    >Stock máximo</label
+                    >Stock actual</label
                   >
                   <input
-                    v-model="form.stockMaximo"
+                    v-model="form.stockActual"
                     type="number"
                     min="0"
                     step="0.001"
