@@ -266,7 +266,9 @@ const procesarScan = () => {
   }
 
   productoSeleccionadoId.value = producto.id;
-  cantidadProducto.value = 1;
+  // Mantener la cantidad que el usuario haya escrito (si es > 0), sino default a 1
+  const currentQty = Number(cantidadProducto.value);
+  cantidadProducto.value = currentQty > 0 ? currentQty : 1;
   agregarAlCarrito();
   scanInput.value = "";
   nextTick(() => scanInputRef.value?.focus());

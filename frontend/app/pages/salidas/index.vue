@@ -348,7 +348,9 @@ const procesarScanSalida = () => {
   }
 
   productoSeleccionadoId.value = producto.id;
-  cantidadSalida.value = 1;
+  // Mantener la cantidad que el usuario haya escrito (si es > 0), sino default a 1
+  const currentQty = Number(cantidadSalida.value);
+  cantidadSalida.value = currentQty > 0 ? currentQty : 1;
   agregarProductoSalida();
   scanSalidaInput.value = "";
   nextTick(() => scanSalidaRef.value?.focus());

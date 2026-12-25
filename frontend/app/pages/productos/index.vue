@@ -894,7 +894,7 @@ const cerrarEntradaModal = () => {
               </td>
 
               <td class="px-4 py-3">
-                <div v-if="authStore.isAdmin" class="flex flex-wrap gap-2">
+                <div v-if="authStore.isAdmin" class="flex gap-2">
                   <button
                     type="button"
                     class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
