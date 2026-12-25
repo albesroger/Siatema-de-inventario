@@ -147,6 +147,19 @@ label[class] {
 	}
 }
 
+/* Bloqueo de scroll del fondo cuando hay un modal o el drawer móvil
+   abierto. Los overlays usan `fixed inset-0` con z-40 (drawer móvil),
+   z-50 (modales de página) o z-[60] (confirmación). El scroll interno
+   de cada modal (overflow-y-auto) no se ve afectado. */
+html:has(.fixed.inset-0.z-40),
+html:has(.fixed.inset-0.z-50),
+html:has(.fixed.inset-0.z-\[60\]),
+body:has(.fixed.inset-0.z-40),
+body:has(.fixed.inset-0.z-50),
+body:has(.fixed.inset-0.z-\[60\]) {
+	overflow: hidden;
+}
+
 /* Scrollbar discreto */
 * {
 	scrollbar-width: thin;

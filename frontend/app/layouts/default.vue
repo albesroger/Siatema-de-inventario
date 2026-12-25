@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, ref } from "vue";
+import { onUnmounted, provide, ref, watch } from "vue";
 import AppSidebar from "~/components/layout/AppSidebar.vue";
 import AppTopbar from "~/components/layout/AppTopbar.vue";
 
@@ -10,6 +10,19 @@ const closeSidebar = () => {
 const toggleSidebar = () => {
   sidebarOpen.value = !sidebarOpen.value;
 };
+
+// Sin scroll en la parte de atrás mientras el drawer móvil está abierto.
+// (Los modales se bloquean con la regla :has() de assets/css/main.css.)
+watch(sidebarOpen, (open) => {
+  if (!import.meta.client) return;
+  document.documentElement.style.overflow = open ? "hidden" : "";
+});
+
+onUnmounted(() => {
+  if (import.meta.client) {
+    document.documentElement.style.overflow = "";
+  }
+});
 
 provide("sidebar-open", sidebarOpen);
 provide("sidebar-close", closeSidebar);
