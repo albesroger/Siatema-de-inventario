@@ -22,9 +22,9 @@ const filtroTipo = ref<"TODOS" | "POSITIVO" | "NEGATIVO">("TODOS");
 // ========================================================
 
 const tipoAjuste = ref<"POSITIVO" | "NEGATIVO">("POSITIVO");
-const motivoAjuste = ref<"DIFERENCIA_CONTEO" | "ERROR_REGISTRO" | "CORRECCION" | "OTRO">(
-  "DIFERENCIA_CONTEO"
-);
+const motivoAjuste = ref<
+  "DIFERENCIA_CONTEO" | "ERROR_REGISTRO" | "CORRECCION" | "OTRO"
+>("DIFERENCIA_CONTEO");
 const observacionesAjuste = ref("");
 const productosDisponibles = ref<ProductoParaVenta[]>([]);
 const productoSeleccionadoId = ref("");
@@ -32,9 +32,7 @@ const cantidadAjuste = ref(1);
 const formMessage = ref("");
 
 const productoSeleccionado = computed(() =>
-  productosDisponibles.value.find(
-    (p) => p.id === productoSeleccionadoId.value,
-  ),
+  productosDisponibles.value.find((p) => p.id === productoSeleccionadoId.value),
 );
 
 const cantidadMinima = computed(() =>
@@ -75,7 +73,7 @@ const agregarProductoAlAjuste = () => {
   }
 
   const producto = productosDisponibles.value.find(
-    (p) => p.id === productoSeleccionadoId.value
+    (p) => p.id === productoSeleccionadoId.value,
   );
 
   if (!producto) {
@@ -91,11 +89,15 @@ const agregarProductoAlAjuste = () => {
   }
 
   if (esUnidadEntera(producto.unidadMedida) && !Number.isInteger(cantidad)) {
-    formMessage.value = "La cantidad debe ser un número entero para esta unidad.";
+    formMessage.value =
+      "La cantidad debe ser un número entero para esta unidad.";
     return;
   }
 
-  if (tipoAjuste.value === "NEGATIVO" && cantidad > Number(producto.stockActual)) {
+  if (
+    tipoAjuste.value === "NEGATIVO" &&
+    cantidad > Number(producto.stockActual)
+  ) {
     formMessage.value = `Stock insuficiente. Disponible: ${formatearCantidad(
       producto.stockActual,
       producto.unidadMedida,
@@ -241,193 +243,213 @@ const motivoLabels: Record<string, string> = {
 
 const totalAjustes = computed(() => ajustes.value.length);
 const ajustesPositivos = computed(
-  () => ajustes.value.filter((a) => a.tipo === "POSITIVO").length
+  () => ajustes.value.filter((a) => a.tipo === "POSITIVO").length,
 );
 const ajustesNegativos = computed(
-  () => ajustes.value.filter((a) => a.tipo === "NEGATIVO").length
+  () => ajustes.value.filter((a) => a.tipo === "NEGATIVO").length,
 );
 </script>
 
 <template>
-  <section class="space-y-3">
-    <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
+  <section class="space-y-4">
+    <button
+      v-if="authStore.isAdmin"
+      type="button"
+      class="btn-primary"
+      @click="openCreateModal"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
-        Ajustes de inventario
-      </p>
-    </div>
+      Nuevo ajuste
+    </button>
 
-    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
+    <div class="grid gap-3 sm:gap-4 md:grid-cols-3">
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Total ajustes:</p>
-        <p class="text-xl font-bold text-slate-800">{{ totalAjustes }}</p>
-      </div>
-
-      <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
-      >
-        <p class="text-lg text-slate-700 font-medium">Positivos:</p>
-        <p class="text-xl font-bold text-emerald-600">{{ ajustesPositivos }}</p>
-      </div>
-
-      <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
-      >
-        <p class="text-lg text-slate-700 font-medium">Negativos:</p>
-        <p class="text-xl font-bold text-red-600">{{ ajustesNegativos }}</p>
-      </div>
-    </div>
-
-    <div class="space-y-3">
-      <div
-        class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
-      >
-        <button
-          v-if="authStore.isAdmin"
-          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
-          @click="openCreateModal"
+        <p
+          class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
         >
-          Nuevo ajuste
-        </button>
+          Total ajustes:
+        </p>
+        <p
+          class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-800"
+        >
+          {{ totalAjustes }}
+        </p>
       </div>
 
-      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 class="text-lg font-semibold text-green-800">Listado de ajustes</h2>
-            <p class="mt-1 text-sm text-slate-500">
-              Consulta el historial de ajustes de inventario.
-            </p>
-          </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
+      >
+        <p
+          class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
+        >
+          Positivos:
+        </p>
+        <p
+          class="text-2xl font-extrabold tracking-tight tabular-nums text-emerald-600"
+        >
+          {{ ajustesPositivos }}
+        </p>
+      </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
-              <button
-                v-for="tipo in ['TODOS', 'POSITIVO', 'NEGATIVO']"
-                :key="tipo"
-                type="button"
-                :class="[
-                  'px-3 py-1.5 text-sm font-medium transition',
-                  filtroTipo === tipo
-                    ? 'bg-green-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-50',
-                ]"
-                @click="filtroTipo = tipo as any"
-              >
-                {{
-                  tipo === "TODOS"
-                    ? "Todos"
-                    : tipo === "POSITIVO"
+      <div
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
+      >
+        <p
+          class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
+        >
+          Negativos:
+        </p>
+        <p
+          class="text-2xl font-extrabold tracking-tight tabular-nums text-red-600"
+        >
+          {{ ajustesNegativos }}
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5"
+    >
+      <div
+        class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">
+            Listado de ajustes
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Consulta el historial de ajustes de inventario.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex rounded-xl border border-slate-200 overflow-hidden">
+            <button
+              v-for="tipo in ['TODOS', 'POSITIVO', 'NEGATIVO']"
+              :key="tipo"
+              type="button"
+              :class="[
+                'px-3 py-1.5 text-sm font-medium transition',
+                filtroTipo === tipo
+                  ? 'bg-green-600 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50',
+              ]"
+              @click="filtroTipo = tipo as any"
+            >
+              {{
+                tipo === "TODOS"
+                  ? "Todos"
+                  : tipo === "POSITIVO"
                     ? "Positivos"
                     : "Negativos"
-                }}
-              </button>
-            </div>
-          </div>
-
-          <div class="text-sm text-slate-500">
-            {{
-              ajustesPending
-                ? "Cargando ajustes..."
-                : `${ajustesFiltrados.length} registros`
-            }}
+              }}
+            </button>
           </div>
         </div>
 
-        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
-          <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
-              <tr
-                class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
-              >
-                <th class="px-4 py-3">#</th>
-                <th class="px-4 py-3">Tipo</th>
-                <th class="px-4 py-3">Motivo</th>
-                <th class="px-4 py-3">Productos</th>
-                <th class="px-4 py-3">Usuario</th>
-                <th class="px-4 py-3">Estado</th>
-                <th class="px-4 py-3">Fecha</th>
-                <th class="px-4 py-3">Acciones</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!ajustesPending && ajustesFiltrados.length === 0">
-                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
-                  No hay ajustes registrados todavía.
-                </td>
-              </tr>
-
-              <tr
-                v-for="ajuste in ajustesFiltrados"
-                :key="ajuste.id"
-                class="align-center"
-              >
-                <td class="px-4 py-2">
-                  <p class="font-medium text-slate-800 text-sm">
-                    {{ ajuste.numero.toString() }}
-                  </p>
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                  <span
-                    :class="[
-                      'inline-flex rounded-full px-2 py-1 text-xs font-medium',
-                      ajuste.tipo === 'POSITIVO'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-red-100 text-red-700',
-                    ]"
-                  >
-                    {{ ajuste.tipo }}
-                  </span>
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ motivoLabels[ajuste.motivo] || ajuste.motivo }}
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ ajuste.detalles?.length ?? 0 }} items
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ ajuste.usuario?.nombre || "—" }}
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                  <span
-                    :class="[
-                      'inline-flex rounded-full px-2 py-1 text-xs font-medium',
-                      ajuste.estado === 'COMPLETADA'
-                        ? 'bg-green-100 text-green-700 justify-center'
-                        : 'bg-red-100 text-red-700 justify-center w-24',
-                    ]"
-                  >
-                    {{ ajuste.estado }}
-                  </span>
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ new Date(ajuste.createdAt).toLocaleDateString("es-CU") }}
-                </td>
-
-                <td class="px-4 py-2">
-                  <div class="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
-                      @click="verDetalle(ajuste)"
-                    >
-                      Detalles
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="text-sm text-slate-500">
+          {{
+            ajustesPending
+              ? "Cargando ajustes..."
+              : `${ajustesFiltrados.length} registros`
+          }}
         </div>
+      </div>
+
+      <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50/80">
+            <tr
+              class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+            >
+              <th class="px-4 py-3">#</th>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3">Motivo</th>
+              <th class="px-4 py-3">Productos</th>
+              <th class="px-4 py-3">Usuario</th>
+              <th class="px-4 py-3">Estado</th>
+              <th class="px-4 py-3">Fecha</th>
+              <th class="px-4 py-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            <tr v-if="!ajustesPending && ajustesFiltrados.length === 0">
+              <td
+                colspan="8"
+                class="px-4 py-10 text-center text-sm text-slate-500"
+              >
+                No hay ajustes registrados todavía.
+              </td>
+            </tr>
+
+            <tr
+              v-for="ajuste in ajustesFiltrados"
+              :key="ajuste.id"
+              class="align-center"
+            >
+              <td class="px-4 py-3">
+                <p class="font-medium text-slate-800 text-sm">
+                  {{ ajuste.numero.toString() }}
+                </p>
+              </td>
+
+              <td class="px-4 py-2 text-sm text-slate-600 font-medium">
+                <span
+                  :class="[
+                    'inline-flex rounded-full px-2 py-1 text-xs font-medium',
+                    ajuste.tipo === 'POSITIVO'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-red-100 text-red-700',
+                  ]"
+                >
+                  {{ ajuste.tipo }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3 text-sm text-slate-600">
+                {{ motivoLabels[ajuste.motivo] || ajuste.motivo }}
+              </td>
+
+              <td class="px-4 py-3 text-sm text-slate-600">
+                {{ ajuste.detalles?.length ?? 0 }} items
+              </td>
+
+              <td class="px-4 py-3 text-sm text-slate-600">
+                {{ ajuste.usuario?.nombre || "—" }}
+              </td>
+
+              <td class="px-4 py-2 text-sm text-slate-600 font-medium">
+                <span
+                  :class="[
+                    'inline-flex rounded-full px-2 py-1 text-xs font-medium',
+                    ajuste.estado === 'COMPLETADA'
+                      ? 'bg-green-100 text-green-700 justify-center'
+                      : 'bg-red-100 text-red-700 justify-center w-24',
+                  ]"
+                >
+                  {{ ajuste.estado }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3 text-sm text-slate-600">
+                {{ new Date(ajuste.createdAt).toLocaleDateString("es-CU") }}
+              </td>
+
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    @click="verDetalle(ajuste)"
+                  >
+                    Detalles
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -437,16 +459,21 @@ const ajustesNegativos = computed(
         v-if="showDetailModal"
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeDetailModal"></div>
+        <div
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+          @click="closeDetailModal"
+        ></div>
 
         <div
-          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">
+            <h3
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
               Ajuste #{{ selectedAjuste?.numero.toString() }}
             </h3>
-            <button type="button" class="text-slate-500" @click="closeDetailModal">
+            <button type="button" class="btn-close" @click="closeDetailModal">
               ✕
             </button>
           </div>
@@ -469,12 +496,16 @@ const ajustesNegativos = computed(
               <div>
                 <p class="text-sm font-medium text-slate-500">Motivo</p>
                 <p class="text-slate-800">
-                  {{ motivoLabels[selectedAjuste.motivo] || selectedAjuste.motivo }}
+                  {{
+                    motivoLabels[selectedAjuste.motivo] || selectedAjuste.motivo
+                  }}
                 </p>
               </div>
               <div>
                 <p class="text-sm font-medium text-slate-500">Usuario</p>
-                <p class="text-slate-800">{{ selectedAjuste.usuario?.nombre || "—" }}</p>
+                <p class="text-slate-800">
+                  {{ selectedAjuste.usuario?.nombre || "—" }}
+                </p>
               </div>
               <div>
                 <p class="text-sm font-medium text-slate-500">Dispositivo</p>
@@ -498,20 +529,27 @@ const ajustesNegativos = computed(
               <div>
                 <p class="text-sm font-medium text-slate-500">Fecha</p>
                 <p class="text-slate-800">
-                  {{ new Date(selectedAjuste.createdAt).toLocaleString("es-CU") }}
+                  {{
+                    new Date(selectedAjuste.createdAt).toLocaleString("es-CU")
+                  }}
                 </p>
               </div>
             </div>
 
-            <div v-if="selectedAjuste.observaciones" class="rounded-lg bg-slate-50 p-3">
+            <div
+              v-if="selectedAjuste.observaciones"
+              class="rounded-xl bg-slate-50 p-3"
+            >
               <p class="text-sm font-medium text-slate-500">Observaciones</p>
               <p class="text-slate-800">{{ selectedAjuste.observaciones }}</p>
             </div>
 
-            <div class="rounded-lg border border-slate-200 overflow-x-auto">
+            <div class="rounded-2xl border border-slate-200/80 overflow-x-auto">
               <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                  <tr class="text-left text-sm font-semibold text-slate-700">
+                <thead class="bg-slate-50/80">
+                  <tr
+                    class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+                  >
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Cantidad</th>
                     <th class="px-4 py-3">Stock anterior</th>
@@ -519,10 +557,15 @@ const ajustesNegativos = computed(
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
-                  <tr v-for="detalle in selectedAjuste.detalles" :key="detalle.id">
+                  <tr
+                    v-for="detalle in selectedAjuste.detalles"
+                    :key="detalle.id"
+                  >
                     <td class="px-4 py-3 text-sm text-slate-800">
                       {{ detalle.producto.nombre }}
-                      <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
+                      <span class="text-slate-500"
+                        >({{ detalle.producto.codigo }})</span
+                      >
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{
@@ -563,16 +606,21 @@ const ajustesNegativos = computed(
         v-if="showCreateModal"
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeCreateModal"></div>
+        <div
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+          @click="closeCreateModal"
+        ></div>
 
         <div
-          class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">
+            <h3
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
               Nuevo ajuste de inventario
             </h3>
-            <button type="button" class="text-slate-500" @click="closeCreateModal">
+            <button type="button" class="btn-close" @click="closeCreateModal">
               ✕
             </button>
           </div>
@@ -585,7 +633,7 @@ const ajustesNegativos = computed(
                 >
                 <select
                   v-model="tipoAjuste"
-                  class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 >
                   <option value="POSITIVO">Positivo (agregar stock)</option>
                   <option value="NEGATIVO">Negativo (reducir stock)</option>
@@ -593,12 +641,16 @@ const ajustesNegativos = computed(
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700">Motivo</label>
+                <label class="block text-sm font-medium text-slate-700"
+                  >Motivo</label
+                >
                 <select
                   v-model="motivoAjuste"
-                  class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 >
-                  <option value="DIFERENCIA_CONTEO">Diferencia de conteo</option>
+                  <option value="DIFERENCIA_CONTEO">
+                    Diferencia de conteo
+                  </option>
                   <option value="ERROR_REGISTRO">Error de registro</option>
                   <option value="CORRECCION">Corrección</option>
                   <option value="OTRO">Otro</option>
@@ -613,20 +665,24 @@ const ajustesNegativos = computed(
               <textarea
                 v-model="observacionesAjuste"
                 rows="2"
-                class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 placeholder="Observaciones adicionales..."
               ></textarea>
             </div>
 
-            <div class="rounded-lg border border-slate-200 p-4">
-              <p class="text-sm font-semibold text-slate-700 mb-3">Agregar productos</p>
+            <div class="rounded-xl border border-slate-200 p-4">
+              <p class="text-sm font-semibold text-slate-700 mb-3">
+                Agregar productos
+              </p>
 
               <div class="grid gap-3 md:grid-cols-3">
                 <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-slate-700">Producto</label>
+                  <label class="block text-sm font-medium text-slate-700"
+                    >Producto</label
+                  >
                   <select
                     v-model="productoSeleccionadoId"
-                    class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   >
                     <option value="">Seleccionar producto...</option>
                     <option
@@ -646,13 +702,15 @@ const ajustesNegativos = computed(
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-slate-700">Cantidad</label>
+                  <label class="block text-sm font-medium text-slate-700"
+                    >Cantidad</label
+                  >
                   <input
                     v-model.number="cantidadAjuste"
                     type="number"
                     :min="cantidadMinima"
                     :step="pasoCantidad"
-                    class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -660,7 +718,7 @@ const ajustesNegativos = computed(
               <div class="mt-3 flex items-center gap-3">
                 <button
                   type="button"
-                  class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
+                  class="btn-primary"
                   @click="agregarProductoAlAjuste"
                 >
                   Agregar producto
@@ -675,11 +733,13 @@ const ajustesNegativos = computed(
             <!-- Lista de productos agregados -->
             <div
               v-if="detallesAjuste.length > 0"
-              class="rounded-lg border border-slate-200 overflow-x-auto"
+              class="rounded-2xl border border-slate-200/80 overflow-x-auto"
             >
               <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                  <tr class="text-left text-sm font-semibold text-slate-700">
+                <thead class="bg-slate-50/80">
+                  <tr
+                    class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+                  >
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Cantidad</th>
                     <th class="px-4 py-3">Acciones</th>
@@ -689,7 +749,9 @@ const ajustesNegativos = computed(
                   <tr v-for="(detalle, index) in detallesAjuste" :key="index">
                     <td class="px-4 py-3 text-sm text-slate-800">
                       {{ detalle.producto.nombre }}
-                      <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
+                      <span class="text-slate-500"
+                        >({{ detalle.producto.codigo }})</span
+                      >
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{
@@ -702,7 +764,7 @@ const ajustesNegativos = computed(
                     <td class="px-4 py-3">
                       <button
                         type="button"
-                        class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                        class="rounded-lg border border-red-200/70 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                         @click="eliminarProductoDelAjuste(index)"
                       >
                         Eliminar
@@ -716,16 +778,12 @@ const ajustesNegativos = computed(
             <div class="flex justify-end gap-2 pt-4">
               <button
                 type="button"
-                class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                class="btn-secondary"
                 @click="closeCreateModal"
               >
                 Cancelar
               </button>
-              <button
-                type="button"
-                class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
-                @click="submitAjuste"
-              >
+              <button type="button" class="btn-primary" @click="submitAjuste">
                 Guardar ajuste
               </button>
             </div>

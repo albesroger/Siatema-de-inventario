@@ -153,52 +153,42 @@ const movimientosAjuste = computed(
 </script>
 
 <template>
-  <section class="space-y-3">
-    <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
-    >
-      <p
-        class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium"
-      >
-        Movimientos
-      </p>
-    </div>
-
-    <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
+  <section class="space-y-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Total movimientos:</p>
-        <p class="text-xl font-bold text-slate-800">{{ totalMovimientos }}</p>
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Total movimientos:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-800">{{ totalMovimientos }}</p>
       </div>
 
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Entradas:</p>
-        <p class="text-xl font-bold text-green-600">{{ movimientosEntrada }}</p>
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Entradas:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-green-600">{{ movimientosEntrada }}</p>
       </div>
 
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Salidas:</p>
-        <p class="text-xl font-bold text-orange-600">{{ movimientosSalida }}</p>
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Salidas:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-orange-600">{{ movimientosSalida }}</p>
       </div>
 
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Ajustes:</p>
-        <p class="text-xl font-bold text-yellow-500">{{ movimientosAjuste }}</p>
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Ajustes:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-yellow-500">{{ movimientosAjuste }}</p>
       </div>
     </div>
 
-    <div class="space-y-3">
-      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
+    <div class="space-y-4">
+      <div class="rounded-2xl bg-white px-4 py-3  shadow-card ring-1 ring-slate-900/5">
         <div class="space-y-2 sm:flex-row sm:items-end sm:justify-between">
           <div class="flex gap-5 aling-center">
-            <h2 class="text-lg font-semibold text-green-800">
+            <h2 class="text-lg font-bold tracking-tight text-slate-900">
               Listado de movimientos
             </h2>
             <p class="mt-1 text-sm text-slate-500">
@@ -212,11 +202,11 @@ const movimientosAjuste = computed(
                 v-model="busqueda"
                 type="text"
                 placeholder="Buscar producto, usuario o referencia..."
-                class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
               />
             </div>
 
-            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
+            <div class="flex rounded-xl border border-slate-200 overflow-hidden">
               <button
                 v-for="tipo in [
                   'TODOS',
@@ -248,11 +238,11 @@ const movimientosAjuste = computed(
           </div>
         </div>
 
-        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
+        <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
+            <thead class="bg-slate-50/80">
               <tr
-                class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
+                class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
               >
                 <th class="px-4 py-3">Fecha</th>
                 <th class="px-4 py-3">Tipo</th>
@@ -281,7 +271,7 @@ const movimientosAjuste = computed(
                 :key="movimiento.id"
                 class="align-center"
               >
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{
                     new Date(movimiento.createdAt).toLocaleDateString("es-CU")
                   }}
@@ -299,14 +289,14 @@ const movimientosAjuste = computed(
                   </span>
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{ movimiento.producto.nombre }}
                   <span class="text-slate-500"
                     >({{ movimiento.producto.codigo }})</span
                   >
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{
                     formatearCantidad(
                       movimiento.cantidad,
@@ -315,7 +305,7 @@ const movimientosAjuste = computed(
                   }}
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{
                     formatearCantidad(
                       movimiento.stockAnterior,
@@ -324,7 +314,7 @@ const movimientosAjuste = computed(
                   }}
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{
                     formatearCantidad(
                       movimiento.stockPosterior,
@@ -333,15 +323,15 @@ const movimientosAjuste = computed(
                   }}
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{ movimiento.usuario.nombre }}
                 </td>
 
-                <td class="px-4 py-2">
+                <td class="px-4 py-3">
                   <div class="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+                      class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
                       @click="verDetalle(movimiento)"
                     >
                       Detalles
@@ -378,7 +368,7 @@ const movimientosAjuste = computed(
         <button
           :disabled="paginaActual === 1"
           @click="paginaActual--"
-          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Anterior
         </button>
@@ -388,7 +378,7 @@ const movimientosAjuste = computed(
           :key="p"
           @click="paginaActual = p"
           :class="[
-            'px-3 py-1.5 rounded-lg text-sm font-medium transition',
+            'px-3 py-1.5 rounded-xl text-sm font-medium transition',
             paginaActual === p
               ? 'bg-green-600 text-white'
               : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
@@ -400,7 +390,7 @@ const movimientosAjuste = computed(
         <button
           :disabled="paginaActual === totalPaginas"
           @click="paginaActual++"
-          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Siguiente
         </button>
@@ -414,20 +404,20 @@ const movimientosAjuste = computed(
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
         <div
-          class="absolute inset-0 bg-black/50"
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
           @click="closeDetailModal"
         ></div>
 
         <div
-          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">
+            <h3 class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">
               Movimiento #{{ selectedMovimiento?.id.slice(0, 8) }}
             </h3>
             <button
               type="button"
-              class="text-slate-500"
+              class="btn-close"
               @click="closeDetailModal"
             >
               ✕
@@ -522,7 +512,7 @@ const movimientosAjuste = computed(
 
             <div
               v-if="selectedMovimiento.motivo"
-              class="rounded-lg bg-slate-50 p-3"
+              class="rounded-xl bg-slate-50 p-3"
             >
               <p class="text-sm font-medium text-slate-500">Motivo</p>
               <p class="text-slate-800">{{ selectedMovimiento.motivo }}</p>

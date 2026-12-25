@@ -177,238 +177,223 @@ onMounted(cargarNegocio);
 
 <template>
   <section class="space-y-4">
-    <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
-    >
-      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
-        Mi perfil
-      </p>
-    </div>
-
-    <div class="flex gap-6 lg:grid-cols-2">
-      <div
-        class="rounded-lg bg-white pt-3 px-4 shadow-sm ring-1 ring-slate-200 w-1/3"
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <article
+        class="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-card"
       >
-        <h3 class="text-lg font-semibold text-green-800 mb-2">
-          Datos de la cuenta
-        </h3>
+        <div class="flex items-center gap-4 border-b border-slate-100 pb-5">
+          <span
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-green-50 text-base font-extrabold text-green-700 ring-1 ring-green-100"
+          >
+            {{ (authStore.usuario?.nombre || "U").charAt(0).toUpperCase() }}
+          </span>
+          <div class="min-w-0">
+            <h3
+              class="truncate text-lg font-bold tracking-tight text-slate-900"
+            >
+              {{ authStore.usuario?.nombre }}
+            </h3>
+            <p class="truncate text-sm text-slate-500">
+              {{ authStore.usuario?.username }}
+            </p>
+          </div>
+        </div>
 
-        <dl class="space-y-3 text-sm">
+        <dl class="mt-5 space-y-3 text-sm">
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Nombre</dt>
-            <dd class="font-medium text-slate-900">
+            <dd class="font-semibold text-slate-900">
               {{ authStore.usuario?.nombre }}
             </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Usuario</dt>
-            <dd class="font-medium text-slate-900">
+            <dd class="font-semibold text-slate-900">
               {{ authStore.usuario?.username }}
             </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Rol</dt>
-            <dd class="font-medium text-slate-900">
-              {{ authStore.usuario?.rol }}
+            <dd>
+              <span
+                class="inline-flex rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-bold text-green-700 ring-1 ring-inset ring-green-200"
+              >
+                {{ authStore.usuario?.rol }}
+              </span>
             </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Negocio</dt>
-            <dd class="font-medium text-slate-900">
+            <dd class="font-semibold text-slate-900">
               {{ authStore.negocioNombre }}
             </dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="text-slate-500">Moneda</dt>
-            <dd class="font-medium text-slate-900">{{ authStore.moneda }}</dd>
+            <dd class="font-mono text-xs font-semibold text-slate-700">
+              {{ authStore.moneda }}
+            </dd>
           </div>
         </dl>
-      </div>
+      </article>
 
-      <div
-        class="rounded-lg bg-white py-3 px-4 shadow-sm ring-1 ring-slate-200 w-"
+      <article
+        class="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-card"
       >
-        <h3 class="text-lg font-semibold text-green-800 mb-2">
+        <h3 class="text-lg font-bold tracking-tight text-slate-900">
           Cambiar contraseña
         </h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Usa una contraseña segura de al menos 10 caracteres.
+        </p>
 
         <p
-          class="mb-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800"
+          class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800"
         >
           Si estás usando la contraseña por defecto de una versión anterior,
           cámbiala ahora por una contraseña segura de al menos 10 caracteres.
         </p>
 
-        <form class="space-y-4" @submit.prevent="cambiarPassword">
-          <div class="flex justify-around gap-8">
+        <form class="mt-2 space-y-4" @submit.prevent="cambiarPassword">
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div>
-              <label
-                for="passwordActual"
-                class="block text-sm font-medium text-slate-700 mb-1"
+              <label for="passwordActual"
+                >Contraseña actual</label
               >
-                Contraseña actual
-              </label>
               <input
                 id="passwordActual"
                 v-model="form.passwordActual"
                 type="password"
                 autocomplete="current-password"
-                class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full"
               />
             </div>
 
             <div>
-              <label
-                for="passwordNueva"
-                class="block text-sm font-medium text-slate-700 mb-1"
+              <label for="passwordNueva"
+                >Nueva contraseña</label
               >
-                Nueva contraseña (mínimo 10 caracteres)
-              </label>
               <input
                 id="passwordNueva"
                 v-model="form.passwordNueva"
                 type="password"
                 autocomplete="new-password"
-                class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full"
               />
             </div>
 
             <div>
-              <label
-                for="confirmarNueva"
-                class="block text-sm font-medium text-slate-700 mb-1"
+              <label for="confirmarNueva"
+                >Repetir contraseña</label
               >
-                Repetir nueva contraseña
-              </label>
               <input
                 id="confirmarNueva"
                 v-model="form.confirmar"
                 type="password"
                 autocomplete="new-password"
-                class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full"
               />
             </div>
           </div>
 
-          <div class="flex gap-10 justify-center">
-            <div
-              v-if="errorMessage"
-              class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-            >
-              {{ errorMessage }}
-            </div>
+          <div
+            v-if="errorMessage"
+            class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {{ errorMessage }}
+          </div>
 
-            <div
-              v-if="mensaje"
-              class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
-            >
-              {{ mensaje }}
-            </div>
+          <div
+            v-if="mensaje"
+            class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
+            {{ mensaje }}
+          </div>
 
-            <button
-              type="submit"
-              :disabled="guardando"
-              class="h-10 w-2/4 rounded-lg bg-green-700 px-2 py-1 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+          <div class="flex justify-end">
+            <button type="submit" :disabled="guardando" class="btn-primary">
               {{ guardando ? "Guardando..." : "Actualizar contraseña" }}
             </button>
           </div>
         </form>
-      </div>
+      </article>
     </div>
 
-    <div
+    <article
       v-if="authStore.isAdmin"
-      class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200"
+      class="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-card"
     >
-      <h3 class="text-lg font-semibold text-green-800 mb-1">
+      <h3 class="text-lg font-bold tracking-tight text-slate-900">
         Datos del negocio
       </h3>
-      <p class="mb-4 text-sm text-slate-500">
+      <p class="mt-1 text-sm text-slate-500">
         Esta información aparece en la aplicación y en los documentos impresos.
       </p>
 
-      <form class="space-y-4" @submit.prevent="guardarNegocio">
-        <div class="grid gap-4 sm:grid-cols-3">
+      <form class="mt-5 space-y-4" @submit.prevent="guardarNegocio">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label
-              for="negocioNombre"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Nombre del negocio
-            </label>
+            <label for="negocioNombre">Nombre del negocio</label>
             <input
               id="negocioNombre"
               v-model="negocioForm.nombre"
               type="text"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full"
             />
           </div>
 
           <div>
-            <label
-              for="negocioNombreComercial"
-              class="block text-sm font-medium text-slate-700 mb-1"
+            <label for="negocioNombreComercial"
+              >Nombre comercial (opcional)</label
             >
-              Nombre comercial (opcional)
-            </label>
             <input
               id="negocioNombreComercial"
               v-model="negocioForm.nombreComercial"
               type="text"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full"
             />
           </div>
 
           <div>
-            <label
-              for="negocioDireccion"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Dirección (opcional)
-            </label>
+            <label for="negocioDireccion">Dirección (opcional)</label>
             <input
               id="negocioDireccion"
               v-model="negocioForm.direccion"
               type="text"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full"
             />
           </div>
-        </div>
-        <div class="grid gap-4 sm:grid-cols-3 items-end">
+
           <div>
-            <label
-              for="negocioTelefono"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Teléfono (opcional)
-            </label>
+            <label for="negocioTelefono">Teléfono (opcional)</label>
             <input
               id="negocioTelefono"
               v-model="negocioForm.telefono"
               type="text"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full"
             />
           </div>
+        </div>
 
-          <div
-            v-if="negocioError"
-            class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          >
-            {{ negocioError }}
-          </div>
+        <div
+          v-if="negocioError"
+          class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {{ negocioError }}
+        </div>
 
-          <div
-            v-if="negocioMensaje"
-            class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
-          >
-            {{ negocioMensaje }}
-          </div>
+        <div
+          v-if="negocioMensaje"
+          class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+        >
+          {{ negocioMensaje }}
+        </div>
 
+        <div class="flex justify-end">
           <button
             type="submit"
             :disabled="negocioGuardando"
-            class="h-10 rounded-lg bg-green-700 px-2 py-1 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+            class="btn-primary"
           >
             {{
               negocioGuardando ? "Guardando..." : "Guardar datos del negocio"
@@ -416,6 +401,6 @@ onMounted(cargarNegocio);
           </button>
         </div>
       </form>
-    </div>
+    </article>
   </section>
 </template>

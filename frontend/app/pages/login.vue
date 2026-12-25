@@ -118,188 +118,227 @@ const handleSetup = async () => {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center px-4">
-    <div class="w-full max-w-md">
-      <div class="bg-white rounded-2xl shadow-2xl shadow-green-300 p-8">
-        <div class="text-center mb-1 flex flex-col items-center gap-1">
-          <div class="flex items-center gap-2">
-            <img src="/Logo.png" class="h-20 w-auto" />
-          </div>
-          <h1 class="text-2xl font-bold text-green-600">
-            {{ modo === "setup" ? "Configuración inicial" : "Iniciar sesión" }}
-          </h1>
+  <div class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+    <!-- Panel de marca (escritorio) -->
+    <aside
+      class="relative hidden overflow-hidden bg-[#0B1B17] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14"
+    >
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(61,139,115,0.32),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(40,112,91,0.22),transparent_40%)]"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.05]"
+        style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 56px 56px;"
+      ></div>
 
-          <p class="text-green-700">
-            {{ modo === "setup" ? "Crea el administrador del sistema" : "" }}
+      <div class="relative">
+        <img src="/QADVA_white.png" class="h-10 w-auto" alt="QADVA" />
+      </div>
+
+      <div class="relative max-w-md">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-green-300">
+          Control de inventario y ventas
+        </p>
+        <h2
+          class="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-[3.25rem]"
+        >
+          Tu negocio,<br />claro y en orden.
+        </h2>
+        <p class="mt-5 text-[15px] leading-relaxed text-white/55">
+          Ventas, stock y caja en un solo lugar. Decide con datos y trabaja
+          sin hojas sueltas.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          <span
+            v-for="tema in ['Ventas', 'Inventario', 'Caja']"
+            :key="tema"
+            class="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-white/70"
+          >
+            {{ tema }}
+          </span>
+        </div>
+      </div>
+
+      <p class="relative text-xs font-medium text-white/30">
+        QADVA · Sistema de inventario
+      </p>
+    </aside>
+
+    <!-- Cabecera de marca (móvil) -->
+    <div
+      class="relative overflow-hidden bg-[#0B1B17] px-6 py-7 text-white lg:hidden"
+    >
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(61,139,115,0.3),transparent_60%)]"
+      ></div>
+      <div class="relative flex items-center justify-between gap-4">
+        <img src="/QADVA_white.png" class="h-8 w-auto" alt="QADVA" />
+        <p
+          class="text-right text-[10px] font-bold uppercase tracking-[0.18em] text-white/45"
+        >
+          Inventario · Ventas<br />Caja
+        </p>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <main class="flex items-center justify-center px-5 py-10 sm:px-8 lg:py-12">
+      <div class="w-full max-w-[420px]">
+        <div class="mb-6">
+          <p class="eyebrow">Acceso al panel</p>
+          <h1
+            class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
+          >
+            {{
+              modo === "setup"
+                ? "Configuración inicial"
+                : "Bienvenido de nuevo"
+            }}
+          </h1>
+          <p class="mt-2 text-sm leading-relaxed text-slate-500">
+            {{
+              modo === "setup"
+                ? "Crea la cuenta de administrador para empezar a usar el sistema."
+                : "Ingresa tus credenciales para continuar."
+            }}
           </p>
         </div>
 
         <div
-          v-if="modo === 'cargando'"
-          class="py-8 text-center text-sm text-slate-500"
+          class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card sm:p-7"
         >
-          Comprobando configuración...
+          <div
+            v-if="modo === 'cargando'"
+            class="flex items-center gap-3 py-10 text-sm text-slate-500"
+          >
+            <span
+              class="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-green-600"
+            ></span>
+            Comprobando configuración...
+          </div>
+
+          <form
+            v-else-if="modo === 'setup'"
+            class="space-y-4"
+            @submit.prevent="handleSetup"
+          >
+            <div>
+              <label for="negocioNombre">Nombre del negocio</label>
+              <input
+                id="negocioNombre"
+                v-model="setupForm.negocioNombre"
+                type="text"
+                autocomplete="organization"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <label for="nombreAdmin">Nombre del administrador</label>
+              <input
+                id="nombreAdmin"
+                v-model="setupForm.nombre"
+                type="text"
+                autocomplete="name"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <label for="usernameSetup">Usuario</label>
+              <input
+                id="usernameSetup"
+                v-model="setupForm.username"
+                type="text"
+                autocomplete="username"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <label for="passwordSetup">Contraseña (mínimo 10 caracteres)</label>
+              <input
+                id="passwordSetup"
+                v-model="setupForm.password"
+                type="password"
+                autocomplete="new-password"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <label for="confirmarPassword">Repetir contraseña</label>
+              <input
+                id="confirmarPassword"
+                v-model="setupForm.confirmar"
+                type="password"
+                autocomplete="new-password"
+                class="w-full"
+              />
+            </div>
+
+            <div
+              v-if="errorMessage"
+              class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {{ errorMessage }}
+            </div>
+
+            <button
+              type="submit"
+              :disabled="loading"
+              class="btn-primary w-full py-3"
+            >
+              {{ loading ? "Configurando..." : "Crear administrador" }}
+            </button>
+          </form>
+
+          <form v-else class="space-y-5" @submit.prevent="handleLogin">
+            <div>
+              <label for="username">Usuario</label>
+              <input
+                id="username"
+                v-model="username"
+                type="text"
+                autocomplete="username"
+                placeholder="Introduce tu usuario"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <label for="password">Contraseña</label>
+              <input
+                id="password"
+                v-model="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Introduce tu contraseña"
+                class="w-full"
+              />
+            </div>
+
+            <div
+              v-if="errorMessage"
+              class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {{ errorMessage }}
+            </div>
+
+            <button
+              type="submit"
+              :disabled="loading"
+              class="btn-primary w-full py-3"
+            >
+              {{ loading ? "Iniciando sesión..." : "Iniciar sesión" }}
+            </button>
+          </form>
         </div>
 
-        <form
-          v-else-if="modo === 'setup'"
-          class="space-y-4"
-          @submit.prevent="handleSetup"
-        >
-          <div>
-            <label
-              for="negocioNombre"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Nombre del negocio
-            </label>
-
-            <input
-              id="negocioNombre"
-              v-model="setupForm.negocioNombre"
-              type="text"
-              autocomplete="organization"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              for="nombreAdmin"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Nombre del administrador
-            </label>
-
-            <input
-              id="nombreAdmin"
-              v-model="setupForm.nombre"
-              type="text"
-              autocomplete="name"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              for="usernameSetup"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Usuario
-            </label>
-
-            <input
-              id="usernameSetup"
-              v-model="setupForm.username"
-              type="text"
-              autocomplete="username"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              for="passwordSetup"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Contraseña (mínimo 10 caracteres)
-            </label>
-
-            <input
-              id="passwordSetup"
-              v-model="setupForm.password"
-              type="password"
-              autocomplete="new-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              for="confirmarPassword"
-              class="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Repetir contraseña
-            </label>
-
-            <input
-              id="confirmarPassword"
-              v-model="setupForm.confirmar"
-              type="password"
-              autocomplete="new-password"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div
-            v-if="errorMessage"
-            class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          >
-            {{ errorMessage }}
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {{ loading ? "Configurando..." : "Crear administrador" }}
-          </button>
-        </form>
-
-        <form v-else class="space-y-5" @submit.prevent="handleLogin">
-          <div>
-            <label
-              for="username"
-              class="block text-md font-medium text-slate-700 mb-2"
-            >
-              Usuario
-            </label>
-
-            <input
-              id="username"
-              v-model="username"
-              type="text"
-              autocomplete="username"
-              placeholder="Introduce tu usuario"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div>
-            <label
-              for="password"
-              class="block text-md font-medium text-slate-700 mb-2"
-            >
-              Contraseña
-            </label>
-
-            <input
-              id="password"
-              v-model="password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Introduce tu contraseña"
-              class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div
-            v-if="errorMessage"
-            class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          >
-            {{ errorMessage }}
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {{ loading ? "Iniciando sesión..." : "Iniciar sesión" }}
-          </button>
-        </form>
+        <p class="mt-6 text-center text-xs font-medium text-slate-400">
+          Acceso seguro · QADVA
+        </p>
       </div>
-    </div>
+    </main>
   </div>
 </template>

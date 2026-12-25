@@ -69,7 +69,7 @@ onMounted(cargar);
 </script>
 
 <template>
-  <section class="space-y-4">
+  <section class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
       <NuxtLink
         to="/caja"
@@ -80,7 +80,7 @@ onMounted(cargar);
 
       <button
         type="button"
-        class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800"
+        class="btn-primary"
         @click="imprimir"
       >
         Imprimir
@@ -89,7 +89,7 @@ onMounted(cargar);
 
     <div
       v-if="error"
-      class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 print:hidden"
+      class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 print:hidden"
     >
       {{ error }}
     </div>
@@ -98,7 +98,7 @@ onMounted(cargar);
 
     <article
       v-else-if="cierre"
-      class="mx-auto max-w-3xl rounded-lg bg-white p-8 shadow-sm ring-1 ring-slate-200 print:max-w-none print:rounded-none print:p-0 print:shadow-none print:ring-0"
+      class="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-card ring-1 ring-slate-900/5 print:max-w-none print:rounded-none print:p-0 print:shadow-none print:ring-0"
     >
       <header class="border-b border-slate-300 pb-4 text-center">
         <h1 class="text-2xl font-bold text-slate-900">

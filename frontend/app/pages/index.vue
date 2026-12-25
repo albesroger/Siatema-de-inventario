@@ -74,259 +74,453 @@ const tipoMovimientoColors: Record<string, string> = {
 };
 </script>
 
- <template>
-  <section class="space-y-4">
-    <!-- Encabezado -->
+<template>
+  <section class="space-y-3">
     <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
+      class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
     >
-      <p
-        class="text-sm uppercase tracking-[0.3em] text-white font-medium"
+      <button
+        v-for="opcion in [
+          { value: 'dia', label: 'Hoy' },
+          { value: 'semana', label: 'Esta semana' },
+          { value: 'mes', label: 'Este mes' },
+        ]"
+        :key="opcion.value"
+        type="button"
+        class="rounded-xl px-3.5 py-1.5 text-sm font-semibold transition"
+        :class="
+          periodo === opcion.value
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+        "
+        @click="periodo = opcion.value as any"
       >
-        Dashboard
-      </p>
+        {{ opcion.label }}
+      </button>
     </div>
 
-    <!-- Filtros de período -->
-    <div class="rounded-lg bg-white pl-4 py-2 shadow-sm ring-1 ring-slate-200">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="text-sm font-medium text-slate-700">Período:</span>
-        <div class="flex rounded-lg border border-slate-200 overflow-hidden">
-          <button
-            v-for="p in ['dia', 'semana', 'mes']"
-            :key="p"
-            type="button"
-            :class="[
-              'px-4 py-1 text-sm font-medium transition',
-              periodo === p
-                ? 'bg-green-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-50',
-            ]"
-            @click="periodo = p as any"
+    <!-- Indicadores principales -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <article
+        class="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-card"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <p
+            class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500"
           >
-            {{
-              p === "dia" ? "Hoy" : p === "semana" ? "Esta semana" : "Este mes"
-            }}
-          </button>
+            Ventas totales
+          </p>
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700 ring-1 ring-green-100"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.25 18.75a60.07 60.07 0 0 1 15.8 2.1c.72.2 1.45-.34 1.45-1.1v-2.5M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.38c0-.62.5-1.12 1.13-1.12H20.25M2.25 6v9m18-10.5v.75c0 .41.34.75.75.75h.75m-1.5-1.5h.38c.62 0 1.12.5 1.12 1.13v9.75c0 .62-.5 1.12-1.12 1.12h-.38m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.38a1.13 1.13 0 0 1-1.12-1.13V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.01v.01H18V10.5Zm-12 0h.01v.01H6V10.5Z"
+              />
+            </svg>
+          </span>
         </div>
-      </div>
-    </div>
-
-    <!-- Tarjetas de estadísticas principales -->
-    <div class="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-      <div
-        class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
-      >
-        <p class="text-lg text-slate-700 font-medium">Ventas totales:</p>
-        <p class="mt-2 text-2xl font-bold text-green-600">
+        <p
+          class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ statsPending ? "..." : money.format(stats?.ventas.total || 0) }}
         </p>
-        <p class="mt-1 text-sm text-slate-500">
+        <p class="mt-1 text-xs font-medium text-slate-500">
           {{
             statsPending ? "" : `${stats?.ventas.cantidad || 0} transacciones`
           }}
         </p>
-      </div>
+      </article>
 
-      <div
-        class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
+      <article
+        class="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-card"
       >
-        <p class="text-lg text-slate-700 font-medium">Entradas:</p>
-        <p class="mt-2 text-2xl font-bold text-emerald-600">
+        <div class="flex items-center justify-between gap-3">
+          <p
+            class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500"
+          >
+            Entradas
+          </p>
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 3v12m0 0 4-4m-4 4-4-4M4.5 19.5h15"
+              />
+            </svg>
+          </span>
+        </div>
+        <p
+          class="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ statsPending ? "..." : money.format(stats?.entradas.total || 0) }}
         </p>
-        <p class="mt-1 text-sm text-slate-500">
+        <p class="mt-1 text-xs font-medium text-slate-500">
           {{ statsPending ? "" : `${stats?.entradas.cantidad || 0} registros` }}
         </p>
-      </div>
+      </article>
 
-      <div
-        class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
+      <article
+        class="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-card"
       >
-        <p class="text-lg text-slate-700 font-medium">Salidas:</p>
-        <p class="mt-2 text-2xl font-bold text-orange-600">
+        <div class="flex items-center justify-between gap-3">
+          <p
+            class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500"
+          >
+            Salidas
+          </p>
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-100"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 15V3m0 0 4 4m-4-4-4 4M4.5 19.5h15"
+              />
+            </svg>
+          </span>
+        </div>
+        <p
+          class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ statsPending ? "..." : stats?.salidas.cantidad || 0 }}
         </p>
-        <p class="mt-1 text-sm text-slate-500">Registros de salida</p>
-      </div>
+        <p class="mt-1 text-xs font-medium text-slate-500">
+          Registros de salida
+        </p>
+      </article>
 
-      <div
-        class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
+      <article
+        class="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-card"
       >
-        <p class="text-lg text-slate-700 font-medium">Ajustes:</p>
-        <p class="mt-2 text-2xl font-bold text-red-600">
+        <div class="flex items-center justify-between gap-3">
+          <p
+            class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500"
+          >
+            Ajustes
+          </p>
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 ring-1 ring-rose-100"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 6h9m4 0h3M4 12h2m4 0h10M4 18h9m4 0h3M15 4v4M8 10v4M15 16v4"
+              />
+            </svg>
+          </span>
+        </div>
+        <p
+          class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ statsPending ? "..." : stats?.ajustes.cantidad || 0 }}
         </p>
-        <p class="mt-1 text-sm text-slate-500">Correcciones de stock</p>
-      </div>
-
-      <div
-        class="rounded-lg bg-white border border-green-400 p-5 py-2 shadow-sm ring-1 ring-slate-200"
-      >
-        <h3 class="text-lg font-semibold text-green-800 mb-4">Productos</h3>
-        <div class="space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-slate-600">Activos:</span>
-            <span class="text-lg font-bold text-slate-800">
-              {{ statsPending ? "..." : stats?.productos.total || 0 }}
-            </span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-slate-600"
-              >Stock bajo:</span
-            >
-            <span class="text-lg font-bold text-red-600">
-              {{ statsPending ? "..." : stats?.productos.stockBajo || 0 }}
-            </span>
-          </div>
-        </div>
-      </div>
+        <p class="mt-1 text-xs font-medium text-slate-500">
+          Correcciones de stock
+        </p>
+      </article>
     </div>
 
-    <!-- Gráfico de ventas por día -->
-    <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-      <h3 class="text-lg font-semibold text-green-800 mb-4">
-        Ventas de los últimos 7 días
-      </h3>
-      <div v-if="statsPending" class="text-sm text-slate-500">Cargando...</div>
-      <div v-else-if="!stats?.ventasPorDia" class="text-sm text-slate-500">
-        No hay datos
-      </div>
-      <div v-else class="space-y-3">
+    <!-- Gráfico + estado del catálogo -->
+    <div
+      class="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.85fr)]"
+    >
+      <section
+        class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6"
+      >
+        <div>
+          <h3 class="text-base font-bold text-slate-900">
+            Ventas de los últimos 7 días
+          </h3>
+          <p class="mt-1 text-sm text-slate-500">
+            Ingresos diarios registrados en el período.
+          </p>
+        </div>
+
         <div
-          v-for="dia in stats.ventasPorDia"
-          :key="dia.fecha"
-          class="flex items-center gap-4"
+          v-if="statsPending"
+          class="mt-6 flex items-center gap-3 text-sm text-slate-500"
         >
-          <div class="w-32 text-sm text-slate-600">{{ dia.fecha }}</div>
-          <div class="flex-1">
-            <div class="h-8 rounded-lg bg-slate-100 overflow-hidden">
+          <span
+            class="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-green-600"
+          ></span>
+          Cargando...
+        </div>
+        <div
+          v-else-if="!stats?.ventasPorDia"
+          class="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-sm text-slate-500"
+        >
+          No hay datos
+        </div>
+        <div v-else class="mt-6 space-y-4">
+          <div
+            v-for="dia in stats.ventasPorDia"
+            :key="dia.fecha"
+            class="grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[104px_minmax(0,1fr)_150px]"
+          >
+            <span class="text-xs font-semibold text-slate-500 tabular-nums">
+              {{ dia.fecha }}
+            </span>
+            <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
               <div
-                :class="[
-                  'h-full rounded-lg bg-green-600 transition-all',
-                  dia.total > 0 ? 'bg-green-600' : 'bg-slate-200',
-                ]"
+                class="h-full rounded-full bg-gradient-to-r from-green-600 to-green-400 transition-all duration-500"
                 :style="{
-                  width: `${Math.max(
-                    5,
-                    (dia.total /
-                      Math.max(...stats.ventasPorDia.map((d) => d.total), 1)) *
-                      100,
-                  )}%`,
+                  width:
+                    dia.total > 0
+                      ? `${Math.max(
+                          4,
+                          (dia.total /
+                            Math.max(
+                              ...stats.ventasPorDia.map((d) => d.total),
+                              1,
+                            )) *
+                            100,
+                        )}%`
+                      : '0%',
                 }"
               ></div>
             </div>
-          </div>
-          <div class="w-24 text-right">
-            <span class="text-sm font-semibold text-slate-800">
-              {{ money.format(dia.total) }}
-            </span>
-            <span class="text-xs text-slate-500 block"
-              >{{ dia.cantidad }} ventas</span
-            >
+            <div class="text-right leading-tight">
+              <p class="text-sm font-bold text-slate-900 tabular-nums">
+                {{ money.format(dia.total) }}
+              </p>
+              <p class="text-[11px] font-medium text-slate-400">
+                {{ dia.cantidad }} ventas
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <aside
+        class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 "
+        ></div>
+        <div class="relative flex h-full flex-col">
+          <p
+            class="text-[13px] font-bold uppercase tracking-[0.16em] "
+          >
+            Inventario
+          </p>
+          <h3 class="text-lg font-bold tracking-tight">
+            Estado del catálogo
+          </h3>
+
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl border border-green-500 p-4">
+              <p class="text-3xl font-extrabold tracking-tight text-green-600 tabular-nums">
+                {{ statsPending ? "..." : stats?.productos.total || 0 }}
+              </p>
+              <p
+                class="mt-1 text-[12px] font-semibold uppercase tracking-wide text-green/45"
+              >
+                Activos
+              </p>
+            </div>
+            <div class="rounded-2xl border  border-red-500 p-4">
+              <p
+                class="text-3xl font-extrabold tracking-tight text-red-600 tabular-nums"
+              >
+                {{ statsPending ? "..." : stats?.productos.stockBajo || 0 }}
+              </p>
+              <p
+                class="mt-1 text-[12px] font-semibold uppercase tracking-wide text-red/45"
+              >
+                Stock bajo
+              </p>
+            </div>
+          </div>
+
+          <NuxtLink
+            to="/productos"
+            class="mt-6 inline-flex items-center gap-2 self-start text-normal font-semibold text-slate-900 transition hover:text-green-500"
+          >
+            Ver productos
+            <svg
+              aria-hidden="true"
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.5 4.5 21 12l-7.5 7.5M21 12H3"
+              />
+            </svg>
+          </NuxtLink>
+        </div>
+      </aside>
     </div>
 
     <!-- Productos más vendidos -->
-    <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-      <h3 class="text-lg font-semibold text-green-800 mb-4">
-        Productos más vendidos
-      </h3>
-      <div v-if="statsPending" class="text-sm text-slate-500">Cargando...</div>
+    <section
+      class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6"
+    >
+      <div>
+        <h3 class="text-base font-bold text-slate-900">
+          Productos más vendidos
+        </h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Los artículos con mayor salida en el período seleccionado.
+        </p>
+      </div>
+
+      <div v-if="statsPending" class="mt-6 text-sm text-slate-500">
+        Cargando...
+      </div>
       <div
         v-else-if="!stats?.ventas.topProductos.length"
-        class="text-sm text-slate-500"
+        class="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-sm text-slate-500"
       >
         No hay datos
       </div>
-      <div v-else class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200">
-          <thead class="bg-slate-50">
-            <tr class="text-left text-sm font-semibold text-slate-700">
-              <th class="px-4 py-3">#</th>
-              <th class="px-4 py-3">Producto</th>
-              <th class="px-4 py-3">Código</th>
-              <th class="px-4 py-3 text-right">Precio</th>
-              <th class="px-4 py-3 text-right">Cantidad vendida</th>
-              <th class="px-4 py-3 text-right">Stock actual</th>
+      <div v-else class="mt-5 overflow-x-auto">
+        <table class="min-w-full text-left">
+          <thead>
+            <tr
+              class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400"
+            >
+              <th class="pb-3 pr-4 font-bold">#</th>
+              <th class="pb-3 pr-4 font-bold">Producto</th>
+              <th class="pb-3 pr-4 font-bold">Código</th>
+              <th class="pb-3 pr-4 text-right font-bold">Precio</th>
+              <th class="pb-3 pr-4 text-right font-bold">Cantidad vendida</th>
+              <th class="pb-3 text-right font-bold">Stock actual</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 bg-white">
+          <tbody class="divide-y divide-slate-100">
             <tr
               v-for="(producto, index) in stats.ventas.topProductos"
               :key="producto.codigo"
+              class="transition-colors hover:bg-slate-50/70"
             >
-              <td class="px-4 py-3 text-sm text-slate-600">{{ index + 1 }}</td>
-              <td class="px-4 py-3 text-sm text-slate-800 font-medium">
+              <td
+                class="py-3.5 pr-4 text-sm font-semibold text-slate-400 tabular-nums"
+              >
+                {{ index + 1 }}
+              </td>
+              <td class="py-3.5 pr-4 text-sm font-semibold text-slate-900">
                 {{ producto.nombre }}
               </td>
-              <td class="px-4 py-3 text-sm text-slate-600">
+              <td
+                class="py-3.5 pr-4 font-mono text-xs font-medium text-slate-500"
+              >
                 {{ producto.codigo }}
               </td>
-              <td class="px-4 py-3 text-sm text-slate-600 text-right">
+              <td
+                class="py-3.5 pr-4 text-right text-sm text-slate-600 tabular-nums"
+              >
                 {{ money.format(producto.precioVenta) }}
               </td>
               <td
-                class="px-4 py-3 text-sm text-slate-600 text-right font-semibold"
+                class="py-3.5 pr-4 text-right text-sm font-bold text-slate-900 tabular-nums"
               >
-                {{ formatearCantidad(producto.cantidad, producto.unidadMedida) }}
+                {{
+                  formatearCantidad(producto.cantidad, producto.unidadMedida)
+                }}
               </td>
               <td
-                class="px-4 py-3 text-sm text-right"
+                class="py-3.5 text-right text-sm font-semibold tabular-nums"
                 :class="
-                  producto.stockActual <= 0
-                    ? 'text-red-600 font-semibold'
-                    : 'text-slate-600'
+                  producto.stockActual <= 0 ? 'text-red-600' : 'text-slate-500'
                 "
               >
                 {{
-                  formatearCantidad(
-                    producto.stockActual,
-                    producto.unidadMedida,
-                  )
+                  formatearCantidad(producto.stockActual, producto.unidadMedida)
                 }}
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
     <!-- Movimientos recientes -->
-    <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-      <h3 class="text-lg font-semibold text-green-800 mb-4">
-        Movimientos recientes
-      </h3>
-      <div v-if="statsPending" class="text-sm text-slate-500">Cargando...</div>
+    <section
+      class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6"
+    >
+      <div>
+        <h3 class="text-base font-bold text-slate-900">
+          Movimientos recientes
+        </h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Últimas entradas, salidas y ajustes registrados.
+        </p>
+      </div>
+
+      <div v-if="statsPending" class="mt-6 text-sm text-slate-500">
+        Cargando...
+      </div>
       <div
         v-else-if="!stats?.movimientosRecientes.length"
-        class="text-sm text-slate-500"
+        class="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-sm text-slate-500"
       >
         No hay movimientos en este período
       </div>
-      <div v-else class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200">
-          <thead class="bg-slate-50">
-            <tr class="text-left text-sm font-semibold text-slate-700">
-              <th class="px-4 py-3">Tipo</th>
-              <th class="px-4 py-3">Producto</th>
-              <th class="px-4 py-3 text-right">Cantidad</th>
-              <th class="px-4 py-3 text-right">Stock anterior</th>
-              <th class="px-4 py-3 text-right">Stock posterior</th>
-              <th class="px-4 py-3">Fecha</th>
+      <div v-else class="mt-5 overflow-x-auto">
+        <table class="min-w-full text-left">
+          <thead>
+            <tr
+              class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400"
+            >
+              <th class="pb-3 pr-4 font-bold">Tipo</th>
+              <th class="pb-3 pr-4 font-bold">Producto</th>
+              <th class="pb-3 pr-4 text-right font-bold">Cantidad</th>
+              <th class="pb-3 pr-4 text-right font-bold">Stock anterior</th>
+              <th class="pb-3 pr-4 text-right font-bold">Stock posterior</th>
+              <th class="pb-3 font-bold">Fecha</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 bg-white">
+          <tbody class="divide-y divide-slate-100">
             <tr
               v-for="movimiento in stats.movimientosRecientes"
               :key="movimiento.id"
+              class="transition-colors hover:bg-slate-50/70"
             >
-              <td class="px-4 py-3">
+              <td class="py-3.5 pr-4">
                 <span
                   :class="[
-                    'inline-flex rounded-full px-2 py-1 text-xs font-medium',
+                    'inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold',
                     tipoMovimientoColors[movimiento.tipo] ||
                       'bg-gray-100 text-gray-700',
                   ]"
@@ -334,13 +528,17 @@ const tipoMovimientoColors: Record<string, string> = {
                   {{ tipoMovimientoLabels[movimiento.tipo] || movimiento.tipo }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-sm text-slate-800">
+              <td class="py-3.5 pr-4 text-sm font-semibold text-slate-900">
                 {{ movimiento.producto.nombre }}
-                <span class="text-slate-500"
-                  >({{ movimiento.producto.codigo }})</span
+                <span
+                  class="block font-mono text-[11px] font-medium text-slate-400"
                 >
+                  {{ movimiento.producto.codigo }}
+                </span>
               </td>
-              <td class="px-4 py-3 text-sm text-slate-600 text-right">
+              <td
+                class="py-3.5 pr-4 text-right text-sm text-slate-600 tabular-nums"
+              >
                 {{
                   formatearCantidad(
                     movimiento.cantidad,
@@ -348,7 +546,9 @@ const tipoMovimientoColors: Record<string, string> = {
                   )
                 }}
               </td>
-              <td class="px-4 py-3 text-sm text-slate-600 text-right">
+              <td
+                class="py-3.5 pr-4 text-right text-sm text-slate-500 tabular-nums"
+              >
                 {{
                   formatearCantidad(
                     movimiento.stockAnterior,
@@ -356,7 +556,9 @@ const tipoMovimientoColors: Record<string, string> = {
                   )
                 }}
               </td>
-              <td class="px-4 py-3 text-sm text-slate-600 text-right">
+              <td
+                class="py-3.5 pr-4 text-right text-sm font-semibold text-slate-800 tabular-nums"
+              >
                 {{
                   formatearCantidad(
                     movimiento.stockPosterior,
@@ -364,13 +566,13 @@ const tipoMovimientoColors: Record<string, string> = {
                   )
                 }}
               </td>
-              <td class="px-4 py-3 text-sm text-slate-600">
+              <td class="py-3.5 text-sm text-slate-500">
                 {{ new Date(movimiento.createdAt).toLocaleString("es-CU") }}
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   </section>
 </template>

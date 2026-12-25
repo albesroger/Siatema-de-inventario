@@ -74,8 +74,7 @@ const cargar = async () => {
     }
 
     if (response.data.estado === "ABIERTA" && response.data.cierre) {
-      cierreForm.efectivoContado =
-        response.data.cierre.efectivoEsperado ?? "";
+      cierreForm.efectivoContado = response.data.cierre.efectivoEsperado ?? "";
     }
 
     if (authStore.isAdmin) {
@@ -175,30 +174,25 @@ onMounted(cargar);
 </script>
 
 <template>
-  <section class="space-y-6">
-    <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
-    >
-      <p class="text-sm uppercase tracking-[0.3em] text-white font-medium">
-        Caja
-      </p>
-    </div>
-
+  <section class="space-y-4">
     <div
       v-if="error"
-      class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+      class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
     >
       {{ error }}
     </div>
 
     <div
       v-if="mensaje"
-      class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
+      class="rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700"
     >
       {{ mensaje }}
     </div>
 
-    <div v-if="cargando" class="rounded-lg bg-white p-6 text-slate-500 shadow-sm ring-1 ring-slate-200">
+    <div
+      v-if="cargando"
+      class="rounded-2xl bg-white p-6 text-slate-500 shadow-card ring-1 ring-slate-900/5"
+    >
       Cargando estado de la caja...
     </div>
 
@@ -208,25 +202,33 @@ onMounted(cargar);
            ===================================================== -->
       <div
         v-if="estadoCaja.estado === 'SIN_ABRIR'"
-        class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200"
+        class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5"
       >
-        <h2 class="text-lg font-semibold text-green-800">Abrir caja</h2>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900">
+          Abrir caja
+        </h2>
         <p class="mt-1 text-sm text-slate-500">
-          Indica el fondo inicial (efectivo con el que empieza la caja). Sin
-          una caja abierta no se pueden registrar ventas.
+          Indica el fondo inicial (efectivo con el que empieza la caja). Sin una
+          caja abierta no se pueden registrar ventas.
         </p>
 
         <p
           v-if="estadoCaja.fondoInicialSugerido"
-          class="mt-3 inline-flex rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800"
+          class="mt-3 inline-flex rounded-xl bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800"
         >
           Sugerido según el último cierre:
           {{ money.format(Number(estadoCaja.fondoInicialSugerido)) }}
         </p>
 
-        <form class="mt-5 grid gap-4 sm:grid-cols-2" @submit.prevent="abrirCaja">
+        <form
+          class="mt-5 flex flex-col gap-4 sm:flex-row items-end"
+          @submit.prevent="abrirCaja"
+        >
           <div>
-            <label for="fondoInicial" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="fondoInicial"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Fondo inicial
             </label>
             <input
@@ -235,12 +237,15 @@ onMounted(cargar);
               type="number"
               min="0"
               step="0.01"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full rounded-xl border border-slate-300 px-4 py-1 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
             />
           </div>
 
           <div>
-            <label for="observacionesApertura" class="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              for="observacionesApertura"
+              class="block text-sm font-medium text-slate-700 mb-1"
+            >
               Observaciones (opcional)
             </label>
             <input
@@ -248,16 +253,12 @@ onMounted(cargar);
               v-model="apertura.observaciones"
               type="text"
               maxlength="500"
-              class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full rounded-xl border border-slate-300 px-4 py-1 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
             />
           </div>
 
           <div class="sm:col-span-2">
-            <button
-              type="submit"
-              :disabled="procesando"
-              class="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <button type="submit" :disabled="procesando" class="btn-primary">
               {{ procesando ? "Abriendo..." : "Abrir caja" }}
             </button>
           </div>
@@ -267,41 +268,67 @@ onMounted(cargar);
       <!-- =====================================================
            ABIERTA
            ===================================================== -->
-      <template v-else-if="estadoCaja.estado === 'ABIERTA' && estadoCaja.cierre">
+      <template
+        v-else-if="estadoCaja.estado === 'ABIERTA' && estadoCaja.cierre"
+      >
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div
+            class="rounded-xl border border-slate-200/80 bg-white p-3 shadow-card ring-1 ring-slate-900/5"
+          >
             <p class="text-sm text-slate-500">Fondo inicial</p>
-            <p class="text-xl font-bold text-slate-900">
+            <p
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
               {{ money.format(Number(estadoCaja.cierre.fondoInicial)) }}
             </p>
           </div>
-          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div
+            class="rounded-xl border border-slate-200/80 bg-white p-3 shadow-card ring-1 ring-slate-900/5"
+          >
             <p class="text-sm text-slate-500">Ventas en efectivo</p>
-            <p class="text-xl font-bold text-slate-900">
-              {{ money.format(Number(estadoCaja.cierre.totalEfectivo)) }} 
+            <p
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
+              {{ money.format(Number(estadoCaja.cierre.totalEfectivo)) }}
             </p>
           </div>
-          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div
+            class="rounded-xl border border-slate-200/80 bg-white p-3 shadow-card ring-1 ring-slate-900/5"
+          >
             <p class="text-sm text-slate-500">Otros métodos de pago</p>
-            <p class="text-xl font-bold text-slate-900">
+            <p
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
               {{ money.format(Number(estadoCaja.cierre.totalOtros)) }}
             </p>
           </div>
-          <div class="rounded-lg border border-green-400 bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div
+            class="rounded-xl border border-slate-200/80 bg-white p-3 shadow-card ring-1 ring-slate-900/5"
+          >
             <p class="text-sm text-slate-500">Efectivo esperado</p>
-            <p class="text-xl font-bold text-slate-900">
-              {{ money.format(Number(estadoCaja.cierre.efectivoEsperado ?? 0)) }}
+            <p
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
+              {{
+                money.format(Number(estadoCaja.cierre.efectivoEsperado ?? 0))
+              }}
             </p>
           </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-3">
-          <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-            <h2 class="text-lg font-semibold text-green-800 mb-3">Sesión abierta</h2>
+          <div
+            class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5"
+          >
+            <h2 class="text-lg font-bold tracking-tight text-slate-900 mb-3">
+              Sesión abierta
+            </h2>
             <dl class="space-y-2 text-sm">
               <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Día</dt>
-                <dd class="font-medium text-slate-900">{{ fechaDia(estadoCaja.cierre.dia) }}</dd>
+                <dd class="font-medium text-slate-900">
+                  {{ fechaDia(estadoCaja.cierre.dia) }}
+                </dd>
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Abierta</dt>
@@ -312,7 +339,9 @@ onMounted(cargar);
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Ventas completadas</dt>
-                <dd class="font-medium text-slate-900">{{ estadoCaja.cierre.cantidadVentas }}</dd>
+                <dd class="font-medium text-slate-900">
+                  {{ estadoCaja.cierre.cantidadVentas }}
+                </dd>
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-slate-500">Ventas anuladas</dt>
@@ -331,7 +360,7 @@ onMounted(cargar);
 
             <p
               v-if="estadoCaja.cierre.observaciones"
-              class="mt-4 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600"
+              class="mt-4 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600"
             >
               {{ estadoCaja.cierre.observaciones }}
             </p>
@@ -339,17 +368,25 @@ onMounted(cargar);
 
           <div
             v-if="authStore.isAdmin"
-            class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-2"
+            class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5 lg:col-span-2"
           >
-            <h2 class="text-lg font-semibold text-green-800">Cerrar caja</h2>
+            <h2 class="text-lg font-bold tracking-tight text-slate-900">
+              Cerrar caja
+            </h2>
             <p class="mt-1 text-sm text-slate-500">
               Cuenta el efectivo físico y compáralo con el esperado. El cierre
               guarda una foto de los totales y bloquea las ventas de la sesión.
             </p>
 
-            <form class="mt-4 grid gap-4 sm:grid-cols-2" @submit.prevent="cerrarCaja">
+            <form
+              class="mt-4 flex gap-4 flex-col sm:flex-row items-end"
+              @submit.prevent="cerrarCaja"
+            >
               <div>
-                <label for="efectivoContado" class="block text-sm font-medium text-slate-700 mb-1">
+                <label
+                  for="efectivoContado"
+                  class="block text-sm font-medium text-slate-700 mb-1"
+                >
                   Efectivo contado
                 </label>
                 <input
@@ -358,12 +395,15 @@ onMounted(cargar);
                   type="number"
                   min="0"
                   step="0.01"
-                  class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-1 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                 />
               </div>
 
               <div>
-                <label for="observacionesCierre" class="block text-sm font-medium text-slate-700 mb-1">
+                <label
+                  for="observacionesCierre"
+                  class="block text-sm font-medium text-slate-700 mb-1"
+                >
                   Observaciones (opcional)
                 </label>
                 <input
@@ -371,16 +411,12 @@ onMounted(cargar);
                   v-model="cierreForm.observaciones"
                   type="text"
                   maxlength="500"
-                  class="w-full rounded-lg border border-slate-300 px-4 py-1 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-blue-100"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-1 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                 />
               </div>
 
               <div class="sm:col-span-2">
-                <button
-                  type="submit"
-                  :disabled="procesando"
-                  class="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
-                >
+                <button type="submit" :disabled="procesando" class="btn-danger">
                   {{ procesando ? "Cerrando..." : "Cerrar caja" }}
                 </button>
               </div>
@@ -389,7 +425,7 @@ onMounted(cargar);
 
           <div
             v-else
-            class="rounded-lg bg-amber-50 border border-amber-200 p-6 text-sm text-amber-800 lg:col-span-2"
+            class="rounded-xl bg-amber-50 border border-amber-200 p-6 text-sm text-amber-800 lg:col-span-2"
           >
             Solo un administrador puede cerrar la caja. Puedes seguir
             registrando ventas mientras la sesión esté abierta.
@@ -401,10 +437,12 @@ onMounted(cargar);
            CERRADA
            ===================================================== -->
       <template v-else-if="estadoCaja.cierre">
-        <div class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div
+          class="rounded-2xl bg-white p-6 shadow-card ring-1 ring-slate-900/5"
+        >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold text-green-800">
+              <h2 class="text-lg font-bold tracking-tight text-slate-900">
                 Caja cerrada · {{ fechaDia(estadoCaja.cierre.dia) }}
               </h2>
               <p class="mt-1 text-sm text-slate-500">
@@ -415,7 +453,7 @@ onMounted(cargar);
             <NuxtLink
               v-if="authStore.isAdmin"
               :to="`/caja/${estadoCaja.cierre.id}`"
-              class="rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-50"
+              class="rounded-xl border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-50"
             >
               Ver e imprimir cierre
             </NuxtLink>
@@ -431,20 +469,28 @@ onMounted(cargar);
             <div>
               <dt class="text-slate-500">Efectivo contado</dt>
               <dd class="text-lg font-semibold text-slate-900">
-                {{ money.format(Number(estadoCaja.cierre.efectivoContado ?? 0)) }}
+                {{
+                  money.format(Number(estadoCaja.cierre.efectivoContado ?? 0))
+                }}
               </dd>
             </div>
             <div>
               <dt class="text-slate-500">Efectivo esperado</dt>
               <dd class="text-lg font-semibold text-slate-900">
-                {{ money.format(Number(estadoCaja.cierre.efectivoEsperado ?? 0)) }}
+                {{
+                  money.format(Number(estadoCaja.cierre.efectivoEsperado ?? 0))
+                }}
               </dd>
             </div>
             <div>
               <dt class="text-slate-500">Diferencia</dt>
               <dd
                 class="text-lg font-bold"
-                :class="Number(estadoCaja.cierre.diferencia ?? 0) < 0 ? 'text-red-600' : 'text-green-700'"
+                :class="
+                  Number(estadoCaja.cierre.diferencia ?? 0) < 0
+                    ? 'text-red-600'
+                    : 'text-green-700'
+                "
               >
                 {{ money.format(Number(estadoCaja.cierre.diferencia ?? 0)) }}
               </dd>
@@ -459,7 +505,7 @@ onMounted(cargar);
 
           <p
             v-if="estadoCaja.cierre.observacionesCierre"
-            class="mt-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600"
+            class="mt-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600"
           >
             {{ estadoCaja.cierre.observacionesCierre }}
           </p>
@@ -472,9 +518,11 @@ onMounted(cargar);
          ===================================================== -->
     <div
       v-if="authStore.isAdmin"
-      class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5"
+      class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5"
     >
-      <h2 class="text-lg font-semibold text-green-800 mb-3">Historial de cierres</h2>
+      <h2 class="text-lg font-bold tracking-tight text-slate-900 mb-3">
+        Historial de cierres
+      </h2>
 
       <div v-if="historial.length === 0" class="text-sm text-slate-500">
         Todavía no hay cierres de caja.
@@ -500,7 +548,9 @@ onMounted(cargar);
               :key="cierre.id"
               class="border-b border-slate-100 last:border-0"
             >
-              <td class="px-3 py-2 font-medium text-slate-900">{{ fechaDia(cierre.dia) }}</td>
+              <td class="px-3 py-2 font-medium text-slate-900">
+                {{ fechaDia(cierre.dia) }}
+              </td>
               <td class="px-3 py-2">
                 <span
                   class="rounded-full px-2 py-0.5 text-xs font-semibold"
@@ -513,16 +563,32 @@ onMounted(cargar);
                   {{ cierre.estado }}
                 </span>
               </td>
-              <td class="px-3 py-2 text-right">{{ money.format(Number(cierre.fondoInicial)) }}</td>
-              <td class="px-3 py-2 text-right">{{ money.format(Number(cierre.totalVentas)) }}</td>
               <td class="px-3 py-2 text-right">
-                {{ cierre.efectivoContado ? money.format(Number(cierre.efectivoContado)) : "—" }}
+                {{ money.format(Number(cierre.fondoInicial)) }}
+              </td>
+              <td class="px-3 py-2 text-right">
+                {{ money.format(Number(cierre.totalVentas)) }}
+              </td>
+              <td class="px-3 py-2 text-right">
+                {{
+                  cierre.efectivoContado
+                    ? money.format(Number(cierre.efectivoContado))
+                    : "—"
+                }}
               </td>
               <td
                 class="px-3 py-2 text-right font-semibold"
-                :class="Number(cierre.diferencia ?? 0) < 0 ? 'text-red-600' : 'text-green-700'"
+                :class="
+                  Number(cierre.diferencia ?? 0) < 0
+                    ? 'text-red-600'
+                    : 'text-green-700'
+                "
               >
-                {{ cierre.diferencia ? money.format(Number(cierre.diferencia)) : "—" }}
+                {{
+                  cierre.diferencia
+                    ? money.format(Number(cierre.diferencia))
+                    : "—"
+                }}
               </td>
               <td class="px-3 py-2 text-slate-600">
                 {{ cierre.usuarioCierre?.nombre ?? "—" }}

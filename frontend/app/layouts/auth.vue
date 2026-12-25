@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-100">
+  <div class="min-h-screen bg-[#F4F6F5]">
     <slot />
   </div>
 </template>

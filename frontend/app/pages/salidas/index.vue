@@ -409,68 +409,49 @@ const submitSalida = async () => {
 </script>
 
 <template>
-  <section class="space-y-3">
+  <section class="space-y-4">
+   
+      <input
+        v-model="busqueda"
+        type="text"
+        placeholder="Buscar usuario, motivo o producto..."
+        class="w-full sm:w-64"
+      />
+      <button type="button" class="btn-primary ml-3" @click="openNewSalida">
+        Nueva salida
+      </button>
+
+    <div class="grid gap-3 sm:gap-4 md:grid-cols-3">
+      <div
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
+      >
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Total salidas:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-800">{{ totalSalidas }}</p>
+      </div>
+
+      <div
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
+      >
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Completadas:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-green-600">{{ salidasCompletadas }}</p>
+      </div>
+
+      <div
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
+      >
+        <p class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">Anuladas:</p>
+        <p class="text-2xl font-extrabold tracking-tight tabular-nums text-red-600">{{ salidasAnuladas }}</p>
+      </div>
+    </div>
+
     <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
+      class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5"
     >
-      <p
-        class="text-sm uppercase tracking-[0.3em] text-white font-medium"
-      >
-        Salidas
-      </p>
-    </div>
-
-    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
-      <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
-      >
-        <p class="text-lg text-slate-700 font-medium">Total salidas:</p>
-        <p class="text-xl font-bold text-slate-800">{{ totalSalidas }}</p>
-      </div>
-
-      <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
-      >
-        <p class="text-lg text-slate-700 font-medium">Completadas:</p>
-        <p class="text-xl font-bold text-green-600">{{ salidasCompletadas }}</p>
-      </div>
-
-      <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
-      >
-        <p class="text-lg text-slate-700 font-medium">Anuladas:</p>
-        <p class="text-xl font-bold text-red-600">{{ salidasAnuladas }}</p>
-      </div>
-    </div>
-
-    <div class="space-y-3">
-      <div
-        class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex items-start gap-4"
-      >
-        <button
-          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700"
-          @click="openNewSalida"
-        >
-          Nueva salida
-        </button>
-        <div class="flex-1 max-w-sm">
-          <input
-            v-model="busqueda"
-            type="text"
-            placeholder="Buscar usuario, motivo o producto..."
-            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
-          />
-        </div>
-      </div>
-
-      <div
-        class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5"
-      >
         <div
           class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <h2 class="text-lg font-semibold text-green-800">
+            <h2 class="text-lg font-bold tracking-tight text-slate-900">
               Listado de salidas
             </h2>
             <p class="mt-1 text-sm text-slate-500">
@@ -480,7 +461,7 @@ const submitSalida = async () => {
 
           <div class="flex flex-wrap items-center gap-3">
             <div
-              class="flex rounded-lg border border-slate-200 overflow-hidden"
+              class="flex rounded-xl border border-slate-200 overflow-hidden"
             >
               <button
                 v-for="estado in ['TODAS', 'COMPLETADA', 'ANULADA']"
@@ -514,11 +495,11 @@ const submitSalida = async () => {
           </div>
         </div>
 
-        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
+        <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
           <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
+            <thead class="bg-slate-50/80">
               <tr
-                class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
+                class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
               >
                 <th class="px-4 py-3">#</th>
                 <th class="px-4 py-3">Motivo</th>
@@ -544,21 +525,21 @@ const submitSalida = async () => {
                 :key="salida.id"
                 class="align-center"
               >
-                <td class="px-4 py-2">
+                <td class="px-4 py-3">
                   <p class="font-medium text-slate-800 text-sm">
                     {{ salida.numero.toString() }}
                   </p>
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{ motivoLabels[salida.motivo] || salida.motivo }}
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{ salida.detalles?.length ?? 0 }} items
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{ salida.usuario?.nombre || "—" }}
                 </td>
 
@@ -575,15 +556,15 @@ const submitSalida = async () => {
                   </span>
                 </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600">
                   {{ new Date(salida.createdAt).toLocaleDateString("es-CU") }}
                 </td>
 
-                <td class="px-4 py-2">
+                <td class="px-4 py-3">
                   <div class="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+                      class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
                       @click="verDetalle(salida)"
                     >
                       Detalles
@@ -592,7 +573,7 @@ const submitSalida = async () => {
                     <button
                       v-if="salida.estado === 'COMPLETADA'"
                       type="button"
-                      class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                      class="rounded-lg border border-red-200/70 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                       @click="anularSalida(salida)"
                     >
                       Anular
@@ -604,7 +585,6 @@ const submitSalida = async () => {
           </table>
         </div>
       </div>
-    </div>
 
     <!-- Modal: Nueva salida -->
     <teleport to="body">
@@ -612,16 +592,16 @@ const submitSalida = async () => {
         v-if="showNewSalidaModal"
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeNewSalida"></div>
+        <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" @click="closeNewSalida"></div>
 
         <div
-          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-lg"
+          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-green-700">Nueva salida</h3>
+            <h3 class="text-lg font-bold tracking-tight text-slate-900">Nueva salida</h3>
             <button
               type="button"
-              class="text-slate-500"
+              class="btn-close"
               @click="closeNewSalida"
             >
               ✕
@@ -635,7 +615,7 @@ const submitSalida = async () => {
               >
               <select
                 v-model="selectedDispositivoId"
-                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
               >
                 <option value="">Selecciona un dispositivo</option>
                 <option
@@ -654,7 +634,7 @@ const submitSalida = async () => {
               >
               <select
                 v-model="motivoSalida"
-                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
               >
                 <option value="">Selecciona un motivo</option>
                 <option
@@ -668,13 +648,13 @@ const submitSalida = async () => {
             </div>
           </div>
 
-          <div class="mt-3 rounded-lg border border-slate-200 p-2.5">
+          <div class="mt-3 rounded-xl border border-slate-200 p-2.5">
             <p class="text-sm font-semibold text-slate-700 mb-2">
               Agregar productos
             </p>
 
             <div class="mb-2 grid gap-2 grid-cols-1 md:grid-cols-2 items-start">
-              <div class="rounded-lg border border-blue-200 bg-blue-50 p-2.5">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
                 <label class="mb-1 block text-xs font-medium text-slate-600"
                   >Escáner de código de barras</label
                 >
@@ -683,7 +663,7 @@ const submitSalida = async () => {
                   v-model="scanSalidaInput"
                   type="text"
                   :autofocus="true"
-                  class="w-full rounded-xl border border-blue-300 px-3 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                  class="w-full"
                   placeholder="Escanea un código de barras y presiona Enter..."
                   @keydown.enter="procesarScanSalida"
                 />
@@ -699,7 +679,7 @@ const submitSalida = async () => {
                 <div>
                   <select
                     v-model="productoSeleccionadoId"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                   >
                     <option value="">Selecciona un producto</option>
                     <option
@@ -727,14 +707,14 @@ const submitSalida = async () => {
                     min="1"
                     step="0.001"
                     placeholder="Cantidad"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                   />
                   <p class="mt-0.5 text-xs font-medium text-slate-500">Cantidad</p>
                 </div>
 
                 <button
                   type="button"
-                  class="w-full rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white font-medium hover:bg-green-700"
+                  class="btn-primary w-full"
                   @click="agregarProductoSalida"
                 >
                   Agregar
@@ -746,10 +726,10 @@ const submitSalida = async () => {
           <div class="mt-3">
             <p class="text-sm font-semibold text-slate-700 mb-2">Detalles</p>
 
-            <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                  <tr class="text-left text-sm font-semibold text-slate-700">
+                <thead class="bg-slate-50/80">
+                  <tr class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
                     <th class="px-3 py-2">Producto</th>
                     <th class="px-3 py-2">Cantidad</th>
                     <th class="px-3 py-2"></th>
@@ -779,7 +759,7 @@ const submitSalida = async () => {
                     <td class="px-3 py-1.5 text-right">
                       <button
                         type="button"
-                        class="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
+                        class="rounded-xl border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
                         @click="eliminarDetalleSalida(detalle.id)"
                       >
                         Quitar
@@ -801,14 +781,14 @@ const submitSalida = async () => {
           <div class="mt-3 flex justify-end gap-2">
             <button
               type="button"
-              class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+              class="btn-secondary"
               @click="closeNewSalida"
             >
               Cancelar
             </button>
             <button
               type="button"
-              class="rounded-xl bg-green-600 hover:bg-green-700 px-3 py-1.5 text-sm font-semibold text-white"
+              class="btn-primary"
               @click="submitSalida"
             >
               Registrar salida
@@ -825,20 +805,20 @@ const submitSalida = async () => {
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
         <div
-          class="absolute inset-0 bg-black/50"
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
           @click="closeDetailModal"
         ></div>
 
         <div
-          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">
+            <h3 class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900">
               Salida #{{ selectedSalida?.numero.toString() }}
             </h3>
             <button
               type="button"
-              class="text-slate-500"
+              class="btn-close"
               @click="closeDetailModal"
             >
               ✕
@@ -892,16 +872,16 @@ const submitSalida = async () => {
 
             <div
               v-if="selectedSalida.observaciones"
-              class="rounded-lg bg-slate-50 p-3"
+              class="rounded-xl bg-slate-50 p-3"
             >
               <p class="text-sm font-medium text-slate-500">Observaciones</p>
               <p class="text-slate-800">{{ selectedSalida.observaciones }}</p>
             </div>
 
-            <div class="rounded-lg border border-slate-200 overflow-x-auto">
+            <div class="rounded-2xl border border-slate-200/80 overflow-x-auto">
               <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                  <tr class="text-left text-sm font-semibold text-slate-700">
+                <thead class="bg-slate-50/80">
+                  <tr class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Cantidad</th>
                     <th class="px-4 py-3">Observaciones</th>
@@ -940,7 +920,7 @@ const submitSalida = async () => {
             >
               <button
                 type="button"
-                class="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                class="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
                 @click="anularSalida(selectedSalida)"
               >
                 Anular salida
@@ -974,7 +954,7 @@ const submitSalida = async () => {
         <button
           :disabled="paginaActual === 1"
           @click="paginaActual--"
-          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Anterior
         </button>
@@ -984,7 +964,7 @@ const submitSalida = async () => {
           :key="p"
           @click="paginaActual = p"
           :class="[
-            'px-3 py-1.5 rounded-lg text-sm font-medium transition',
+            'px-3 py-1.5 rounded-xl text-sm font-medium transition',
             paginaActual === p
               ? 'bg-green-600 text-white'
               : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
@@ -996,7 +976,7 @@ const submitSalida = async () => {
         <button
           :disabled="paginaActual === totalPaginas"
           @click="paginaActual++"
-          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Siguiente
         </button>

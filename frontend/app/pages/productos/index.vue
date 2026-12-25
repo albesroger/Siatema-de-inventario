@@ -307,9 +307,7 @@ const openEdit = async (producto: ProductoBajoStock | Producto) => {
     }
   } catch (error: any) {
     accionMessage.value =
-      error?.data?.message ||
-      error?.message ||
-      "No se pudo cargar el producto";
+      error?.data?.message || error?.message || "No se pudo cargar el producto";
   }
 };
 
@@ -495,13 +493,11 @@ const entradaForm = reactive({
   costoUnitario: 0,
 });
 
-const entradaTotal = computed(
-  () =>
-    Math.max(
-      0,
-      Number(entradaForm.cantidad || 0) *
-        Number(entradaForm.costoUnitario || 0),
-    ),
+const entradaTotal = computed(() =>
+  Math.max(
+    0,
+    Number(entradaForm.cantidad || 0) * Number(entradaForm.costoUnitario || 0),
+  ),
 );
 
 const entradaStockPosterior = computed(
@@ -585,9 +581,7 @@ const registrarEntradaProducto = async () => {
     entradaProducto.value = null;
 
     await Promise.all([
-      modoBajoStock.value
-        ? recargarProductosBajoStock()
-        : recargarProductos(),
+      modoBajoStock.value ? recargarProductosBajoStock() : recargarProductos(),
       cargarConteosProductos(),
     ]);
   } catch (error: any) {
@@ -627,328 +621,316 @@ const cerrarEntradaModal = () => {
 </script>
 
 <template>
-  <section class="space-y-3">
-    <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
-    >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 font-medium">
-        Productos
-      </p>
-    </div>
+  <section class="space-y-4">
+    <input
+      v-model="busqueda"
+      type="text"
+      placeholder="Buscar por nombre o código de barras..."
+      class="w-full sm:w-64"
+    />
+    <button type="button" class="btn-primary ml-3" @click="openNew">
+      Agregar producto
+    </button>
 
-    <div class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
       <div
-        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
         <p
-          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+          class="min-w-0 truncate text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
         >
           Productos activos:
         </p>
-        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
+        <p
+          class="shrink-0 text-xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ totalActivos }}
         </p>
       </div>
 
       <div
-        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
         <p
-          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+          class="min-w-0 truncate text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
         >
           Categorías:
         </p>
-        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
+        <p
+          class="shrink-0 text-xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ categorias.length }}
         </p>
       </div>
 
       <div
-        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
         <p
-          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+          class="min-w-0 truncate text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
         >
           Stock bajo:
         </p>
-        <p class="shrink-0 text-base font-bold text-red-600 sm:text-lg">
+        <p
+          class="shrink-0 text-xl font-extrabold tracking-tight text-red-600 tabular-nums"
+        >
           {{ stockBajo }}
         </p>
       </div>
 
       <div
-        class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-green-400 bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200"
+        class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
         <p
-          class="min-w-0 truncate text-xs font-medium text-slate-600 sm:text-base"
+          class="min-w-0 truncate text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
         >
           Productos inactivos:
         </p>
-        <p class="shrink-0 text-base font-bold text-slate-800 sm:text-lg">
+        <p
+          class="shrink-0 text-xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+        >
           {{ totalInactivos }}
         </p>
       </div>
     </div>
 
-    <div class="space-y-3">
+    <div
+      class="rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-slate-900/5"
+    >
       <div
-        class="flex items-center gap-5 rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200"
+        class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
       >
-        <button
-          class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700"
-          @click="openNew"
-        >
-          Agregar producto
-        </button>
-        <div class="flex-1 max-w-sm">
-          <input
-            v-model="busqueda"
-            type="text"
-            placeholder="Buscar por nombre o código de barras..."
-            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
-          />
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">
+            Listado de productos
+          </h2>
+          <p class="mt-0.5 text-sm text-slate-500">
+            Consulta, edita o elimina productos.
+          </p>
         </div>
-      </div>
 
-      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <div
-          class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
-        >
-          <div>
-            <h2 class="text-lg font-semibold text-green-800">
-              Listado de productos
-            </h2>
-            <p class="mt-0.5 text-sm text-slate-500">
-              Consulta, edita o elimina productos.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <select
-              v-model="filtroCategoria"
-              aria-label="Filtrar por categoría"
-              class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              @change="aplicarFiltros"
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            v-model="filtroCategoria"
+            aria-label="Filtrar por categoría"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+            @change="aplicarFiltros"
+          >
+            <option value="TODAS">Todas las categorías</option>
+            <option
+              v-for="categoria in categorias"
+              :key="categoria.id"
+              :value="categoria.id"
             >
-              <option value="TODAS">Todas las categorías</option>
-              <option
-                v-for="categoria in categorias"
-                :key="categoria.id"
-                :value="categoria.id"
-              >
-                {{ categoria.nombre }}
-              </option>
-            </select>
+              {{ categoria.nombre }}
+            </option>
+          </select>
 
-            <div
-              class="flex rounded-lg border border-slate-200 overflow-hidden"
-            >
-              <button
-                v-for="estado in ['ACTIVO', 'INACTIVO']"
-                :key="estado"
-                type="button"
-                :class="[
-                  'px-3 py-1.5 text-sm font-medium transition',
-                  filtroEstado === estado && !modoBajoStock
-                    ? 'bg-green-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-50',
-                ]"
-                @click="seleccionarEstado(estado as 'ACTIVO' | 'INACTIVO')"
-              >
-                {{ estado === "ACTIVO" ? "Activos" : "Inactivos" }}
-              </button>
-            </div>
-
+          <div class="flex rounded-xl border border-slate-200 overflow-hidden">
             <button
+              v-for="estado in ['ACTIVO', 'INACTIVO']"
+              :key="estado"
               type="button"
-              class="rounded-lg border px-3 py-1.5 text-sm font-medium transition"
-              :class="
-                modoBajoStock
-                  ? 'border-red-600 bg-red-600 text-white'
-                  : 'border-red-200 text-red-700 hover:bg-red-50'
-              "
-              @click="alternarBajoStock"
+              :class="[
+                'px-3 py-1.5 text-sm font-medium transition',
+                filtroEstado === estado && !modoBajoStock
+                  ? 'bg-green-600 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50',
+              ]"
+              @click="seleccionarEstado(estado as 'ACTIVO' | 'INACTIVO')"
             >
-              {{ modoBajoStock ? "Ver todos" : "Bajo stock" }}
+              {{ estado === "ACTIVO" ? "Activos" : "Inactivos" }}
             </button>
           </div>
 
-          <div class="text-sm text-slate-500">
-            {{
-              productosPending
-                ? "Cargando productos..."
-                : `${
-                    modoBajoStock
-                      ? productosVistas.length
-                      : totalRegistros
-                  } registros`
-            }}
-          </div>
+          <button
+            type="button"
+            class="rounded-xl border px-3 py-1.5 text-sm font-medium transition"
+            :class="
+              modoBajoStock
+                ? 'border-red-600 bg-red-600 text-white'
+                : 'border-red-200 text-red-700 hover:bg-red-50'
+            "
+            @click="alternarBajoStock"
+          >
+            {{ modoBajoStock ? "Ver todos" : "Bajo stock" }}
+          </button>
         </div>
 
-        <div
-          v-if="accionMessage"
-          role="alert"
-          class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
-        >
-          {{ accionMessage }}
+        <div class="text-sm text-slate-500">
+          {{
+            productosPending
+              ? "Cargando productos..."
+              : `${
+                  modoBajoStock ? productosVistas.length : totalRegistros
+                } registros`
+          }}
         </div>
+      </div>
 
-        <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
-          <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
-              <tr
-                class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
+      <div
+        v-if="accionMessage"
+        role="alert"
+        class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+      >
+        {{ accionMessage }}
+      </div>
+
+      <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50/80">
+            <tr
+              class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+            >
+              <th class="px-4 py-3">Producto</th>
+              <th class="px-4 py-3">Categoría</th>
+              <th class="px-4 py-3">Stock</th>
+              <th class="px-4 py-3">Precios</th>
+              <th class="px-4 py-3">Estado</th>
+              <th class="px-4 py-3">Reponer</th>
+              <th class="px-4 py-3 justify-center flex">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            <tr v-if="!productosPending && productosVistas.length === 0">
+              <td
+                colspan="7"
+                class="px-4 py-10 text-center text-sm text-slate-500"
               >
-                <th class="px-4 py-3">Producto</th>
-                <th class="px-4 py-3">Categoría</th>
-                <th class="px-4 py-3">Stock</th>
-                <th class="px-4 py-3">Precios</th>
-                <th class="px-4 py-3">Estado</th>
-                <th class="px-4 py-3">Reponer</th>
-                <th class="px-4 py-3 justify-center flex">Acciones</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!productosPending && productosVistas.length === 0">
-                <td
-                  colspan="7"
-                  class="px-4 py-10 text-center text-sm text-slate-500"
-                >
-                  No hay productos registrados todavía.
-                </td>
-              </tr>
+                No hay productos registrados todavía.
+              </td>
+            </tr>
 
-              <tr
-                v-for="producto in productosVistas"
-                :key="producto.id"
-                class="align-top"
-              >
-                <td class="px-4 py-2">
-                  <p class="font-semibold text-slate-800">
-                    {{ producto.nombre }}
-                  </p>
-                  <p class="text-xs text-slate-400">
-                    {{ producto.unidadMedida }}
-                  </p>
-                </td>
+            <tr
+              v-for="producto in productosVistas"
+              :key="producto.id"
+              class="align-top"
+            >
+              <td class="px-4 py-3">
+                <p class="font-semibold text-slate-800">
+                  {{ producto.nombre }}
+                </p>
+                <p class="text-xs text-slate-400">
+                  {{ producto.unidadMedida }}
+                </p>
+              </td>
 
-                <td class="px-4 py-2 text-sm text-slate-700 font-medium">
-                  {{
-                    producto.categoria?.nombre ||
-                    categoriaNombre(producto.categoriaId)
-                  }}
-                </td>
+              <td class="px-4 py-2 text-sm text-slate-700 font-medium">
+                {{
+                  producto.categoria?.nombre ||
+                  categoriaNombre(producto.categoriaId)
+                }}
+              </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  <p class="text-slate-700 font-medium">
-                    Actual:
-                    <span
-                      :class="
-                        Number(producto.stockActual) <=
-                        Number(producto.stockMinimo)
-                          ? 'text-red-600 font-bold'
-                          : 'text-slate-700 font-medium'
-                      "
-                    >
-                      {{
-                        formatearCantidad(
-                          producto.stockActual,
-                          producto.unidadMedida,
-                        )
-                      }}
-                    </span>
-                  </p>
-                  <p>
-                    Mín:
+              <td class="px-4 py-3 text-sm text-slate-600">
+                <p class="text-slate-700 font-medium">
+                  Actual:
+                  <span
+                    :class="
+                      Number(producto.stockActual) <=
+                      Number(producto.stockMinimo)
+                        ? 'text-red-600 font-bold'
+                        : 'text-slate-700 font-medium'
+                    "
+                  >
                     {{
                       formatearCantidad(
-                        producto.stockMinimo,
+                        producto.stockActual,
                         producto.unidadMedida,
                       )
                     }}
-                  </p>
-                </td>
-
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  <template v-if="'precioCompra' in producto">
-                    <p>
-                      Compra: {{ money.format(Number(producto.precioCompra)) }}
-                    </p>
-                  </template>
-                  <p v-else>Compra: —</p>
-
-                  <template v-if="'precioVenta' in producto">
-                    <p>Venta: {{ money.format(Number(producto.precioVenta)) }}</p>
-                  </template>
-                  <p v-else>Venta: —</p>
-                </td>
-
-                <td class="px-4 py-4 text-sm text-slate-600 font-medium">
-                  <span
-                    :class="[
-                      'inline-flex rounded-full px-2 py-1 text-xs font-medium',
-                      producto.estado === 'ACTIVO'
-                        ? 'bg-green-100 text-green-700 w-20 justify-center'
-                        : 'bg-red-100 text-red-700 w-20 justify-center',
-                    ]"
-                  >
-                    {{ producto.estado }}
                   </span>
-                </td>
+                </p>
+                <p>
+                  Mín:
+                  {{
+                    formatearCantidad(
+                      producto.stockMinimo,
+                      producto.unidadMedida,
+                    )
+                  }}
+                </p>
+              </td>
 
-                <td class="px-4 py-2">
+              <td class="px-4 py-3 text-sm text-slate-600">
+                <template v-if="'precioCompra' in producto">
+                  <p>
+                    Compra: {{ money.format(Number(producto.precioCompra)) }}
+                  </p>
+                </template>
+                <p v-else>Compra: —</p>
+
+                <template v-if="'precioVenta' in producto">
+                  <p>Venta: {{ money.format(Number(producto.precioVenta)) }}</p>
+                </template>
+                <p v-else>Venta: —</p>
+              </td>
+
+              <td class="px-4 py-4 text-sm text-slate-600 font-medium">
+                <span
+                  :class="[
+                    'inline-flex rounded-full px-2 py-1 text-xs font-medium',
+                    producto.estado === 'ACTIVO'
+                      ? 'bg-green-100 text-green-700 w-20 justify-center'
+                      : 'bg-red-100 text-red-700 w-20 justify-center',
+                  ]"
+                >
+                  {{ producto.estado }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3">
+                <button
+                  v-if="
+                    Number(producto.stockActual) <= Number(producto.stockMinimo)
+                  "
+                  type="button"
+                  class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100"
+                  @click="abrirParaReponer(producto)"
+                >
+                  Reponer
+                </button>
+                <span v-else class="text-xs text-slate-400"> — </span>
+              </td>
+
+              <td class="px-4 py-3">
+                <div v-if="authStore.isAdmin" class="flex flex-wrap gap-2">
                   <button
-                    v-if="
-                      Number(producto.stockActual) <=
-                      Number(producto.stockMinimo)
-                    "
                     type="button"
-                    class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700 transition hover:bg-orange-100"
-                    @click="abrirParaReponer(producto)"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    @click="openEdit(producto)"
                   >
-                    Reponer
+                    Editar
                   </button>
-                  <span v-else class="text-xs text-slate-400"> — </span>
-                </td>
 
-                <td class="px-4 py-2">
-                  <div v-if="authStore.isAdmin" class="flex  gap-1">
-                    <button
-                      type="button"
-                      class="rounded-lg border border-blue-200 px-2 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
-                      @click="openEdit(producto)"
-                    >
-                      Editar
-                    </button>
+                  <button
+                    v-if="producto.estado === 'INACTIVO'"
+                    type="button"
+                    class="rounded-lg border border-green-200 bg-green-50/50 px-3 py-1.5 text-xs font-semibold text-green-700 transition hover:bg-green-100"
+                    @click="reactivarProducto(producto)"
+                  >
+                    Reactivar
+                  </button>
 
-                    <button
-                      v-if="producto.estado === 'INACTIVO'"
-                      type="button"
-                      class="rounded-lg border border-green-200 px-2 py-1 text-sm font-medium text-green-700 transition hover:bg-green-50"
-                      @click="reactivarProducto(producto)"
-                    >
-                      Reactivar
-                    </button>
-
-                    <button
-                      type="button"
-                      :class="[
-                        'rounded-lg border px-2 py-1 text-sm font-medium transition',
-                        producto.estado === 'ACTIVO'
-                          ? 'border-amber-200 text-amber-700 hover:bg-amber-50'
-                          : 'border-red-200 text-red-700 hover:bg-red-50',
-                      ]"
-                      @click="eliminarProducto(producto)"
-                    >
-                      {{ producto.estado === "ACTIVO" ? "Inactivar" : "Eliminar" }}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                  <button
+                    type="button"
+                    :class="[
+                      'rounded-lg border bg-white px-3 py-1.5 text-xs font-semibold transition',
+                      producto.estado === 'ACTIVO'
+                        ? 'border-amber-200 text-amber-700 hover:bg-amber-50'
+                        : 'border-red-200/70 text-red-600 hover:bg-red-50',
+                    ]"
+                    @click="eliminarProducto(producto)"
+                  >
+                    {{
+                      producto.estado === "ACTIVO" ? "Inactivar" : "Eliminar"
+                    }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -958,7 +940,10 @@ const cerrarEntradaModal = () => {
         v-if="showModal"
         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeModal"></div>
+        <div
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+          @click="closeModal"
+        ></div>
 
         <div
           class="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
@@ -969,12 +954,14 @@ const cerrarEntradaModal = () => {
           <div
             class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6"
           >
-            <h3 class="text-lg font-semibold text-green-700 sm:text-xl">
+            <h3
+              class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+            >
               {{ editingId ? "Editar producto" : "Nuevo producto" }}
             </h3>
             <button
               type="button"
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+              class="btn-close"
               aria-label="Cerrar"
               @click="closeModal"
             >
@@ -996,7 +983,7 @@ const cerrarEntradaModal = () => {
                   >
                   <select
                     v-model="form.categoriaId"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                   >
                     <option value="">Selecciona una categoría</option>
                     <option
@@ -1015,7 +1002,7 @@ const cerrarEntradaModal = () => {
                   >
                   <select
                     v-model="form.unidadMedida"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                   >
                     <option
                       v-for="unidad in unidadesMedida"
@@ -1035,7 +1022,7 @@ const cerrarEntradaModal = () => {
                 <input
                   v-model="form.codigoBarras"
                   type="text"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                 />
               </div>
 
@@ -1046,7 +1033,7 @@ const cerrarEntradaModal = () => {
                 <input
                   v-model="form.nombre"
                   type="text"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                 />
               </div>
 
@@ -1057,7 +1044,7 @@ const cerrarEntradaModal = () => {
                 <textarea
                   v-model="form.descripcion"
                   rows="2"
-                  class="w-full resize-y rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  class="w-full resize-y rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                 ></textarea>
               </div>
 
@@ -1071,7 +1058,7 @@ const cerrarEntradaModal = () => {
                     type="number"
                     min="0"
                     step="0.01"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                   />
                 </div>
 
@@ -1084,7 +1071,7 @@ const cerrarEntradaModal = () => {
                     type="number"
                     min="0"
                     step="0.01"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                   />
                 </div>
               </div>
@@ -1099,7 +1086,7 @@ const cerrarEntradaModal = () => {
                     type="number"
                     min="0"
                     step="0.001"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                   />
                 </div>
 
@@ -1112,7 +1099,7 @@ const cerrarEntradaModal = () => {
                     type="number"
                     min="0"
                     step="0.001"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:text-sm"
                   />
                 </div>
               </div>
@@ -1133,15 +1120,12 @@ const cerrarEntradaModal = () => {
               >
                 <button
                   type="button"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto"
+                  class="btn-secondary w-full sm:w-auto"
                   @click="closeModal"
                 >
                   Cancelar
                 </button>
-                <button
-                  type="submit"
-                  class="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto"
-                >
+                <button type="submit" class="btn-primary w-full sm:w-auto">
                   {{ editingId ? "Actualizar" : "Guardar" }}
                 </button>
               </div>
@@ -1158,7 +1142,7 @@ const cerrarEntradaModal = () => {
         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
       >
         <div
-          class="absolute inset-0 bg-black/50"
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
           @click="cerrarEntradaModal"
         ></div>
 
@@ -1172,19 +1156,18 @@ const cerrarEntradaModal = () => {
             class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6"
           >
             <div class="min-w-0">
-              <h3 class="text-lg font-semibold text-green-700 sm:text-xl">
+              <h3
+                class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+              >
                 Nueva entrada
               </h3>
-              <p
-                v-if="entradaProducto"
-                class="truncate text-sm text-slate-500"
-              >
+              <p v-if="entradaProducto" class="truncate text-sm text-slate-500">
                 {{ entradaProducto.nombre }}
               </p>
             </div>
             <button
               type="button"
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              class="btn-close disabled:opacity-50"
               aria-label="Cerrar"
               :disabled="entradaGuardando"
               @click="cerrarEntradaModal"
@@ -1254,7 +1237,7 @@ const cerrarEntradaModal = () => {
                   <select
                     v-model="entradaForm.dispositivoId"
                     :disabled="entradaCargando || entradaGuardando"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-slate-100 sm:text-sm"
                   >
                     <option value="">
                       {{
@@ -1280,7 +1263,7 @@ const cerrarEntradaModal = () => {
                   <select
                     v-model="entradaForm.proveedorId"
                     :disabled="entradaCargando || entradaGuardando"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-slate-100 sm:text-sm"
                   >
                     <option value="">Sin proveedor</option>
                     <option
@@ -1305,7 +1288,7 @@ const cerrarEntradaModal = () => {
                     min="0.001"
                     step="0.001"
                     :disabled="entradaGuardando"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-slate-100 sm:text-sm"
                   />
                 </div>
 
@@ -1319,7 +1302,7 @@ const cerrarEntradaModal = () => {
                     min="0"
                     step="0.01"
                     :disabled="entradaGuardando"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 sm:text-sm"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-slate-100 sm:text-sm"
                   />
                 </div>
               </div>
@@ -1327,7 +1310,9 @@ const cerrarEntradaModal = () => {
               <div
                 class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
               >
-                <span class="font-medium text-slate-600">Total de la entrada</span>
+                <span class="font-medium text-slate-600"
+                  >Total de la entrada</span
+                >
                 <span class="text-base font-bold text-green-700">
                   {{ money.format(entradaTotal) }}
                 </span>
@@ -1349,7 +1334,7 @@ const cerrarEntradaModal = () => {
               >
                 <button
                   type="button"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:w-auto"
+                  class="btn-secondary w-full sm:w-auto"
                   :disabled="entradaGuardando"
                   @click="cerrarEntradaModal"
                 >
@@ -1357,7 +1342,7 @@ const cerrarEntradaModal = () => {
                 </button>
                 <button
                   type="submit"
-                  class="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  class="btn-primary w-full sm:w-auto"
                   :disabled="
                     entradaGuardando ||
                     entradaCargando ||
@@ -1387,17 +1372,10 @@ const cerrarEntradaModal = () => {
         </span>
         a
         <span class="font-semibold text-slate-900">
-          {{
-            Math.min(
-              paginaActual * limitePagina,
-              totalRegistros,
-            )
-          }}
+          {{ Math.min(paginaActual * limitePagina, totalRegistros) }}
         </span>
         de
-        <span class="font-semibold text-slate-900">{{
-          totalRegistros
-        }}</span>
+        <span class="font-semibold text-slate-900">{{ totalRegistros }}</span>
         registros
       </div>
 
@@ -1405,7 +1383,7 @@ const cerrarEntradaModal = () => {
         <button
           :disabled="paginaActual === 1"
           @click="paginaActual--"
-          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Anterior
         </button>
@@ -1415,7 +1393,7 @@ const cerrarEntradaModal = () => {
           :key="p"
           @click="paginaActual = p"
           :class="[
-            'px-3 py-1.5 rounded-lg text-sm font-medium transition',
+            'px-3 py-1.5 rounded-xl text-sm font-medium transition',
             paginaActual === p
               ? 'bg-green-600 text-white'
               : 'border border-slate-300 text-slate-600 hover:bg-slate-50',
@@ -1427,7 +1405,7 @@ const cerrarEntradaModal = () => {
         <button
           :disabled="paginaActual === totalPaginas"
           @click="paginaActual++"
-          class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Siguiente
         </button>

@@ -92,17 +92,27 @@ const ventasFiltradas = computed(() => {
 
   if (filtroFecha.value === "HOY") {
     const hoy = new Date();
-    const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-    const finHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+    const inicioHoy = new Date(
+      hoy.getFullYear(),
+      hoy.getMonth(),
+      hoy.getDate(),
+    );
+    const finHoy = new Date(
+      hoy.getFullYear(),
+      hoy.getMonth(),
+      hoy.getDate() + 1,
+    );
     resultado = resultado.filter(
-      (v) => new Date(v.createdAt) >= inicioHoy && new Date(v.createdAt) < finHoy
+      (v) =>
+        new Date(v.createdAt) >= inicioHoy && new Date(v.createdAt) < finHoy,
     );
   } else if (filtroFecha.value === "DIA" && fechaSeleccionada.value) {
     const inicioDia = new Date(fechaSeleccionada.value);
     const finDia = new Date(fechaSeleccionada.value);
     finDia.setDate(finDia.getDate() + 1);
     resultado = resultado.filter(
-      (v) => new Date(v.createdAt) >= inicioDia && new Date(v.createdAt) < finDia
+      (v) =>
+        new Date(v.createdAt) >= inicioDia && new Date(v.createdAt) < finDia,
     );
   }
 
@@ -146,10 +156,10 @@ const anularVenta = async (venta: Venta) => {
 
 const totalVentas = computed(() => ventas.value.length);
 const ventasCompletadas = computed(
-  () => ventas.value.filter((v) => v.estado === "COMPLETADA").length
+  () => ventas.value.filter((v) => v.estado === "COMPLETADA").length,
 );
 const ventasAnuladas = computed(
-  () => ventas.value.filter((v) => v.estado === "ANULADA").length
+  () => ventas.value.filter((v) => v.estado === "ANULADA").length,
 );
 
 // ========================================================
@@ -198,13 +208,13 @@ const loadProductosParaVenta = async () => {
 
 // Precio del producto seleccionado para mostrarlo automáticamente.
 const productoSeleccionado = computed(() =>
-  productosDisponibles.value.find(
-    (p) => p.id === productoSeleccionadoId.value,
-  ),
+  productosDisponibles.value.find((p) => p.id === productoSeleccionadoId.value),
 );
 
 const precioProductoSeleccionado = computed(() =>
-  productoSeleccionado.value ? Number(productoSeleccionado.value.precioVenta) : 0,
+  productoSeleccionado.value
+    ? Number(productoSeleccionado.value.precioVenta)
+    : 0,
 );
 
 const cantidadMinima = computed(() =>
@@ -245,9 +255,7 @@ const procesarScan = () => {
   if (!codigo) return;
 
   const producto = productosDisponibles.value.find(
-    (p) =>
-      (p.codigoBarras && p.codigoBarras === codigo) ||
-      p.codigo === codigo,
+    (p) => (p.codigoBarras && p.codigoBarras === codigo) || p.codigo === codigo,
   );
 
   if (!producto) {
@@ -271,9 +279,10 @@ const handleScanInput = () => {
 };
 
 const loadDispositivos = async () => {
-  const response = await $api<ApiResponse<{ id: string; nombre: string; estado: string }[]>>(
-    "/dispositivos",
-  );
+  const response =
+    await $api<ApiResponse<{ id: string; nombre: string; estado: string }[]>>(
+      "/dispositivos",
+    );
   dispositivosDisponibles.value = response.data.filter(
     (d) => d.estado === "ACTIVO",
   );
@@ -329,7 +338,7 @@ const agregarAlCarrito = () => {
   }
 
   const producto = productosDisponibles.value.find(
-    (p) => p.id === productoSeleccionadoId.value
+    (p) => p.id === productoSeleccionadoId.value,
   );
 
   if (!producto) {
@@ -345,7 +354,8 @@ const agregarAlCarrito = () => {
   }
 
   if (esUnidadEntera(producto.unidadMedida) && !Number.isInteger(cantidad)) {
-    formMessage.value = "La cantidad debe ser un número entero para esta unidad.";
+    formMessage.value =
+      "La cantidad debe ser un número entero para esta unidad.";
     return;
   }
 
@@ -357,7 +367,9 @@ const agregarAlCarrito = () => {
     return;
   }
 
-  const existente = carrito.value.find((item) => item.productoId === producto.id);
+  const existente = carrito.value.find(
+    (item) => item.productoId === producto.id,
+  );
 
   if (existente) {
     const nuevaCantidad = Number(existente.cantidad) + cantidad;
@@ -369,7 +381,8 @@ const agregarAlCarrito = () => {
       return;
     }
     existente.cantidad = nuevaCantidad;
-    existente.subtotal = Number(existente.cantidad) * Number(producto.precioVenta);
+    existente.subtotal =
+      Number(existente.cantidad) * Number(producto.precioVenta);
   } else {
     carrito.value.push({
       id: crypto.randomUUID(),
@@ -397,7 +410,9 @@ const eliminarDelCarrito = (itemId: string) => {
 
 const actualizarCantidad = (itemId: string, cantidad: number) => {
   const item = carrito.value.find((i) => i.id === itemId);
-  const producto = productosDisponibles.value.find((p) => p.id === item?.productoId);
+  const producto = productosDisponibles.value.find(
+    (p) => p.id === item?.productoId,
+  );
 
   if (!item || !producto) return;
 
@@ -406,8 +421,12 @@ const actualizarCantidad = (itemId: string, cantidad: number) => {
     return;
   }
 
-  if (esUnidadEntera(item.producto.unidadMedida) && !Number.isInteger(cantidad)) {
-    formMessage.value = "La cantidad debe ser un número entero para esta unidad.";
+  if (
+    esUnidadEntera(item.producto.unidadMedida) &&
+    !Number.isInteger(cantidad)
+  ) {
+    formMessage.value =
+      "La cantidad debe ser un número entero para esta unidad.";
     return;
   }
 
@@ -479,41 +498,66 @@ const submitVenta = async () => {
 </script>
 
 <template>
-  <section class="space-y-3">
-    <div
-      class="rounded-lg bg-gradient-to-r from-green-900 to-green-700 p-2 pl-3 text-white shadow-lg flex items-center"
+  <section class="space-y-4">
+    <button
+      type="button"
+      class="btn-primary"
+      :disabled="cajaCerrada"
+      @click="openNewVenta"
     >
-      <p class="text-sm uppercase tracking-[0.3em] text-slate-300 text-white font-medium">
-        Ventas
-      </p>
-    </div>
+      Nueva venta
+    </button>
 
-    <div class="grid gap-3 sm:gap-2 md:grid-cols-3">
+    <div class="grid gap-3 sm:gap-4 md:grid-cols-3">
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Total ventas:</p>
-        <p class="text-xl font-bold text-slate-800">{{ totalVentas }}</p>
+        <p
+          class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
+        >
+          Total ventas:
+        </p>
+        <p
+          class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-800"
+        >
+          {{ totalVentas }}
+        </p>
       </div>
 
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Completadas:</p>
-        <p class="text-xl font-bold text-green-600">{{ ventasCompletadas }}</p>
+        <p
+          class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
+        >
+          Completadas:
+        </p>
+        <p
+          class="text-2xl font-extrabold tracking-tight tabular-nums text-green-600"
+        >
+          {{ ventasCompletadas }}
+        </p>
       </div>
 
       <div
-        class="flex gap-2 items-center rounded-lg bg-white px-3 py-2 border border-green-400 shadow-sm ring-1 ring-slate-200"
+        class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-card ring-1 ring-slate-900/5"
       >
-        <p class="text-lg text-slate-700 font-medium">Anuladas:</p>
-        <p class="text-xl font-bold text-red-600">{{ ventasAnuladas }}</p>
+        <p
+          class="text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
+        >
+          Anuladas:
+        </p>
+        <p
+          class="text-2xl font-extrabold tracking-tight tabular-nums text-red-600"
+        >
+          {{ ventasAnuladas }}
+        </p>
       </div>
     </div>
 
     <div
       v-if="cajaCerrada"
-      class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800"
+      class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800"
     >
       La caja está cerrada, así que no se pueden registrar ventas.
       <NuxtLink to="/caja" class="font-semibold underline">
@@ -522,174 +566,162 @@ const submitVenta = async () => {
       .
     </div>
 
-    <div class="space-y-3">
+    <div
+      class="rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-900/5 sm:p-6"
+    >
       <div
-        class="rounded-lg bg-white p-2 pl-3 shadow-sm ring-1 ring-slate-200 flex flex-col justify-center items-start gap-4"
+        class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
       >
-        <button
-          class="rounded-lg bg-green-600 px-4 py-2 text-white font-medium hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-          :disabled="cajaCerrada"
-          @click="openNewVenta"
-        >
-          Nueva venta
-        </button>
-      
-      </div>
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">
+            Historial de ventas
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Consulta el detalle de cada venta realizada.
+          </p>
+        </div>
 
-      <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 class="text-lg font-semibold text-green-800">Historial de ventas</h2>
-            <p class="mt-1 text-sm text-slate-500">
-              Consulta el detalle de cada venta realizada.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
-              <button
-                v-for="estado in ['TODAS', 'COMPLETADA', 'ANULADA']"
-                :key="estado"
-                type="button"
-                :class="[
-                  'px-3 py-1.5 text-sm font-medium transition',
-                  filtroEstado === estado
-                    ? 'bg-green-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-50',
-                ]"
-                @click="filtroEstado = estado as any"
-              >
-                {{
-                  estado === "TODAS"
-                    ? "Todas"
-                    : estado === "COMPLETADA"
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex rounded-xl border border-slate-200 overflow-hidden">
+            <button
+              v-for="estado in ['TODAS', 'COMPLETADA', 'ANULADA']"
+              :key="estado"
+              type="button"
+              :class="[
+                'px-3 py-1.5 text-sm font-medium transition',
+                filtroEstado === estado
+                  ? 'bg-green-600 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50',
+              ]"
+              @click="filtroEstado = estado as any"
+            >
+              {{
+                estado === "TODAS"
+                  ? "Todas"
+                  : estado === "COMPLETADA"
                     ? "Completadas"
                     : "Anuladas"
-                }}
-              </button>
-            </div>
-
-            <div class="flex rounded-lg border border-slate-200 overflow-hidden">
-              <button
-                v-for="fecha in ['HOY', 'DIA', 'TODAS']"
-                :key="fecha"
-                type="button"
-                :class="[
-                  'px-3 py-1.5 text-sm font-medium transition',
-                  filtroFecha === fecha
-                    ? 'bg-green-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-50',
-                ]"
-                @click="filtroFecha = fecha as any"
-              >
-                {{
-                  fecha === "HOY"
-                    ? "Hoy"
-                    : fecha === "DIA"
-                    ? "Día"
-                    : "Todas"
-                }}
-              </button>
-            </div>
-
-            <input
-              v-if="filtroFecha === 'DIA'"
-              v-model="fechaSeleccionada"
-              type="date"
-              class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
-            />
+              }}
+            </button>
           </div>
 
-          <div class="text-sm text-slate-500">
-            {{
-              ventasPending
-                ? "Cargando ventas..."
-                : `${ventasFiltradas.length} registros`
-            }}
+          <div class="flex rounded-xl border border-slate-200 overflow-hidden">
+            <button
+              v-for="fecha in ['HOY', 'DIA', 'TODAS']"
+              :key="fecha"
+              type="button"
+              :class="[
+                'px-3 py-1.5 text-sm font-medium transition',
+                filtroFecha === fecha
+                  ? 'bg-green-600 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50',
+              ]"
+              @click="filtroFecha = fecha as any"
+            >
+              {{ fecha === "HOY" ? "Hoy" : fecha === "DIA" ? "Día" : "Todas" }}
+            </button>
           </div>
+
+          <input
+            v-if="filtroFecha === 'DIA'"
+            v-model="fechaSeleccionada"
+            type="date"
+            class="rounded-xl border border-slate-200 px-3 py-1.5 text-sm"
+          />
         </div>
 
-        <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200">
-          <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
-              <tr
-                class="text-left text-sm font-semibold uppercase tracking-wide text-green-800"
+        <div class="text-sm text-slate-500">
+          {{
+            ventasPending
+              ? "Cargando ventas..."
+              : `${ventasFiltradas.length} registros`
+          }}
+        </div>
+      </div>
+
+      <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50/80">
+            <tr
+              class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+            >
+              <th class="px-4 py-3">Número</th>
+              <th class="px-4 py-3">Fecha</th>
+              <th class="px-4 py-3">Método de pago</th>
+              <th class="px-4 py-3">Total</th>
+              <th class="px-4 py-3">Estado</th>
+              <th class="px-4 py-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            <tr v-if="!ventasPending && ventasFiltradas.length === 0">
+              <td
+                colspan="6"
+                class="px-4 py-10 text-center text-sm text-slate-500"
               >
-                <th class="px-4 py-3">Número</th>
-                <th class="px-4 py-3">Fecha</th>
-                <th class="px-4 py-3">Método de pago</th>
-                <th class="px-4 py-3">Total</th>
-                <th class="px-4 py-3">Estado</th>
-                <th class="px-4 py-3">Acciones</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 bg-white">
-              <tr v-if="!ventasPending && ventasFiltradas.length === 0">
-                <td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">
-                  No hay ventas registradas todavía.
-                </td>
-              </tr>
+                No hay ventas registradas todavía.
+              </td>
+            </tr>
 
-              <tr
-                v-for="venta in ventasFiltradas"
-                :key="venta.id"
-                class="align-center"
-              >
-                <td class="px-4 py-2">
-                  <p class="font-medium text-slate-800 text-sm">
-                    #{{ venta.numero.toString() }}
-                  </p>
-                </td>
+            <tr
+              v-for="venta in ventasFiltradas"
+              :key="venta.id"
+              class="align-center"
+            >
+              <td class="px-4 py-3">
+                <p class="font-medium text-slate-800 text-sm">
+                  #{{ venta.numero.toString() }}
+                </p>
+              </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ new Date(venta.createdAt).toLocaleDateString("es-CU") }}
-                </td>
+              <td class="px-4 py-3 text-sm text-slate-600">
+                {{ new Date(venta.createdAt).toLocaleDateString("es-CU") }}
+              </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600">
-                  {{ venta.metodoPago }}
-                </td>
+              <td class="px-4 py-3 text-sm text-slate-600">
+                {{ venta.metodoPago }}
+              </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                  {{ money.format(Number(venta.total)) }}
-                </td>
+              <td class="px-4 py-2 text-sm text-slate-600 font-medium">
+                {{ money.format(Number(venta.total)) }}
+              </td>
 
-                <td class="px-4 py-2 text-sm text-slate-600 font-medium">
-                  <span
-                    :class="[
-                      'inline-flex rounded-full px-2 py-1 text-xs font-medium',
-                      venta.estado === 'COMPLETADA'
-                        ? 'bg-green-100 text-green-700 justify-center'
-                        : 'bg-red-100 text-red-700 justify-center w-24',
-                    ]"
+              <td class="px-4 py-2 text-sm text-slate-600 font-medium">
+                <span
+                  :class="[
+                    'inline-flex rounded-full px-2 py-1 text-xs font-medium',
+                    venta.estado === 'COMPLETADA'
+                      ? 'bg-green-100 text-green-700 justify-center'
+                      : 'bg-red-100 text-red-700 justify-center w-24',
+                  ]"
+                >
+                  {{ venta.estado }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    @click="verDetalle(venta)"
                   >
-                    {{ venta.estado }}
-                  </span>
-                </td>
+                    Detalles
+                  </button>
 
-                <td class="px-4 py-2">
-                  <div class="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      class="rounded-lg border border-blue-200 px-3 py-1 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
-                      @click="verDetalle(venta)"
-                    >
-                      Detalles
-                    </button>
-
-                    <button
-                      v-if="venta.estado === 'COMPLETADA'"
-                      type="button"
-                      class="rounded-lg border border-red-200 px-3 py-1 text-sm font-medium text-red-700 transition hover:bg-red-50"
-                      @click="anularVenta(venta)"
-                    >
-                      Anular
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                  <button
+                    v-if="venta.estado === 'COMPLETADA'"
+                    type="button"
+                    class="rounded-lg border border-red-200/70 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                    @click="anularVenta(venta)"
+                  >
+                    Anular
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -699,14 +731,19 @@ const submitVenta = async () => {
         v-if="showNewVentaModal"
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeNewVenta"></div>
+        <div
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+          @click="closeNewVenta"
+        ></div>
 
         <div
-          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-lg"
+          class="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl bg-white p-2.5 sm:p-5 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-green-700">Nueva venta</h3>
-            <button type="button" class="text-slate-500" @click="closeNewVenta">
+            <h3 class="text-lg font-bold tracking-tight text-slate-900">
+              Nueva venta
+            </h3>
+            <button type="button" class="btn-close" @click="closeNewVenta">
               ✕
             </button>
           </div>
@@ -718,7 +755,7 @@ const submitVenta = async () => {
               >
               <select
                 v-model="dispositivoId"
-                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
               >
                 <option value="">Selecciona un dispositivo</option>
                 <option
@@ -737,7 +774,7 @@ const submitVenta = async () => {
               >
               <select
                 v-model="metodoPago"
-                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
               >
                 <option value="EFECTIVO">Efectivo</option>
                 <option value="TRANSFERENCIA">Transferencia</option>
@@ -747,13 +784,15 @@ const submitVenta = async () => {
             </div>
           </div>
 
-          <div class="mt-3 rounded-lg border border-slate-200 p-2.5">
+          <div class="mt-3 rounded-xl border border-slate-200 p-2.5">
             <p class="text-sm font-semibold text-slate-700 mb-2">
               Agregar productos
             </p>
 
             <div class="mb-2 grid gap-2 grid-cols-1 md:grid-cols-2 items-start">
-              <div class="rounded-lg border border-blue-200 bg-blue-50 p-2.5">
+              <div
+                class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5"
+              >
                 <label class="mb-1 block text-xs font-medium text-slate-600"
                   >Escáner de código de barras</label
                 >
@@ -762,7 +801,7 @@ const submitVenta = async () => {
                   v-model="scanInput"
                   type="text"
                   :autofocus="true"
-                  class="w-full rounded-xl border border-blue-300 px-3 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                  class="w-full"
                   placeholder="Escanea un código de barras y presiona Enter..."
                   @keydown.enter="procesarScan"
                   @input="handleScanInput"
@@ -771,7 +810,8 @@ const submitVenta = async () => {
                   {{ scanMsg }}
                 </p>
                 <p v-else class="mt-0.5 text-xs text-slate-500">
-                  Escanea el código del producto para agregarlo automáticamente al carrito.
+                  Escanea el código del producto para agregarlo automáticamente
+                  al carrito.
                 </p>
               </div>
 
@@ -779,7 +819,7 @@ const submitVenta = async () => {
                 <div>
                   <select
                     v-model="productoSeleccionadoId"
-                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                   >
                     <option value="">Selecciona un producto</option>
                     <option
@@ -797,7 +837,9 @@ const submitVenta = async () => {
                       }})
                     </option>
                   </select>
-                  <p class="mt-0.5 text-xs font-medium text-slate-500">Producto</p>
+                  <p class="mt-0.5 text-xs font-medium text-slate-500">
+                    Producto
+                  </p>
                 </div>
 
                 <div class="grid gap-2 grid-cols-1 sm:grid-cols-2 items-start">
@@ -808,9 +850,11 @@ const submitVenta = async () => {
                       :min="cantidadMinima"
                       :step="pasoCantidad"
                       placeholder="Cantidad"
-                      class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      class="w-full rounded-xl border border-slate-300 px-2 py-1.5 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                     />
-                    <p class="mt-0.5 text-xs font-medium text-slate-500">Cantidad</p>
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">
+                      Cantidad
+                    </p>
                   </div>
 
                   <div>
@@ -825,13 +869,15 @@ const submitVenta = async () => {
                       placeholder="Precio"
                       class="w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-slate-500 outline-none"
                     />
-                    <p class="mt-0.5 text-xs font-medium text-slate-500">Precio</p>
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">
+                      Precio
+                    </p>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  class="w-full rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white font-medium hover:bg-green-700"
+                  class="btn-primary w-full"
                   @click="agregarAlCarrito"
                 >
                   Agregar
@@ -843,10 +889,12 @@ const submitVenta = async () => {
           <div class="mt-3">
             <p class="text-sm font-semibold text-slate-700 mb-2">Carrito</p>
 
-            <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                  <tr class="text-left text-sm font-semibold text-slate-700">
+                <thead class="bg-slate-50/80">
+                  <tr
+                    class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+                  >
                     <th class="px-3 py-2">Producto</th>
                     <th class="px-3 py-2">Precio</th>
                     <th class="px-3 py-2">Cantidad</th>
@@ -874,9 +922,13 @@ const submitVenta = async () => {
                       <input
                         :value="item.cantidad"
                         type="number"
-                        :min="esUnidadEntera(item.producto.unidadMedida) ? 1 : 0.001"
-                        :step="esUnidadEntera(item.producto.unidadMedida) ? 1 : 0.001"
-                        class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-sm"
+                        :min="
+                          esUnidadEntera(item.producto.unidadMedida) ? 1 : 0.001
+                        "
+                        :step="
+                          esUnidadEntera(item.producto.unidadMedida) ? 1 : 0.001
+                        "
+                        class="w-20 rounded-xl border border-slate-300 px-2 py-0.5 text-sm"
                         @change="cambiarCantidadCarrito(item.id, $event)"
                       />
                     </td>
@@ -886,7 +938,7 @@ const submitVenta = async () => {
                     <td class="px-3 py-1.5 text-right">
                       <button
                         type="button"
-                        class="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
+                        class="rounded-xl border border-red-200 px-2 py-0.5 text-xs font-medium text-red-700 transition hover:bg-red-50"
                         @click="eliminarDelCarrito(item.id)"
                       >
                         Quitar
@@ -914,18 +966,10 @@ const submitVenta = async () => {
           </div>
 
           <div class="mt-3 flex justify-end gap-2">
-            <button
-              type="button"
-              class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
-              @click="closeNewVenta"
-            >
+            <button type="button" class="btn-secondary" @click="closeNewVenta">
               Cancelar
             </button>
-            <button
-              type="button"
-              class="rounded-xl bg-green-600 hover:bg-green-700 px-3 py-1.5 text-sm font-semibold text-white"
-              @click="submitVenta"
-            >
+            <button type="button" class="btn-primary" @click="submitVenta">
               Registrar venta
             </button>
           </div>
@@ -939,16 +983,21 @@ const submitVenta = async () => {
         v-if="showDetailModal"
         class="fixed inset-0 z-50 flex items-center justify-center"
       >
-        <div class="absolute inset-0 bg-black/50" @click="closeDetailModal"></div>
+        <div
+          class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+          @click="closeDetailModal"
+        ></div>
 
         <div
-          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-white p-4 sm:p-6 shadow-lg"
+          class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl"
         >
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-green-700">
+            <h3
+              class="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900"
+            >
               Venta #{{ selectedVenta?.numero.toString() }}
             </h3>
-            <button type="button" class="text-slate-500" @click="closeDetailModal">
+            <button type="button" class="btn-close" @click="closeDetailModal">
               ✕
             </button>
           </div>
@@ -957,7 +1006,9 @@ const submitVenta = async () => {
             <div class="grid gap-4 md:grid-cols-2">
               <div>
                 <p class="text-sm font-medium text-slate-500">Usuario</p>
-                <p class="text-slate-800">{{ selectedVenta.usuario?.nombre || "—" }}</p>
+                <p class="text-slate-800">
+                  {{ selectedVenta.usuario?.nombre || "—" }}
+                </p>
               </div>
               <div>
                 <p class="text-sm font-medium text-slate-500">Dispositivo</p>
@@ -985,15 +1036,19 @@ const submitVenta = async () => {
               <div class="md:col-span-2">
                 <p class="text-sm font-medium text-slate-500">Fecha</p>
                 <p class="text-slate-800">
-                  {{ new Date(selectedVenta.createdAt).toLocaleString("es-CU") }}
+                  {{
+                    new Date(selectedVenta.createdAt).toLocaleString("es-CU")
+                  }}
                 </p>
               </div>
             </div>
 
-            <div class="rounded-lg border border-slate-200 overflow-x-auto">
+            <div class="rounded-2xl border border-slate-200/80 overflow-x-auto">
               <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
-                  <tr class="text-left text-sm font-semibold text-slate-700">
+                <thead class="bg-slate-50/80">
+                  <tr
+                    class="text-left text-xs font-bold uppercase tracking-[0.08em] text-slate-500"
+                  >
                     <th class="px-4 py-3">Producto</th>
                     <th class="px-4 py-3">Cantidad</th>
                     <th class="px-4 py-3">Precio unitario</th>
@@ -1001,10 +1056,15 @@ const submitVenta = async () => {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
-                  <tr v-for="detalle in selectedVenta.detalleVenta" :key="detalle.id">
+                  <tr
+                    v-for="detalle in selectedVenta.detalleVenta"
+                    :key="detalle.id"
+                  >
                     <td class="px-4 py-3 text-sm text-slate-800">
                       {{ detalle.producto.nombre }}
-                      <span class="text-slate-500">({{ detalle.producto.codigo }})</span>
+                      <span class="text-slate-500"
+                        >({{ detalle.producto.codigo }})</span
+                      >
                     </td>
                     <td class="px-4 py-3 text-sm text-slate-600">
                       {{
@@ -1025,7 +1085,7 @@ const submitVenta = async () => {
               </table>
             </div>
 
-            <div class="flex justify-end gap-2 rounded-lg bg-slate-50 p-4">
+            <div class="flex justify-end gap-2 rounded-xl bg-slate-50 p-4">
               <div class="text-right">
                 <p class="text-sm text-slate-500">Subtotal</p>
                 <p class="text-lg font-semibold text-slate-800">
@@ -1034,7 +1094,9 @@ const submitVenta = async () => {
               </div>
               <div class="text-right">
                 <p class="text-sm font-medium text-slate-500">Total</p>
-                <p class="text-xl font-bold text-green-700">
+                <p
+                  class="text-2xl font-extrabold tracking-tight tabular-nums text-green-700"
+                >
                   {{ money.format(Number(selectedVenta.total)) }}
                 </p>
               </div>
@@ -1046,7 +1108,7 @@ const submitVenta = async () => {
             >
               <button
                 type="button"
-                class="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                class="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
                 @click="anularVenta(selectedVenta)"
               >
                 Anular venta
