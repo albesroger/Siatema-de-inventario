@@ -18,6 +18,7 @@ import { formatearCantidad, esUnidadEntera } from "~/utils/stock";
 
 const authStore = useAuthStore();
 const { $api } = useNuxtApp();
+const route = useRoute();
 const { confirm: confirmar } = useConfirm();
 
 // Sin una caja abierta el backend rechaza las ventas.
@@ -57,8 +58,28 @@ const numberValue = (value: string | number | null | undefined) => {
 // FILTROS DEL HISTORIAL
 // ========================================================
 
+// Filtro por producto cuando se llega desde el aviso de eliminar un
+// producto (?productoId=…&producto=…): se muestran solo sus ventas.
+const textoQuery = (v: unknown) =>
+  Array.isArray(v) ? String(v[0] ?? "") : String(v ?? "");
+const filtroProductoId = ref(textoQuery(route.query.productoId));
+const filtroProductoNombre = ref(textoQuery(route.query.producto));
+
+// Si la query cambia estando ya en esta página, aplicar/limpiar el filtro.
+watch(
+  () => route.query.productoId,
+  (v) => {
+    filtroProductoId.value = textoQuery(v);
+    filtroProductoNombre.value = textoQuery(route.query.producto);
+    if (filtroProductoId.value) filtroFecha.value = "TODAS";
+  },
+);
+
 const filtroEstado = ref<"TODAS" | "COMPLETADA" | "ANULADA">("TODAS");
-const filtroFecha = ref<"HOY" | "DIA" | "TODAS">("HOY");
+// Con filtro por producto no se limita a hoy: el movimiento puede ser antiguo.
+const filtroFecha = ref<"HOY" | "DIA" | "TODAS">(
+  filtroProductoId.value ? "TODAS" : "HOY",
+);
 const fechaSeleccionada = ref("");
 
 const ventas = ref<Venta[]>([]);
@@ -85,6 +106,12 @@ onMounted(() => {
 
 const ventasFiltradas = computed(() => {
   let resultado = [...ventas.value];
+
+  if (filtroProductoId.value) {
+    resultado = resultado.filter((v) =>
+      v.detalleVenta?.some((d) => d.productoId === filtroProductoId.value),
+    );
+  }
 
   if (filtroEstado.value !== "TODAS") {
     resultado = resultado.filter((v) => v.estado === filtroEstado.value);
@@ -639,6 +666,22 @@ const submitVenta = async () => {
               : `${ventasFiltradas.length} registros`
           }}
         </div>
+      </div>
+
+      <div
+        v-if="filtroProductoId"
+        class="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-800"
+      >
+        <span>
+          Mostrando solo las ventas del producto
+          <strong>«{{ filtroProductoNombre || filtroProductoId }}»</strong>.
+        </span>
+        <NuxtLink
+          to="/ventas"
+          class="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+        >
+          Ver todas
+        </NuxtLink>
       </div>
 
       <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">

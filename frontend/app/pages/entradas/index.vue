@@ -35,11 +35,38 @@ const filtroEstado = ref<"TODAS" | "COMPLETADA" | "ANULADA">("TODAS");
 // BÚSQUEDA Y PAGINACIÓN
 // ========================================================
 
-const busqueda = ref("");
+// Si se llega desde el aviso de eliminar un producto, la búsqueda
+// viene precargada con su nombre (el backend filtra por producto).
+const textoQuery = (v: unknown) =>
+  Array.isArray(v) ? String(v[0] ?? "") : String(v ?? "");
+const busqueda = ref(textoQuery(route.query.producto) || textoQuery(route.query.q));
 const paginaActual = ref(1);
 const limitePagina = ref(20);
 const totalPaginas = ref(0);
 const totalRegistros = ref(0);
+
+// Producto enlazado desde el aviso de eliminar un producto. Es reactivo
+// a la URL: si la query cambia estando ya en esta página (sin remontar),
+// se sincroniza en lugar de quedarse con el valor del setup inicial.
+const productoEnlazado = computed(
+  () => textoQuery(route.query.producto) || textoQuery(route.query.q),
+);
+
+const limpiarFiltroProducto = () => {
+  busqueda.value = "";
+  navigateTo(route.path);
+};
+
+watch(
+  () => route.query.producto,
+  (v) => {
+    const producto = textoQuery(v);
+    if (producto && busqueda.value !== producto) {
+      busqueda.value = producto;
+    }
+  },
+);
+
 
 const totalPagesArray = computed(() => {
   const paginas: number[] = [];
@@ -479,6 +506,23 @@ const submitEntrada = async () => {
       <button type="button" class="btn-primary ml-3" @click="openNewEntrada">
         Nueva entrada
       </button>
+
+    <div
+      v-if="productoEnlazado"
+      class="flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-800"
+    >
+      <span>
+        Mostrando registros del producto
+        <strong>«{{ productoEnlazado }}»</strong>.
+      </span>
+      <button
+        type="button"
+        class="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+        @click="limpiarFiltroProducto"
+      >
+        Ver todos
+      </button>
+    </div>
 
     <div class="grid gap-3 sm:gap-4 md:grid-cols-3">
       <div

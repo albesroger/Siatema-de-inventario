@@ -297,21 +297,23 @@ export class EntradaService {
       where.OR = [
         {
           proveedor: {
-            nombre: { contains: q, mode: "insensitive" as any },
+            nombre: { contains: q },
           },
         } as any,
         {
-          numeroDocumento: { contains: q, mode: "insensitive" as any },
+          numeroDocumento: { contains: q },
         } as any,
         {
           usuario: {
-            nombre: { contains: q, mode: "insensitive" as any },
+            nombre: { contains: q },
           },
         } as any,
         {
           detalles: {
-            producto: {
-              nombre: { contains: q, mode: "insensitive" as any },
+            some: {
+              producto: {
+                nombre: { contains: q },
+              },
             },
           },
         } as any,

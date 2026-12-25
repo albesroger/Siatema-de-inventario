@@ -39,22 +39,22 @@ export class MovimientoService {
       where.OR = [
         {
           producto: {
-            nombre: { contains: q, mode: "insensitive" as any },
+            nombre: { contains: q },
           },
         } as any,
         {
           producto: {
-            codigo: { contains: q, mode: "insensitive" as any },
+            codigo: { contains: q },
           },
         } as any,
         {
           usuario: {
-            nombre: { contains: q, mode: "insensitive" as any },
+            nombre: { contains: q },
           },
         } as any,
         {
           usuario: {
-            username: { contains: q, mode: "insensitive" as any },
+            username: { contains: q },
           },
         } as any,
       ];

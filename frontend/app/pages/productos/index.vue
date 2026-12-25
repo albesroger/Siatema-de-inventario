@@ -52,6 +52,59 @@ const accionMessage = ref("");
 const showModal = ref(false);
 
 // ========================================================
+// BLOQUEOS AL ELIMINAR DEFINITIVAMENTE UN PRODUCTO
+// El backend devuelve (409) los tipos de registro asociados
+// con su cantidad; desde aquí se enlaza a cada sección
+// filtrada por este producto.
+// ========================================================
+
+type TipoBloqueoEliminacion =
+  | "ventas"
+  | "entradas"
+  | "salidas"
+  | "ajustes"
+  | "movimientos";
+
+interface BloqueoEliminacion {
+  tipo: TipoBloqueoEliminacion;
+  etiqueta: string;
+  cantidad: number;
+}
+
+const RUTAS_BLOQUEO: Record<TipoBloqueoEliminacion, string> = {
+  ventas: "/ventas",
+  entradas: "/entradas",
+  salidas: "/salidas",
+  ajustes: "/ajustes-inventario",
+  movimientos: "/movimientos",
+};
+
+const bloqueosEliminacion = ref<BloqueoEliminacion[]>([]);
+const productoBloqueado = ref<{ id: string; nombre: string } | null>(null);
+
+const limpiarBloqueoEliminacion = () => {
+  bloqueosEliminacion.value = [];
+  productoBloqueado.value = null;
+};
+
+// "1 entrada" en lugar de "1 entradas"
+const etiquetaBloqueo = (bloqueo: BloqueoEliminacion) =>
+  bloqueo.cantidad === 1
+    ? bloqueo.etiqueta.replace(/s$/, "")
+    : bloqueo.etiqueta;
+
+const rutaBloqueo = (bloqueo: BloqueoEliminacion) => ({
+  path: RUTAS_BLOQUEO[bloqueo.tipo],
+  query: {
+    productoId: productoBloqueado.value?.id ?? "",
+    producto: productoBloqueado.value?.nombre ?? "",
+    // Las páginas con buscador por producto (entradas, salidas y
+    // movimientos) inicializan su campo `q` desde `producto`.
+    q: productoBloqueado.value?.nombre ?? "",
+  },
+});
+
+// ========================================================
 // BÚSQUEDA Y PAGINACIÓN
 // ========================================================
 
@@ -296,6 +349,7 @@ const openNew = () => {
 
 const openEdit = async (producto: ProductoBajoStock | Producto) => {
   accionMessage.value = "";
+  limpiarBloqueoEliminacion();
   try {
     const response = await $api<ApiResponse<Producto> | Producto>(
       `/productos/${producto.id}`,
@@ -376,6 +430,7 @@ const submitProducto = async () => {
 
 const reactivarProducto = async (producto: ProductoBajoStock | Producto) => {
   accionMessage.value = "";
+  limpiarBloqueoEliminacion();
 
   const confirmed = await confirmar({
     title: "Reactivar producto",
@@ -407,6 +462,7 @@ const reactivarProducto = async (producto: ProductoBajoStock | Producto) => {
 
 const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
   accionMessage.value = "";
+  limpiarBloqueoEliminacion();
 
   const esInactivo = producto.estado === "INACTIVO";
 
@@ -445,10 +501,29 @@ const eliminarProducto = async (producto: ProductoBajoStock | Producto) => {
 
     await Promise.all([recargarProductos(), cargarConteosProductos()]);
   } catch (error: any) {
-    accionMessage.value =
-      error?.data?.message ||
-      error?.message ||
-      "No se pudo eliminar el producto";
+    const bloqueos: BloqueoEliminacion[] = Array.isArray(
+      error?.data?.bloqueos,
+    )
+      ? error.data.bloqueos.filter(
+          (b: BloqueoEliminacion) =>
+            b &&
+            typeof b.cantidad === "number" &&
+            b.tipo in RUTAS_BLOQUEO,
+        )
+      : [];
+
+    if (bloqueos.length > 0) {
+      // El panel de bloqueos (enlaces a cada sección) se renderiza
+      // en el template; no se muestra el mensaje genérico.
+      bloqueosEliminacion.value = bloqueos;
+      productoBloqueado.value = { id: producto.id, nombre: producto.nombre };
+      accionMessage.value = "";
+    } else {
+      accionMessage.value =
+        error?.data?.message ||
+        error?.message ||
+        "No se pudo eliminar el producto";
+    }
   }
 };
 
@@ -774,6 +849,41 @@ const cerrarEntradaModal = () => {
         class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
       >
         {{ accionMessage }}
+      </div>
+
+      <div
+        v-if="bloqueosEliminacion.length > 0 && productoBloqueado"
+        role="alert"
+        class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <p>
+            <strong>No se puede eliminar definitivamente</strong> el producto
+            «{{ productoBloqueado.nombre }}» porque tiene registros asociados.
+            <span class="block mt-1 text-red-700">
+              Ve directamente al movimiento que lo bloquea:
+            </span>
+          </p>
+          <button
+            type="button"
+            class="shrink-0 rounded-lg px-2 py-1 text-red-500 transition hover:bg-red-100 hover:text-red-700"
+            aria-label="Descartar aviso"
+            @click="limpiarBloqueoEliminacion"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          <NuxtLink
+            v-for="bloqueo in bloqueosEliminacion"
+            :key="bloqueo.tipo"
+            :to="rutaBloqueo(bloqueo)"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-medium text-blue-700 ring-1 ring-blue-200 transition hover:bg-blue-50"
+          >
+            Ver {{ bloqueo.cantidad }} {{ etiquetaBloqueo(bloqueo) }} →
+          </NuxtLink>
+        </div>
       </div>
 
       <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">

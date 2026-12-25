@@ -2,7 +2,10 @@ import { mensajeSeguro } from "../utils/errores.js";
 import { Response } from "express";
 
 import { AuthRequest } from "../middlewares/auth.middleware.js";
-import { ProductoService } from "../services/producto.service.js";
+import {
+  ProductoConMovimientosError,
+  ProductoService,
+} from "../services/producto.service.js";
 import { serializeBigInt } from "../utils/bigint.js";
 
 const productoService = new ProductoService();
@@ -283,6 +286,15 @@ export class ProductoController {
       });
     } catch (error) {
       console.error("Error al eliminar producto:", error);
+
+      if (error instanceof ProductoConMovimientosError) {
+        return res.status(409).json({
+          success: false,
+          message: error.message,
+          productoId: req.params.id,
+          bloqueos: error.bloqueos,
+        });
+      }
 
       return res.status(400).json({
         success: false,

@@ -284,18 +284,20 @@ export class SalidaService {
       where.OR = [
         {
           usuario: {
-            nombre: { contains: q, mode: "insensitive" as any },
+            nombre: { contains: q },
           },
         } as any,
         {
           usuario: {
-            username: { contains: q, mode: "insensitive" as any },
+            username: { contains: q },
           },
         } as any,
         {
           detalles: {
-            producto: {
-              nombre: { contains: q, mode: "insensitive" as any },
+            some: {
+              producto: {
+                nombre: { contains: q },
+              },
             },
           },
         } as any,

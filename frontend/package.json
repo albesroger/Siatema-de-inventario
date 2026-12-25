@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "cross-env NUXT_PUBLIC_API_BASE=/api nuxt generate",
-    "dev": "cross-env NUXT_PUBLIC_API_BASE=http://localhost:3000/api nuxt dev --port 3001",
+    "dev": "cross-env NUXT_PUBLIC_API_BASE=http://127.0.0.1:3000/api nuxt dev --port 3001",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"

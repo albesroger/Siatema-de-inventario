@@ -40,6 +40,41 @@ export interface ProductoBajoStock {
   sugeridoCompra: number;
 }
 
+export type TipoBloqueoEliminacion =
+  | "ventas"
+  | "entradas"
+  | "salidas"
+  | "ajustes"
+  | "movimientos";
+
+export interface BloqueoEliminacionProducto {
+  tipo: TipoBloqueoEliminacion;
+  etiqueta: string;
+  cantidad: number;
+}
+
+/**
+ * Error de negocio al intentar eliminar definitivamente un producto
+ * que tiene registros asociados. Transporta el detalle por tipo para
+ * que el cliente pueda enlazar directamente a cada sección.
+ */
+export class ProductoConMovimientosError extends Error {
+  readonly bloqueos: BloqueoEliminacionProducto[];
+
+  constructor(bloqueos: BloqueoEliminacionProducto[]) {
+    super(
+      `No se puede eliminar definitivamente el producto porque tiene ${bloqueos
+        .map(
+          (b) =>
+            `${b.cantidad} ${b.cantidad === 1 ? b.etiqueta.replace(/s$/, "") : b.etiqueta}`,
+        )
+        .join(", ")} asociado(s)`,
+    );
+    this.name = "ProductoConMovimientosError";
+    this.bloqueos = bloqueos;
+  }
+}
+
 export class ProductoService {
   // ========================================================
   // CREAR PRODUCTO
@@ -122,9 +157,9 @@ export class ProductoService {
 
     if (q) {
       where.OR = [
-        { nombre: { contains: q, mode: "insensitive" } },
-        { codigo: { contains: q, mode: "insensitive" } },
-        { codigoBarras: { contains: q, mode: "insensitive" } },
+        { nombre: { contains: q } },
+        { codigo: { contains: q } },
+        { codigoBarras: { contains: q } },
       ];
     }
 
@@ -345,6 +380,45 @@ export class ProductoService {
     });
   }
 
+  // ¿El documento referenciado por un movimiento está anulado?
+  private async referenciaEstaAnulada(
+    referenciaTipo: string,
+    referenciaId: string,
+  ): Promise<boolean> {
+    switch (referenciaTipo) {
+      case "VENTA": {
+        const doc = await prisma.venta.findUnique({
+          where: { id: referenciaId },
+          select: { estado: true },
+        });
+        return doc?.estado === "ANULADA";
+      }
+      case "ENTRADA": {
+        const doc = await prisma.entrada_inventario.findUnique({
+          where: { id: referenciaId },
+          select: { estado: true },
+        });
+        return doc?.estado === "ANULADA";
+      }
+      case "SALIDA": {
+        const doc = await prisma.salida_inventario.findUnique({
+          where: { id: referenciaId },
+          select: { estado: true },
+        });
+        return doc?.estado === "ANULADA";
+      }
+      case "AJUSTE": {
+        const doc = await prisma.ajuste_inventario.findUnique({
+          where: { id: referenciaId },
+          select: { estado: true },
+        });
+        return doc?.estado === "ANULADA";
+      }
+      default:
+        return false;
+    }
+  }
+
   // ========================================================
   // ELIMINAR
   // ========================================================
@@ -384,30 +458,74 @@ export class ProductoService {
     // 3. SI YA ESTÁ INACTIVO, ELIMINAR DEFINITIVAMENTE
     // =========================================
 
-    const [
-      ventas,
-      entradas,
-      salidas,
-      ajustes,
-      movimientos,
-    ] = await Promise.all([
-      prisma.detalle_venta.count({ where: { productoId: id } }),
-      prisma.detalle_entrada.count({ where: { productoId: id } }),
-      prisma.detalle_salida.count({ where: { productoId: id } }),
-      prisma.detalle_ajuste.count({ where: { productoId: id } }),
-      prisma.movimiento_inventario.count({ where: { productoId: id } }),
+    // Solo bloquean los documentos NO anulados: una entrada/venta/salida
+    // anulada ya no forma parte del historial válido y no debe impedir
+    // el borrado definitivo. Sus líneas y movimientos de reverso se
+    // eliminan junto con el producto en la limpieza de abajo.
+    const [ventas, entradas, salidas, ajustes] = await Promise.all([
+      prisma.detalle_venta.count({
+        where: { productoId: id, venta: { estado: { not: "ANULADA" } } },
+      }),
+      prisma.detalle_entrada.count({
+        where: { productoId: id, entrada: { estado: { not: "ANULADA" } } },
+      }),
+      prisma.detalle_salida.count({
+        where: { productoId: id, salida: { estado: { not: "ANULADA" } } },
+      }),
+      prisma.detalle_ajuste.count({
+        where: { productoId: id, ajuste: { estado: { not: "ANULADA" } } },
+      }),
     ]);
 
-    if (ventas + entradas + salidas + ajustes + movimientos > 0) {
-      throw new Error(
-        "No se puede eliminar definitivamente el producto porque tiene ventas, entradas, salidas, ajustes o movimientos asociados",
+    // Movimientos: cuentan solo si su documento de referencia (venta,
+    // entrada, salida o ajuste) no está anulado. Los generados por una
+    // anulación (p. ej. el reverso de una entrada anulada) no bloquean.
+    const movimientosProducto =
+      await prisma.movimiento_inventario.findMany({
+        where: { productoId: id },
+        select: { referenciaTipo: true, referenciaId: true },
+      });
+
+    let movimientos = 0;
+    for (const mov of movimientosProducto) {
+      const anulado = await this.referenciaEstaAnulada(
+        mov.referenciaTipo,
+        mov.referenciaId,
       );
+      if (!anulado) movimientos++;
     }
 
-    return prisma.producto.delete({
-      where: {
-        id,
-      },
-    });
+    const conteos: Array<{
+      tipo: TipoBloqueoEliminacion;
+      etiqueta: string;
+      cantidad: number;
+    }> = [
+      { tipo: "ventas", etiqueta: "ventas", cantidad: ventas },
+      { tipo: "entradas", etiqueta: "entradas", cantidad: entradas },
+      { tipo: "salidas", etiqueta: "salidas", cantidad: salidas },
+      { tipo: "ajustes", etiqueta: "ajustes", cantidad: ajustes },
+      { tipo: "movimientos", etiqueta: "movimientos", cantidad: movimientos },
+    ];
+    const bloqueos: BloqueoEliminacionProducto[] =
+      conteos.filter((b) => b.cantidad > 0);
+
+    if (bloqueos.length > 0) {
+      throw new ProductoConMovimientosError(bloqueos);
+    }
+
+    // Sin bloqueos: a estas alturas solo quedan líneas de documentos
+    // anulados y sus movimientos de reverso. Se eliminan junto con el
+    // producto (si no, las FK impedirían el borrado); los documentos
+    // anulados conservan su cabecera, solo pierden esta línea.
+    await prisma.$transaction([
+      prisma.detalle_venta.deleteMany({ where: { productoId: id } }),
+      prisma.detalle_entrada.deleteMany({ where: { productoId: id } }),
+      prisma.detalle_salida.deleteMany({ where: { productoId: id } }),
+      prisma.detalle_ajuste.deleteMany({ where: { productoId: id } }),
+      prisma.movimiento_inventario.deleteMany({ where: { productoId: id } }),
+      prisma.producto.delete({ where: { id } }),
+    ]);
+
+    return producto;
   }
 }
