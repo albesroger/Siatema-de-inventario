@@ -118,7 +118,9 @@ const handleSetup = async () => {
 </script>
 
 <template>
-  <div class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+  <div
+    class="flex min-h-screen flex-col lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]"
+  >
     <!-- Panel de marca (escritorio) -->
     <aside
       class="relative hidden overflow-hidden bg-[#0B1B17] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14"
@@ -166,15 +168,15 @@ const handleSetup = async () => {
 
     <!-- Cabecera de marca (móvil) -->
     <div
-      class="relative overflow-hidden bg-[#0B1B17] px-6 py-7 text-white lg:hidden"
+      class="relative overflow-hidden bg-[#0B1B17] px-4 py-3 text-white sm:px-6 sm:py-4 lg:hidden"
     >
       <div
         class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(61,139,115,0.3),transparent_60%)]"
       ></div>
-      <div class="relative flex items-center justify-between gap-4">
-        <img src="/QADVA_white.png" class="h-8 w-auto" alt="QADVA" />
+      <div class="relative flex items-center justify-between gap-3 sm:gap-4">
+        <img src="/QADVA_white.png" class="h-6 w-auto sm:h-8" alt="QADVA" />
         <p
-          class="text-right text-[10px] font-bold uppercase tracking-[0.18em] text-white/45"
+          class="text-right text-[9px] font-bold uppercase leading-tight tracking-[0.18em] text-white/45 sm:text-[10px]"
         >
           Inventario · Ventas<br />Caja
         </p>
@@ -182,7 +184,9 @@ const handleSetup = async () => {
     </div>
 
     <!-- Formulario -->
-    <main class="flex items-center justify-center px-5 py-10 sm:px-8 lg:py-12">
+    <main
+      class="flex flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:py-12"
+    >
       <div class="w-full max-w-[420px]">
         <div class="mb-6">
           <p class="eyebrow">Acceso al panel</p>
