@@ -342,9 +342,6 @@ const movimientosAjuste = computed(
 
                 <td class="px-4 py-3 text-sm text-slate-600">
                   {{ movimiento.producto.nombre }}
-                  <span class="text-slate-500"
-                    >({{ movimiento.producto.codigo }})</span
-                  >
                 </td>
 
                 <td class="px-4 py-3 text-sm text-slate-600">
